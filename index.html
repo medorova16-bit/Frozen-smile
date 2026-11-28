@@ -1,0 +1,53 @@
+card"> <div class="product-info"> <h3>${product.name}</h3> <small>${product.category}</small> </div> <div class="product-actions"> <div class="price-badge">${product.price} ج</div> ${qty > 0 ?-${qty}: ""} <button class="qty-btn add" onclick="updateQty(${product.id}, 1)">+</button> </div> </div>;
+});
+}
+function updateQty(id, change) {
+cart[id] = (cart[id] || 0) + change;
+if (cart[id] <= 0) delete cart[id];
+updateCartSummary();
+renderProducts();
+}
+function updateCartSummary() {
+let count = 0, total = 0;
+for (const id in cart) {
+const product = products.find(p => p.id == id);
+count += cart[id];
+total += product.price * cart[id];
+}
+document.getElementById("cartCount").innerText = count;
+document.getElementById("cartTotal").innerText = total;
+document.getElementById("modalTotal").innerText = total;
+}
+function openCart() {
+const itemsList = document.getElementById("cartItemsList");
+itemsList.innerHTML = "";
+if (Object.keys(cart).length === 0) {
+itemsList.innerHTML = "السلة فارغة حالياً";
+} else {
+for (const id in cart) {
+const p = products.find(item => item.id == id);
+itemsList.innerHTML += <div class="cart-item"><span>${p.name} (×${cart[id]})</span><span>${p.price * cart[id]} ج</span></div>;
+}
+}
+document.getElementById("cartModal").style.display = "flex";
+}
+function closeCart() {
+document.getElementById("cartModal").style.display = "none";
+}
+function sendWhatsAppOrder() {
+if (Object.keys(cart).length === 0) return alert("يرجى إضافة منتجات للسلة أولاً");
+const name = document.getElementById("customerName").value.trim();
+const address = document.getElementById("customerAddress").value.trim();
+if (!name || !address) return alert("يرجى إدخال الاسم والعنوان");
+let message = *طلب جديد - Frozen smile*\n*الاسم:* ${name}\n*العنوان:* ${address}\n\n*الطلبات:*\n;
+let total = 0;
+for (const id in cart) {
+const p = products.find(item => item.id == id);
+const itemTotal = p.price * cart[id];
+total += itemTotal;
+message += - ${p.name} × ${cart[id]} = ${itemTotal} ج\n;
+}
+message += \n*الإجمالي:* ${total} ج;
+window.open(https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}, "_blank");
+}
+renderProducts();
