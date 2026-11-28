@@ -7,34 +7,39 @@
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
-    body { background-color: #0b0b0b; color: #ffffff; padding: 15px; max-width: 500px; margin: auto; padding-bottom: 90px; }
+    body { background-color: #0b0b0b; color: #ffffff; padding: 15px; max-width: 520px; margin: auto; padding-bottom: 95px; }
     .header { text-align: center; margin-bottom: 20px; }
     .logo-box { background: #fff; color: #000; display: inline-block; padding: 12px 30px; border-radius: 15px; border: 4px solid #c62828; margin-bottom: 12px; }
     .logo-box h1 { font-size: 26px; font-weight: 900; color: #111; direction: ltr; }
     .logo-box span { background: #c62828; color: #fff; padding: 2px 14px; border-radius: 10px; font-size: 13px; display: inline-block; margin-top: 4px; }
     .subtitle { color: #ffea00; font-size: 18px; font-weight: 700; line-height: 1.5; }
-    .whatsapp-banner { display: block; background: #262912; border: 1px solid #4caf50; color: #fff; text-align: center; padding: 12px; border-radius: 25px; text-decoration: none; font-weight: 700; margin: 15px 0; font-size: 15px; }
+    .whatsapp-banner { display: block; background: #262912; border: 1px solid #4caf50; color: #fff; text-align: center; padding: 12px; border-radius: 25px; text-decoration: none; font-weight: 700; margin: 15px 0; font-size: 14px; }
     .whatsapp-banner span { color: #4caf50; margin-left: 5px; }
-    .controls { display: flex; gap: 10px; margin-bottom: 20px; }
-    .search-input { flex: 1; background: #222; border: none; padding: 12px 15px; border-radius: 10px; color: #fff; font-size: 15px; outline: none; }
-    .category-select { background: #222; color: #ffea00; border: none; padding: 12px; border-radius: 10px; font-weight: 700; outline: none; }
-    .section-box { border: 2px solid #ffea00; border-radius: 15px; padding: 15px; background: #121212; }
-    .section-title { background: #ffea00; color: #000; text-align: center; padding: 10px; border-radius: 10px; font-size: 18px; font-weight: 900; margin-bottom: 15px; }
-    .product-card { background: #1e1e1e; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
-    .product-info h3 { font-size: 16px; margin-bottom: 4px; }
-    .product-info small { color: #aaa; font-size: 12px; }
-    .product-actions { display: flex; align-items: center; gap: 8px; }
-    .price-badge { background: #ffea00; color: #000; font-weight: 900; padding: 6px 12px; border-radius: 8px; font-size: 15px; }
-    .qty-btn { background: #333; color: #fff; border: none; width: 30px; height: 30px; border-radius: 6px; font-size: 18px; cursor: pointer; font-weight: bold; }
+    .controls { display: flex; gap: 8px; margin-bottom: 18px; }
+    .search-input { flex: 1; background: #222; border: none; padding: 12px; border-radius: 10px; color: #fff; font-size: 14px; outline: none; }
+    .category-select { background: #222; color: #ffea00; border: none; padding: 12px 8px; border-radius: 10px; font-weight: 700; outline: none; max-width: 155px; font-size: 13px; }
+    .section-box { border: 2px solid #ffea00; border-radius: 15px; padding: 12px; background: #121212; }
+    .section-title { background: #ffea00; color: #000; text-align: center; padding: 10px; border-radius: 10px; font-size: 17px; font-weight: 900; margin-bottom: 15px; }
+    .product-card { background: #1e1e1e; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .product-info { flex: 1; }
+    .product-info h3 { font-size: 15px; margin-bottom: 4px; color: #fff; }
+    .product-meta { color: #bbb; font-size: 12px; line-height: 1.5; }
+    .product-meta b { color: #4caf50; }
+    .product-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+    .unit-row { display: flex; align-items: center; gap: 5px; }
+    .price-badge { background: #ffea00; color: #000; font-weight: 900; padding: 4px 8px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+    .price-badge.carton { background: #2e7d32; color: #fff; }
+    .qty-btn { background: #333; color: #fff; border: none; width: 26px; height: 26px; border-radius: 6px; font-size: 16px; cursor: pointer; font-weight: bold; }
     .qty-btn.add { background: #ffea00; color: #000; }
-    .qty-num { min-width: 20px; text-align: center; font-weight: bold; }
-    .cart-float { position: fixed; bottom: 20px; left: 20px; background: #ffea00; color: #000; padding: 12px 20px; border-radius: 30px; font-weight: 900; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 234, 0, 0.3); border: none; font-size: 16px; z-index: 100; }
+    .qty-btn.add-carton { background: #4caf50; color: #000; }
+    .qty-num { min-width: 18px; text-align: center; font-weight: bold; font-size: 14px; }
+    .cart-float { position: fixed; bottom: 20px; left: 20px; background: #ffea00; color: #000; padding: 12px 20px; border-radius: 30px; font-weight: 900; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 234, 0, 0.35); border: none; font-size: 16px; z-index: 100; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; padding: 15px; }
-    .modal-content { background: #1a1a1a; border: 2px solid #ffea00; border-radius: 15px; width: 100%; max-width: 420px; padding: 20px; }
+    .modal-content { background: #1a1a1a; border: 2px solid #ffea00; border-radius: 15px; width: 100%; max-width: 440px; padding: 20px; }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
     .close-btn { background: none; border: none; color: #ff5252; font-size: 22px; cursor: pointer; }
-    .cart-items { max-height: 200px; overflow-y: auto; margin-bottom: 15px; }
-    .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px; }
+    .cart-items { max-height: 220px; overflow-y: auto; margin-bottom: 15px; }
+    .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a2a2a; font-size: 13px; gap: 10px; }
     .customer-input { width: 100%; background: #262626; border: 1px solid #444; color: #fff; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
     .send-order-btn { width: 100%; background: #25d366; color: #000; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 16px; cursor: pointer; }
   </style>
@@ -45,17 +50,26 @@
       <h1>Frozen smile</h1>
       <span>فروزن سمايل</span>
     </div>
-    <p class="subtitle">لتجارة المجمدات والصوصات</p>
+    <p class="subtitle">لتجارة المجمدات والصوصات - قائمة الجملة</p>
   </div>
   <a id="complaintLink" href="#" target="_blank" class="whatsapp-banner">
     <span>💬</span> في حالة وجود شكوى أو استفسار يرجى التواصل
   </a>
   <div class="controls">
-    <input type="text" id="searchInput" class="search-input" placeholder="ابحث باسم المنتج..." onkeyup="renderProducts()">
+    <input type="text" id="searchInput" class="search-input" placeholder="ابحث باسم الصنف..." onkeyup="renderProducts()">
     <select id="categoryFilter" class="category-select" onchange="renderProducts()">
-      <option value="all">☰ الكل</option>
-      <option value="مجمدات">مجمدات</option>
-      <option value="صوصات">صوصات</option>
+      <option value="all">☰ كل الأقسام (117)</option>
+      <option value="الاستربس والبانيه">الاستربس والبانيه</option>
+      <option value="قسم البرجر">قسم البرجر</option>
+      <option value="الكفتة">الكفتة</option>
+      <option value="مصنعات الدجاج والوجبات">مصنعات الدجاج والوجبات</option>
+      <option value="اللحوم المتنوعة والطيور">اللحوم المتنوعة والطيور</option>
+      <option value="قسم الأسماك والجمبري">قسم الأسماك والجمبري</option>
+      <option value="المخبوزات">المخبوزات</option>
+      <option value="الجبن والموتزريلا">الجبن والموتزريلا</option>
+      <option value="قسم البطاطس">قسم البطاطس</option>
+      <option value="المتنوعات">المتنوعات</option>
+      <option value="الصوصات">الصوصات</option>
     </select>
   </div>
   <div class="section-box">
@@ -81,85 +95,29 @@
   <script>
     const WHATSAPP_NUMBER = "201065759613";
     const products = [
-      { id: 1, name: "بطاطس فارم فريتس 2.5 كجم", category: "مجمدات", price: 145 },
-      { id: 2, name: "ناجتس دجاج مقرمش 1 كجم", category: "مجمدات", price: 180 },
-      { id: 3, name: "برجر لحم بقري 1 كجم", category: "مجمدات", price: 220 },
-      { id: 4, name: "صوص شيدر كريمي 1 كجم", category: "صوصات", price: 95 },
-      { id: 5, name: "صوص باربكيو مدخن 1 كجم", category: "صوصات", price: 85 },
-      { id: 6, name: "مايونيز فاخر 1 كجم", category: "صوصات", price: 75 }
-    ];
-    let cart = {};
-    document.getElementById("complaintLink").href = `https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent("مرحباً Frozen smile، لدي استفسار أو شكوى")}`;
-    function renderProducts() {
-      const search = document.getElementById("searchInput").value.toLowerCase();
-      const category = document.getElementById("categoryFilter").value;
-      const list = document.getElementById("productsList");
-      document.getElementById("currentCategoryTitle").innerText = category === "all" ? "جميع المنتجات" : category;
-      list.innerHTML = "";
-      products
-        .filter(p => (category === "all" || p.category === category) && p.name.toLowerCase().includes(search))
-        .forEach(product => {
-          const qty = cart[product.id] || 0;
-          const minusBtn = qty > 0 ? `<button class="qty-btn" onclick="updateQty(${product.id}, -1)">-</button><span class="qty-num">${qty}</span>` : "";
-          list.innerHTML += `
-            <div class="product-card">
-              <div class="product-info">
-                <h3>${product.name}</h3>
-                <small>${product.category}</small>
-              </div>
-              <div class="product-actions">
-                <div class="price-badge">${product.price} ج</div>
-                ${minusBtn}
-                <button class="qty-btn add" onclick="updateQty(${product.id}, 1)">+</button>
-              </div>
-            </div>
-          `;
-        });
-    }
-    function updateQty(id, change) {
-      cart[id] = (cart[id] || 0) + change;
-      if (cart[id] <= 0) delete cart[id];
-      updateCartSummary();
-      renderProducts();
-    }
-    function updateCartSummary() {
-      let count = 0, total = 0;
-      for (const id in cart) {
-        const product = products.find(p => p.id == id);
-        count += cart[id];
-        total += product.price * cart[id];
-      }
-      document.getElementById("cartCount").innerText = count;
-      document.getElementById("cartTotal").innerText = total;
-      document.getElementById("modalTotal").innerText = total;
-    }
-    function openCart() {
-      const itemsList = document.getElementById("cartItemsList");
-      itemsList.innerHTML = "";
-      if (Object.keys(cart).length === 0) {
-        itemsList.innerHTML = "<p style='color:#aaa; text-align:center;'>السلة فارغة حالياً</p>";
-      } else {
-        for (const id in cart) {
-          const p = products.find(item => item.id == id);
-          itemsList.innerHTML += `<div class="cart-item"><span>${p.name} (×${cart[id]})</span><span>${p.price * cart[id]} ج</span></div>`;
-        }
-      }
-      document.getElementById("cartModal").style.display = "flex";
-    }
-    function closeCart() {
-      document.getElementById("cartModal").style.display = "none";
-    }
-    function sendWhatsAppOrder() {
-      if (Object.keys(cart).length === 0) return alert("يرجى إضافة منتجات للسلة أولاً");
-      const name = document.getElementById("customerName").value.trim();
-      const address = document.getElementById("customerAddress").value.trim();
-      if (!name || !address) return alert("يرجى إدخال الاسم والعنوان");
-      let message = `*طلب جديد - Frozen smile*\n*الاسم:* ${name}\n*العنوان:* ${address}\n\n*الطلبات:*\n`;
-      let total = 0;
-      for (const id in cart) {
-        const p = products.find(item => item.id == id);
-        const itemTotal = p.price * cart[id];
-        total += itemTotal;
-        message += `- ${p.name} × ${cart[id]} = ${itemTotal} ج\n`;
-      }
-      message += `\n*الإجمالي:* ${total} ج`;
+      { id: 1, name: "ستربس اطياب", category: "الاستربس والبانيه", price: 176, cartonPrice: 1700, count: 10 },
+      { id: 2, name: "ستربس سمارت", category: "الاستربس والبانيه", price: 229.5, cartonPrice: 2235, count: 10 },
+      { id: 3, name: "ستربس برسكت", category: "الاستربس والبانيه", price: 185, cartonPrice: 2150, count: 12 },
+      { id: 4, name: "ستربس جوسي", category: "الاستربس والبانيه", price: 122, cartonPrice: 1387, count: 12 },
+      { id: 5, name: "ستربس الحريف", category: "الاستربس والبانيه", price: 190, cartonPrice: 1840, count: 10 },
+      { id: 6, name: "ستربس سوجود", category: "الاستربس والبانيه", price: 186, cartonPrice: 2162, count: 12 },
+      { id: 7, name: "ستربس ولعتين", category: "الاستربس والبانيه", price: 292, cartonPrice: 2860, count: 10 },
+      { id: 8, name: "بانيه شهد علب", category: "الاستربس والبانيه", price: 223, cartonPrice: 1740, count: 8 },
+      { id: 9, name: "بانيه شهد كيس", category: "الاستربس والبانيه", price: 111, cartonPrice: 1470, count: 14 },
+      { id: 10, name: "بانيه الجوارجي نص", category: "الاستربس والبانيه", price: 90, cartonPrice: 1020, count: 12 },
+      { id: 11, name: "استربس ميزة", category: "الاستربس والبانيه", price: 175, cartonPrice: 2035, count: 12 },
+      { id: 12, name: "برجر جبنه فحم سوبر فريز", category: "قسم البرجر", price: 227, cartonPrice: 2210, count: 10 },
+      { id: 13, name: "برجر جبنه فحم جست فروزن", category: "قسم البرجر", price: 256, cartonPrice: 3000, count: 12 },
+      { id: 14, name: "برجر جبنه فحم نوريانو", category: "قسم البرجر", price: 252, cartonPrice: 2940, count: 12 },
+      { id: 15, name: "برجر جامبو سوبر فريز", category: "قسم البرجر", price: 212, cartonPrice: 2060, count: 10 },
+      { id: 16, name: "برجر ميني جست فروزن", category: "قسم البرجر", price: 239, cartonPrice: 2785, count: 12 },
+      { id: 17, name: "برجر جامبو جست فروزن", category: "قسم البرجر", price: 239, cartonPrice: 2785, count: 12 },
+      { id: 18, name: "برجر استيك جست فروزن", category: "قسم البرجر", price: 263, cartonPrice: 3084, count: 12 },
+      { id: 19, name: "برجر استيك ميتكو", category: "قسم البرجر", price: 249, cartonPrice: 2922, count: 12 },
+      { id: 20, name: "برجر اطياب", category: "قسم البرجر", price: 192, cartonPrice: 2222, count: 12 },
+      { id: 21, name: "برجر لحم نوريانو", category: "قسم البرجر", price: 225, cartonPrice: 2635, count: 12 },
+      { id: 22, name: "برجر فراخ كرسبي سمارت", category: "قسم البرجر", price: 179, cartonPrice: 2070, count: 12 },
+      { id: 23, name: "برجر فراخ ولعتين", category: "قسم البرجر", price: 283, cartonPrice: 2770, count: 10 },
+      { id: 24, name: "برجر فراخ شهد", category: "قسم البرجر", price: 130, cartonPrice: 1486, count: 12 },
+      { id: 25, name: "كفته علي الفحم سوبر فريز", category: "الكفتة", price: 202, cartonPrice: 1960, count: 10 },
+      { id: 26, name: "كفته علي الفحم جست فروزن", category: "الكفتة", price: 234, cartonPrice: 2764, count: 12 },
