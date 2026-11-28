@@ -1,53 +1,165 @@
-card"> <div class="product-info"> <h3>${product.name}</h3> <small>${product.category}</small> </div> <div class="product-actions"> <div class="price-badge">${product.price} ج</div> ${qty > 0 ?-${qty}: ""} <button class="qty-btn add" onclick="updateQty(${product.id}, 1)">+</button> </div> </div>;
-});
-}
-function updateQty(id, change) {
-cart[id] = (cart[id] || 0) + change;
-if (cart[id] <= 0) delete cart[id];
-updateCartSummary();
-renderProducts();
-}
-function updateCartSummary() {
-let count = 0, total = 0;
-for (const id in cart) {
-const product = products.find(p => p.id == id);
-count += cart[id];
-total += product.price * cart[id];
-}
-document.getElementById("cartCount").innerText = count;
-document.getElementById("cartTotal").innerText = total;
-document.getElementById("modalTotal").innerText = total;
-}
-function openCart() {
-const itemsList = document.getElementById("cartItemsList");
-itemsList.innerHTML = "";
-if (Object.keys(cart).length === 0) {
-itemsList.innerHTML = "السلة فارغة حالياً";
-} else {
-for (const id in cart) {
-const p = products.find(item => item.id == id);
-itemsList.innerHTML += <div class="cart-item"><span>${p.name} (×${cart[id]})</span><span>${p.price * cart[id]} ج</span></div>;
-}
-}
-document.getElementById("cartModal").style.display = "flex";
-}
-function closeCart() {
-document.getElementById("cartModal").style.display = "none";
-}
-function sendWhatsAppOrder() {
-if (Object.keys(cart).length === 0) return alert("يرجى إضافة منتجات للسلة أولاً");
-const name = document.getElementById("customerName").value.trim();
-const address = document.getElementById("customerAddress").value.trim();
-if (!name || !address) return alert("يرجى إدخال الاسم والعنوان");
-let message = *طلب جديد - Frozen smile*\n*الاسم:* ${name}\n*العنوان:* ${address}\n\n*الطلبات:*\n;
-let total = 0;
-for (const id in cart) {
-const p = products.find(item => item.id == id);
-const itemTotal = p.price * cart[id];
-total += itemTotal;
-message += - ${p.name} × ${cart[id]} = ${itemTotal} ج\n;
-}
-message += \n*الإجمالي:* ${total} ج;
-window.open(https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}, "_blank");
-}
-renderProducts();
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Frozen smile - لتجارة المجمدات والصوصات</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+    body { background-color: #0b0b0b; color: #ffffff; padding: 15px; max-width: 500px; margin: auto; padding-bottom: 90px; }
+    .header { text-align: center; margin-bottom: 20px; }
+    .logo-box { background: #fff; color: #000; display: inline-block; padding: 12px 30px; border-radius: 15px; border: 4px solid #c62828; margin-bottom: 12px; }
+    .logo-box h1 { font-size: 26px; font-weight: 900; color: #111; direction: ltr; }
+    .logo-box span { background: #c62828; color: #fff; padding: 2px 14px; border-radius: 10px; font-size: 13px; display: inline-block; margin-top: 4px; }
+    .subtitle { color: #ffea00; font-size: 18px; font-weight: 700; line-height: 1.5; }
+    .whatsapp-banner { display: block; background: #262912; border: 1px solid #4caf50; color: #fff; text-align: center; padding: 12px; border-radius: 25px; text-decoration: none; font-weight: 700; margin: 15px 0; font-size: 15px; }
+    .whatsapp-banner span { color: #4caf50; margin-left: 5px; }
+    .controls { display: flex; gap: 10px; margin-bottom: 20px; }
+    .search-input { flex: 1; background: #222; border: none; padding: 12px 15px; border-radius: 10px; color: #fff; font-size: 15px; outline: none; }
+    .category-select { background: #222; color: #ffea00; border: none; padding: 12px; border-radius: 10px; font-weight: 700; outline: none; }
+    .section-box { border: 2px solid #ffea00; border-radius: 15px; padding: 15px; background: #121212; }
+    .section-title { background: #ffea00; color: #000; text-align: center; padding: 10px; border-radius: 10px; font-size: 18px; font-weight: 900; margin-bottom: 15px; }
+    .product-card { background: #1e1e1e; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .product-info h3 { font-size: 16px; margin-bottom: 4px; }
+    .product-info small { color: #aaa; font-size: 12px; }
+    .product-actions { display: flex; align-items: center; gap: 8px; }
+    .price-badge { background: #ffea00; color: #000; font-weight: 900; padding: 6px 12px; border-radius: 8px; font-size: 15px; }
+    .qty-btn { background: #333; color: #fff; border: none; width: 30px; height: 30px; border-radius: 6px; font-size: 18px; cursor: pointer; font-weight: bold; }
+    .qty-btn.add { background: #ffea00; color: #000; }
+    .qty-num { min-width: 20px; text-align: center; font-weight: bold; }
+    .cart-float { position: fixed; bottom: 20px; left: 20px; background: #ffea00; color: #000; padding: 12px 20px; border-radius: 30px; font-weight: 900; display: flex; align-items: center; gap: 10px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 234, 0, 0.3); border: none; font-size: 16px; z-index: 100; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 200; align-items: center; justify-content: center; padding: 15px; }
+    .modal-content { background: #1a1a1a; border: 2px solid #ffea00; border-radius: 15px; width: 100%; max-width: 420px; padding: 20px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+    .close-btn { background: none; border: none; color: #ff5252; font-size: 22px; cursor: pointer; }
+    .cart-items { max-height: 200px; overflow-y: auto; margin-bottom: 15px; }
+    .cart-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #2a2a2a; font-size: 14px; }
+    .customer-input { width: 100%; background: #262626; border: 1px solid #444; color: #fff; padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+    .send-order-btn { width: 100%; background: #25d366; color: #000; border: none; padding: 12px; border-radius: 10px; font-weight: 900; font-size: 16px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo-box">
+      <h1>Frozen smile</h1>
+      <span>فروزن سمايل</span>
+    </div>
+    <p class="subtitle">لتجارة المجمدات والصوصات</p>
+  </div>
+  <a id="complaintLink" href="#" target="_blank" class="whatsapp-banner">
+    <span>💬</span> في حالة وجود شكوى أو استفسار يرجى التواصل
+  </a>
+  <div class="controls">
+    <input type="text" id="searchInput" class="search-input" placeholder="ابحث باسم المنتج..." onkeyup="renderProducts()">
+    <select id="categoryFilter" class="category-select" onchange="renderProducts()">
+      <option value="all">☰ الكل</option>
+      <option value="مجمدات">مجمدات</option>
+      <option value="صوصات">صوصات</option>
+    </select>
+  </div>
+  <div class="section-box">
+    <div class="section-title" id="currentCategoryTitle">جميع المنتجات</div>
+    <div id="productsList"></div>
+  </div>
+  <button class="cart-float" onclick="openCart()">
+    🛒 <span id="cartCount">0</span> | <span id="cartTotal">0</span> ج
+  </button>
+  <div class="modal" id="cartModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>مراجعة الطلب</h3>
+        <button class="close-btn" onclick="closeCart()">✖</button>
+      </div>
+      <div class="cart-items" id="cartItemsList"></div>
+      <p style="margin-bottom: 12px; font-weight: bold; color: #ffea00;">الإجمالي: <span id="modalTotal">0</span> ج</p>
+      <input type="text" id="customerName" class="customer-input" placeholder="الاسم بالكامل">
+      <input type="text" id="customerAddress" class="customer-input" placeholder="العنوان بالتفصيل">
+      <button class="send-order-btn" onclick="sendWhatsAppOrder()">إرسال الطلب عبر واتساب</button>
+    </div>
+  </div>
+  <script>
+    const WHATSAPP_NUMBER = "201065759613";
+    const products = [
+      { id: 1, name: "بطاطس فارم فريتس 2.5 كجم", category: "مجمدات", price: 145 },
+      { id: 2, name: "ناجتس دجاج مقرمش 1 كجم", category: "مجمدات", price: 180 },
+      { id: 3, name: "برجر لحم بقري 1 كجم", category: "مجمدات", price: 220 },
+      { id: 4, name: "صوص شيدر كريمي 1 كجم", category: "صوصات", price: 95 },
+      { id: 5, name: "صوص باربكيو مدخن 1 كجم", category: "صوصات", price: 85 },
+      { id: 6, name: "مايونيز فاخر 1 كجم", category: "صوصات", price: 75 }
+    ];
+    let cart = {};
+    document.getElementById("complaintLink").href = `https://wa.me{WHATSAPP_NUMBER}?text=${encodeURIComponent("مرحباً Frozen smile، لدي استفسار أو شكوى")}`;
+    function renderProducts() {
+      const search = document.getElementById("searchInput").value.toLowerCase();
+      const category = document.getElementById("categoryFilter").value;
+      const list = document.getElementById("productsList");
+      document.getElementById("currentCategoryTitle").innerText = category === "all" ? "جميع المنتجات" : category;
+      list.innerHTML = "";
+      products
+        .filter(p => (category === "all" || p.category === category) && p.name.toLowerCase().includes(search))
+        .forEach(product => {
+          const qty = cart[product.id] || 0;
+          const minusBtn = qty > 0 ? `<button class="qty-btn" onclick="updateQty(${product.id}, -1)">-</button><span class="qty-num">${qty}</span>` : "";
+          list.innerHTML += `
+            <div class="product-card">
+              <div class="product-info">
+                <h3>${product.name}</h3>
+                <small>${product.category}</small>
+              </div>
+              <div class="product-actions">
+                <div class="price-badge">${product.price} ج</div>
+                ${minusBtn}
+                <button class="qty-btn add" onclick="updateQty(${product.id}, 1)">+</button>
+              </div>
+            </div>
+          `;
+        });
+    }
+    function updateQty(id, change) {
+      cart[id] = (cart[id] || 0) + change;
+      if (cart[id] <= 0) delete cart[id];
+      updateCartSummary();
+      renderProducts();
+    }
+    function updateCartSummary() {
+      let count = 0, total = 0;
+      for (const id in cart) {
+        const product = products.find(p => p.id == id);
+        count += cart[id];
+        total += product.price * cart[id];
+      }
+      document.getElementById("cartCount").innerText = count;
+      document.getElementById("cartTotal").innerText = total;
+      document.getElementById("modalTotal").innerText = total;
+    }
+    function openCart() {
+      const itemsList = document.getElementById("cartItemsList");
+      itemsList.innerHTML = "";
+      if (Object.keys(cart).length === 0) {
+        itemsList.innerHTML = "<p style='color:#aaa; text-align:center;'>السلة فارغة حالياً</p>";
+      } else {
+        for (const id in cart) {
+          const p = products.find(item => item.id == id);
+          itemsList.innerHTML += `<div class="cart-item"><span>${p.name} (×${cart[id]})</span><span>${p.price * cart[id]} ج</span></div>`;
+        }
+      }
+      document.getElementById("cartModal").style.display = "flex";
+    }
+    function closeCart() {
+      document.getElementById("cartModal").style.display = "none";
+    }
+    function sendWhatsAppOrder() {
+      if (Object.keys(cart).length === 0) return alert("يرجى إضافة منتجات للسلة أولاً");
+      const name = document.getElementById("customerName").value.trim();
+      const address = document.getElementById("customerAddress").value.trim();
+      if (!name || !address) return alert("يرجى إدخال الاسم والعنوان");
+      let message = `*طلب جديد - Frozen smile*\n*الاسم:* ${name}\n*العنوان:* ${address}\n\n*الطلبات:*\n`;
+      let total = 0;
+      for (const id in cart) {
+        const p = products.find(item => item.id == id);
+        const itemTotal = p.price * cart[id];
+        total += itemTotal;
+        message += `- ${p.name} × ${cart[id]} = ${itemTotal} ج\n`;
+      }
+      message += `\n*الإجمالي:* ${total} ج`;
