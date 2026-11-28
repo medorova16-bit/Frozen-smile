@@ -227,9 +227,10 @@
     for (var i = 0; i < dataText.length; i++) {
       var parts = dataText[i].split("|");
       items.push({ id: i, cat: parts[0], name: parts[1], p: parseFloat(parts[2]), c: parseFloat(parts[3]), cnt: parseInt(parts[4]) });
-      if (cats.indexOf(parts[0]) === -1) cats.push(parts[0]);
-    }
-    var cart = {};
+      if (cats.indexOf(parts[0]) === -1) cats.push(parts[0])
+      var cart = JSON.parse(localStorage.getItem("fs_cart") || "{}");
+function syncCart() { localStorage.setItem("fs_cart", JSON.stringify(cart)); }
+
     if (localStorage.getItem("fs_name")) document.getElementById("cName").value = localStorage.getItem("fs_name");
     if (localStorage.getItem("fs_addr")) document.getElementById("cAddr").value = localStorage.getItem("fs_addr");
     function renderPills() {
@@ -261,6 +262,8 @@
     function upd(k, d) {
       cart[k] = (cart[k] || 0) + d;
       if (cart[k] <= 0) delete cart[k];
+      syncCart();
+
       var n = 0, t = 0;
       for (var x in cart) {
         var sp = x.split("_");
@@ -305,3 +308,4 @@
   </script>
 </body>
 </html>
+upd("", 0);
