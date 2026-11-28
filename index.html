@@ -223,20 +223,22 @@
       "الصوصات|صلصه بيتزا|42|480|12",
       "الصوصات|كاتشب حار بارد كيلو|60|310|12"
     ];
-    var items = [], cats = ["all"], currentCat = "all";
+        var items = [], cats = new Array("all"), currentCat = "all";
     for (var i = 0; i < dataText.length; i++) {
-      var parts = dataText[i].split("|");
-      items.push({ id: i, cat: parts[0], name: parts[1], p: parseFloat(parts[2]), c: parseFloat(parts[3]), cnt: parseInt(parts[4]) });
-      if (cats.indexOf(parts[0]) === -1) cats.push(parts[0])
-      var cart = JSON.parse(localStorage.getItem("fs_cart") || "{}");
-function syncCart() { localStorage.setItem("fs_cart", JSON.stringify(cart)); }
-
+      var parts = dataText.slice(i, i + 1).toString().split("|");
+      var pCat = parts.shift(), pName = parts.shift(), pPrice = parseFloat(parts.shift()), pCarton = parseFloat(parts.shift()), pCnt = parseInt(parts.shift());
+      items.push({ id: i, cat: pCat, name: pName, p: pPrice, c: pCarton, cnt: pCnt });
+      if (cats.indexOf(pCat) === -1) cats.push(pCat);
+    }
+    var cart = JSON.parse(localStorage.getItem("fs_cart") || "{}");
+    function syncCart() { localStorage.setItem("fs_cart", JSON.stringify(cart)); }
     if (localStorage.getItem("fs_name")) document.getElementById("cName").value = localStorage.getItem("fs_name");
     if (localStorage.getItem("fs_addr")) document.getElementById("cAddr").value = localStorage.getItem("fs_addr");
     function renderPills() {
       var wrap = document.getElementById("pillsWrap"), html = "";
       for (var i = 0; i < cats.length; i++) {
-        var c = cats[i], lbl = c === "all" ? "الكل (" + items.length + ")" : c;
+        var c = cats.slice(i, i + 1).toString();
+        var lbl = c === "all" ? "الكل (" + items.length + ")" : c;
         html += '<button class="pill' + (currentCat === c ? ' active' : '') + '" onclick="setCat(\'' + c + '\')">' + lbl + '</button>';
       }
       wrap.innerHTML = html;
@@ -248,7 +250,7 @@ function syncCart() { localStorage.setItem("fs_cart", JSON.stringify(cart)); }
       document.getElementById("catTitle").innerText = currentCat === "all" ? "جميع المنتجات (" + items.length + ")" : currentCat;
       var html = "";
       for (var i = 0; i < items.length; i++) {
-        var item = items[i];
+        var item = items.slice(i, i + 1).pop();
         if ((currentCat !== "all" && item.cat !== currentCat) || item.name.toLowerCase().indexOf(s) === -1) continue;
         var pk = item.id + "_p", ck = item.id + "_c", pq = cart[pk] || 0, cq = cart[ck] || 0;
         var pBtns = pq > 0 ? '<button class="qty-btn" onclick="upd(\'' + pk + '\',-1)">-</button><span class="qty-num">' + pq + '</span>' : '';
@@ -259,28 +261,34 @@ function syncCart() { localStorage.setItem("fs_cart", JSON.stringify(cart)); }
       }
       el.innerHTML = html;
     }
-    function upd(k, d) {
-      cart[k] = (cart[k] || 0) + d;
-      if (cart[k] <= 0) delete cart[k];
-      syncCart();
-
+    function calcCart() {
       var n = 0, t = 0;
       for (var x in cart) {
-        var sp = x.split("_");
-        var it = items[parseInt(sp[0])];
+        var sp = x.split("_"), idx = parseInt(sp.shift()), uType = sp.shift();
+        var it = items.slice(idx, idx + 1).pop();
+        if (!it) continue;
         n += cart[x];
-        t += (sp[1] === "c" ? it.c : it.p) * cart[x];
+        t += (uType === "c" ? it.c : it.p) * cart[x];
       }
       document.getElementById("cCount").innerText = n;
       document.getElementById("cTotal").innerText = t;
       document.getElementById("mTotal").innerText = t;
+    }
+    function upd(k, d) {
+      if (!k) return;
+      cart[k] = (cart[k] || 0) + d;
+      if (cart[k] <= 0) delete cart[k];
+      syncCart();
+      calcCart();
       render();
     }
     function openCart() {
       var l = document.getElementById("cartList"), html = "", keys = Object.keys(cart);
       if (!keys.length) html = "<p style='color:#64748b;text-align:center'>السلة فارغة</p>";
       else for (var i = 0; i < keys.length; i++) {
-        var x = keys[i], sp = x.split("_"), it = items[parseInt(sp[0])], pr = sp[1] === "c" ? it.c : it.p, lbl = sp[1] === "c" ? "كرتونة" : "قطعة";
+        var x = keys.slice(i, i + 1).toString(), sp = x.split("_"), idx = parseInt(sp.shift()), uType = sp.shift();
+        var it = items.slice(idx, idx + 1).pop();
+        var pr = uType === "c" ? it.c : it.p, lbl = uType === "c" ? "كرتونة" : "قطعة";
         html += '<div class="cart-item"><span>' + it.name + ' (' + lbl + ' ×' + cart[x] + ')</span><span>' + (pr * cart[x]) + ' ج</span></div>';
       }
       l.innerHTML = html;
@@ -296,13 +304,16 @@ function syncCart() { localStorage.setItem("fs_cart", JSON.stringify(cart)); }
       localStorage.setItem("fs_addr", a);
       var m = "*طلب جملة - Frozen smile*\n*الاسم:* " + n + "\n*العنوان:* " + a + "\n\n*الطلبات:*\n", t = 0;
       for (var i = 0; i < keys.length; i++) {
-        var x = keys[i], sp = x.split("_"), it = items[parseInt(sp[0])], pr = sp[1] === "c" ? it.c : it.p, lbl = sp[1] === "c" ? "كرتونة" : "قطعة";
+        var x = keys.slice(i, i + 1).toString(), sp = x.split("_"), idx = parseInt(sp.shift()), uType = sp.shift();
+        var it = items.slice(idx, idx + 1).pop();
+        var pr = uType === "c" ? it.c : it.p, lbl = uType === "c" ? "كرتونة" : "قطعة";
         var tot = pr * cart[x]; t += tot;
         m += "- " + it.name + " [" + lbl + "] × " + cart[x] + " = " + tot + " ج\n";
       }
       m += "\n*الإجمالي:* " + t + " ج";
       window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(m), "_blank");
     }
+    calcCart();
     renderPills();
     render();
   </script>
