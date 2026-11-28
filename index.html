@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+٨<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
@@ -223,7 +223,20 @@
       "الصوصات|صلصه بيتزا|42|480|12",
       "الصوصات|كاتشب حار بارد كيلو|60|310|12"
     ];
-        var items = [], cats = new Array("all"), currentCat = "all";
+            var items = [], cats = new Array("all"), currentCat = "all";
+    var catImgs = {
+      "الاستربس والبانيه": "https://unsplash.com",
+      "قسم البرجر": "https://unsplash.com",
+      "الكفتة": "https://unsplash.com",
+      "مصنعات الدجاج والوجبات": "https://unsplash.com",
+      "اللحوم المتنوعة والطيور": "https://unsplash.com",
+      "قسم الأسماك والجمبري": "https://unsplash.com",
+      "المخبوزات": "https://unsplash.com",
+      "الجبن والموتزريلا": "https://unsplash.com",
+      "قسم البطاطس": "https://unsplash.com",
+      "المتنوعات": "https://unsplash.com",
+      "الصوصات": "https://unsplash.com"
+    };
     for (var i = 0; i < dataText.length; i++) {
       var parts = dataText.slice(i, i + 1).toString().split("|");
       var pCat = parts.shift(), pName = parts.shift(), pPrice = parseFloat(parts.shift()), pCarton = parseFloat(parts.shift()), pCnt = parseInt(parts.shift());
@@ -257,7 +270,8 @@
         var cBtns = cq > 0 ? '<button class="qty-btn" onclick="upd(\'' + ck + '\',-1)">-</button><span class="qty-num">' + cq + '</span>' : '';
         var cartonRow = item.c > 0 ? '<div class="unit-row"><div class="price-badge carton">كرتونة: ' + item.c + ' ج</div>' + cBtns + '<button class="qty-btn add-carton" onclick="upd(\'' + ck + '\',1)">+</button></div>' : '';
         var cntHtml = item.cnt > 0 ? ' • <b>العدد: ' + item.cnt + '</b>' : '';
-        html += '<div class="product-card"><div class="product-info"><h3>' + item.name + '</h3><div class="product-meta">' + item.cat + cntHtml + '</div></div><div class="product-actions"><div class="unit-row"><div class="price-badge">قطعة: ' + item.p + ' ج</div>' + pBtns + '<button class="qty-btn add" onclick="upd(\'' + pk + '\',1)">+</button></div>' + cartonRow + '</div></div>';
+        var imgUrl = catImgs[item.cat] || "https://unsplash.com";
+        html += '<div class="product-card"><img src="' + imgUrl + '" loading="lazy" style="width:54px;height:54px;border-radius:12px;object-fit:cover;flex-shrink:0;border:1px solid #cbd5e1;" alt=""><div class="product-info"><h3>' + item.name + '</h3><div class="product-meta">' + item.cat + cntHtml + '</div></div><div class="product-actions"><div class="unit-row"><div class="price-badge">قطعة: ' + item.p + ' ج</div>' + pBtns + '<button class="qty-btn add" onclick="upd(\'' + pk + '\',1)">+</button></div>' + cartonRow + '</div></div>';
       }
       el.innerHTML = html;
     }
@@ -311,7 +325,7 @@
         m += "- " + it.name + " [" + lbl + "] × " + cart[x] + " = " + tot + " ج\n";
       }
       m += "\n*الإجمالي:* " + t + " ج";
-      window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(m), "_blank");
+      window.open("https://wa.me" + WA + "?text=" + encodeURIComponent(m), "_blank");
     }
     calcCart();
     renderPills();
