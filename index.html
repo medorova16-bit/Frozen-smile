@@ -141,6 +141,8 @@
       "اللحوم المتنوعة والطيور|كبده شرايح العابد|85|1570|20",
       "اللحوم المتنوعة والطيور|كبده متبله سوجود|98|2740|30",
       "اللحوم المتنوعة والطيور|كبدة بانية سوجود|105|1970|20",
+      "اللحوم المتنوعة والطيور|كبده رده سوجود|109|1644|16",
+      "اللحوم المتنوعة والطيور|سمان العابد|106|2890|30",
       "قسم الأسماك والجمبري|ملوحة السد 450 جرام|62|648|12",
       "قسم الأسماك والجمبري|سمك فيليه الجزيره|157|1510|10",
       "قسم الأسماك والجمبري|شوربه سي فود|72|670|10",
@@ -233,7 +235,7 @@
       var s = document.getElementById("searchInput").value.toLowerCase();
       var c = document.getElementById("categoryFilter").value;
       var el = document.getElementById("list");
-      document.getElementById("catTitle").innerText = c === "all" ? "جميع المنتجات" : c;
+      document.getElementById("catTitle").innerText = c === "all" ? "جميع المنتجات (" + items.length + ")" : c;
       var html = "";
       for (var i = 0; i < items.length; i++) {
         var item = items[i];
