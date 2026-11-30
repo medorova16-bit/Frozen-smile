@@ -94,6 +94,67 @@
     </div>
   </header>
 
+  <!-- ==================== 1.5 بنر العروض المباشرة ==================== -->
+  <section id="promoSection" class="max-w-2xl mx-auto px-3 mt-3">
+    <div
+      id="promoBannerCard"
+      class="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white rounded-2xl p-3.5 sm:p-4 shadow-md border border-amber-300/60 flex items-center justify-between gap-3 transition"
+    >
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div
+          id="promoIcon"
+          class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/30 flex items-center justify-center text-2xl shrink-0"
+        >
+          🔥
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span
+              id="promoBadge"
+              class="bg-white text-amber-700 text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full"
+            >
+              عرض الجملة
+            </span>
+            <span
+              id="promoTitle"
+              class="text-xs sm:text-sm font-black text-white truncate"
+            >
+              اسألونا على عروض الجملة اليوم
+            </span>
+          </div>
+
+          <p
+            id="promoDescription"
+            class="text-xs sm:text-sm font-bold text-white/95 mt-1 leading-snug"
+          >
+            اسألونا على عروض الجملة اليوم
+          </p>
+        </div>
+      </div>
+
+      <div id="promoNavControls" class="hidden items-center gap-1 shrink-0">
+        <button
+          type="button"
+          onclick="prevPromo()"
+          aria-label="العرض السابق"
+          class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 text-white font-black text-sm flex items-center justify-center border border-white/30 transition"
+        >
+          ›
+        </button>
+        <span id="promoCounter" class="text-[11px] font-black px-1 text-amber-100">1/1</span>
+        <button
+          type="button"
+          onclick="nextPromo()"
+          aria-label="العرض التالي"
+          class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 text-white font-black text-sm flex items-center justify-center border border-white/30 transition"
+        >
+          ‹
+        </button>
+      </div>
+    </div>
+  </section>
+
   <!-- ==================== 2. شريط البحث وأزرار التصنيفات المثبتة ==================== -->
   <div class="sticky top-0 z-30 bg-[#f1f5f9]/95 backdrop-blur-md pt-3 pb-2.5 border-b border-slate-200/80">
     <div class="max-w-2xl mx-auto px-3 space-y-3">
@@ -162,7 +223,7 @@
         <span class="text-xl">🛒</span>
         <div class="text-xs sm:text-sm font-bold leading-snug">
           <span>سلة الجملة: </span>
-          <span id="cartCountLabel" class="text-sky-400 font-extrabold">0 بند</span>
+          <span id="cartCountLabel" class="text-sky-400 font-extrabold">0 صنف</span>
           <span class="mx-1.5 text-slate-500">|</span>
           <span id="cartTotalLabel" class="text-sky-300 font-black">0 ج</span>
         </div>
@@ -247,7 +308,7 @@
             checked
             class="w-4 h-4 accent-[#0284c7] rounded"
           />
-          <span class="text-xs font-bold text-slate-600">تفريغ السلة تلقائياً بعد إرسال الطلب</span>
+          <span class="text-xs font-bold text-slate-600">تفريغ السلة تلقائياً بعد تأكيد إرسال الطلب</span>
         </label>
       </div>
 
@@ -284,8 +345,18 @@
   <script>
     const WHATSAPP_NUMBER = "201065759613";
 
-    // ضع هنا رابط CSV الخاص بشيت الجملة عند رغبتك في الربط المباشر
+    // ضع هنا رابط CSV الخاص بشيت الجملة عند رغبتك في التحديث المباشر من الشيت
     const GOOGLE_SHEET_CSV_URL = "";
+
+    const PROMO_BANNERS = [
+      {
+        active: true,
+        badge: "عرض الجملة",
+        icon: "🔥",
+        title: "اسألونا على عروض الجملة اليوم",
+        description: "اسألونا على عروض الجملة اليوم"
+      }
+    ];
 
     const STORAGE_KEY_CART = "frozen_smile_wholesale_cart";
     const STORAGE_KEY_CUSTOMER = "frozen_smile_wholesale_customer";
@@ -305,8 +376,6 @@
       "الصوصات": { icon: "🫙", bg: "bg-purple-50", border: "border-purple-100" }
     };
 
-    // بيانات الجملة المستخرجة من قائمة نوفمبر 2026
-    // cartonQty: العدد بالكرتونة | cartonPrice: سعر الكرتونة | unitPrice: سعر القطعة
     const DEFAULT_PRODUCTS = [
       // الاستربس والبانيه
       { id: 101, name: "ستربس اطياب", category: "الاستربس والبانيه", cartonQty: 10, cartonPrice: 1700, unitPrice: 176, available: true },
@@ -474,9 +543,9 @@
     let PRODUCTS = loadCachedProducts() || [...DEFAULT_PRODUCTS];
     let activeCategory = "الكل";
     let searchQuery = "";
-    // شكل عنصر السلة: { [id]: { carton: عدد_الكراتين, unit: عدد_القطع } }
     let cart = {};
     let clearConfirmTimeout = null;
+    let currentPromoIndex = 0;
 
     function loadCachedProducts() {
       try {
@@ -566,6 +635,18 @@
         if (freshProducts && freshProducts.length > 0) {
           PRODUCTS = freshProducts;
           saveCachedProducts(freshProducts);
+
+          let cartChanged = false;
+          const productMap = new Map(PRODUCTS.map((p) => [String(p.id), p]));
+          for (const id of Object.keys(cart)) {
+            const p = productMap.get(String(id));
+            if (!p || p.available === false) {
+              delete cart[id];
+              cartChanged = true;
+            }
+          }
+          if (cartChanged) saveCartToStorage();
+
           renderCategoryTabs();
           renderProducts();
           updateCartUI();
@@ -577,14 +658,65 @@
       }
     }
 
+    function getActivePromos() {
+      return PROMO_BANNERS.filter((item) => item && item.active !== false);
+    }
+
+    function renderPromoBanner() {
+      const sectionEl = document.getElementById("promoSection");
+      if (!sectionEl) return;
+
+      const activePromos = getActivePromos();
+      if (activePromos.length === 0) {
+        sectionEl.classList.add("hidden");
+        return;
+      }
+
+      sectionEl.classList.remove("hidden");
+      if (currentPromoIndex >= activePromos.length) currentPromoIndex = 0;
+
+      const promo = activePromos[currentPromoIndex];
+      document.getElementById("promoBadge").textContent = promo.badge || "عرض الجملة";
+      document.getElementById("promoIcon").textContent = promo.icon || "🔥";
+      document.getElementById("promoTitle").textContent = promo.title || "";
+      document.getElementById("promoDescription").textContent = promo.description || "";
+
+      const navControls = document.getElementById("promoNavControls");
+      const counterEl = document.getElementById("promoCounter");
+      if (activePromos.length > 1) {
+        navControls.classList.remove("hidden");
+        navControls.classList.add("flex");
+        counterEl.textContent = `${currentPromoIndex + 1}/${activePromos.length}`;
+      } else {
+        navControls.classList.add("hidden");
+        navControls.classList.remove("flex");
+      }
+    }
+
+    function nextPromo() {
+      const activePromos = getActivePromos();
+      if (activePromos.length <= 1) return;
+      currentPromoIndex = (currentPromoIndex + 1) % activePromos.length;
+      renderPromoBanner();
+    }
+
+    function prevPromo() {
+      const activePromos = getActivePromos();
+      if (activePromos.length <= 1) return;
+      currentPromoIndex = (currentPromoIndex - 1 + activePromos.length) % activePromos.length;
+      renderPromoBanner();
+    }
+
     function loadCartFromStorage() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY_CART);
         if (!raw) return {};
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
+          const validIds = new Set(PRODUCTS.filter((p) => p.available !== false).map((p) => String(p.id)));
           const cleaned = {};
           for (const [id, val] of Object.entries(parsed)) {
+            if (!validIds.has(String(id))) continue;
             const carton = Math.max(0, Math.floor(Number(val?.carton || 0)));
             const unit = Math.max(0, Math.floor(Number(val?.unit || 0)));
             if (carton > 0 || unit > 0) {
@@ -699,9 +831,9 @@
 
     function updateWholesaleQty(productId, kind, delta) {
       const product = PRODUCTS.find((p) => p.id === productId);
-      if (!product || product.available === false) return;
-      if (kind === "carton" && !product.cartonPrice) return;
-      if (kind === "unit" && !product.unitPrice) return;
+      if (delta > 0 && (!product || product.available === false)) return;
+      if (kind === "carton" && !product?.cartonPrice) return;
+      if (kind === "unit" && !product?.unitPrice) return;
 
       const current = getItemQtyObj(productId);
       const nextVal = Math.max(0, (current[kind] || 0) + delta);
@@ -759,14 +891,14 @@
           const hasUnit = Boolean(product.unitPrice);
 
           return `
-            <article class="bg-white rounded-2xl p-3.5 shadow-xs border border-slate-200/80 space-y-3 transition">
+            <article class="bg-white rounded-2xl p-3.5 shadow-xs border ${isAvailable ? "border-slate-200/80 hover:border-sky-300" : "border-slate-200/60 bg-slate-50/70"} space-y-3 transition">
               <div class="flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0 flex-1">
-                  <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${meta.bg} ${meta.border} border flex items-center justify-center text-2xl shrink-0">
+                  <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl ${meta.bg} ${meta.border} border flex items-center justify-center text-2xl shrink-0 ${isAvailable ? "" : "grayscale opacity-60"}">
                     ${meta.icon}
                   </div>
                   <div class="min-w-0 flex-1">
-                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug break-words">
+                    <h3 class="text-sm sm:text-base font-extrabold ${isAvailable ? "text-slate-900" : "text-slate-500"} leading-snug break-words">
                       ${product.name}
                     </h3>
                     <div class="flex items-center gap-2 mt-1 flex-wrap">
@@ -776,6 +908,11 @@
                           ? `<span class="text-[10px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">الكرتونة: ${product.cartonQty}</span>`
                           : ""
                       }
+                      ${
+                        !isAvailable
+                          ? `<span class="text-[10px] font-extrabold bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full">نفذت الكمية</span>`
+                          : ""
+                      }
                     </div>
                   </div>
                 </div>
@@ -783,14 +920,14 @@
                 <div class="text-left shrink-0 space-y-1">
                   ${
                     hasCarton
-                      ? `<div class="bg-sky-50 text-[#0369a1] border border-sky-200/80 text-xs font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap">
+                      ? `<div class="${isAvailable ? "bg-sky-50 text-[#0369a1] border-sky-200/80" : "bg-slate-100 text-slate-500 border-slate-200"} border text-xs font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap">
                            كرتونة: ${formatPrice(product.cartonPrice)} ج
                          </div>`
                       : ""
                   }
                   ${
                     hasUnit
-                      ? `<div class="bg-emerald-50 text-emerald-700 border border-emerald-200/80 text-xs font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap">
+                      ? `<div class="${isAvailable ? "bg-emerald-50 text-emerald-700 border-emerald-200/80" : "bg-slate-100 text-slate-500 border-slate-200"} border text-xs font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap">
                            قطعة: ${formatPrice(product.unitPrice)} ج
                          </div>`
                       : ""
@@ -798,46 +935,51 @@
                 </div>
               </div>
 
-              <!-- أزرار إضافة الكراتين والقطع -->
-              <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
-                ${
-                  hasCarton
-                    ? `<div class="flex items-center gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
-                         <span class="text-xs font-bold text-slate-600">كراتين:</span>
-                         <button
-                           type="button"
-                           onclick="updateWholesaleQty(${product.id}, 'carton', -1)"
-                           class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-200 font-black flex items-center justify-center"
-                         >-</button>
-                         <span class="w-5 text-center text-xs font-black text-slate-900">${qtyObj.carton}</span>
-                         <button
-                           type="button"
-                           onclick="updateWholesaleQty(${product.id}, 'carton', 1)"
-                           class="w-7 h-7 rounded-lg bg-[#0284c7] text-white hover:bg-[#0369a1] font-black flex items-center justify-center"
-                         >+</button>
-                       </div>`
-                    : `<div></div>`
-                }
+              ${
+                !isAvailable
+                  ? `<div class="pt-2 border-t border-slate-100 flex items-center justify-end">
+                       <button type="button" disabled class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-400 text-xs font-extrabold cursor-not-allowed">غير متوفر حالياً</button>
+                     </div>`
+                  : `<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
+                       ${
+                         hasCarton
+                           ? `<div class="flex items-center gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
+                                <span class="text-xs font-bold text-slate-600">كراتين:</span>
+                                <button
+                                  type="button"
+                                  onclick="updateWholesaleQty(${product.id}, 'carton', -1)"
+                                  class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-200 font-black flex items-center justify-center"
+                                >-</button>
+                                <span class="w-5 text-center text-xs font-black text-slate-900">${qtyObj.carton}</span>
+                                <button
+                                  type="button"
+                                  onclick="updateWholesaleQty(${product.id}, 'carton', 1)"
+                                  class="w-7 h-7 rounded-lg bg-[#0284c7] text-white hover:bg-[#0369a1] font-black flex items-center justify-center"
+                                >+</button>
+                              </div>`
+                           : `<div></div>`
+                       }
 
-                ${
-                  hasUnit
-                    ? `<div class="flex items-center gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
-                         <span class="text-xs font-bold text-slate-600">قطع:</span>
-                         <button
-                           type="button"
-                           onclick="updateWholesaleQty(${product.id}, 'unit', -1)"
-                           class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-200 font-black flex items-center justify-center"
-                         >-</button>
-                         <span class="w-5 text-center text-xs font-black text-slate-900">${qtyObj.unit}</span>
-                         <button
-                           type="button"
-                           onclick="updateWholesaleQty(${product.id}, 'unit', 1)"
-                           class="w-7 h-7 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-black flex items-center justify-center"
-                         >+</button>
-                       </div>`
-                    : `<div></div>`
-                }
-              </div>
+                       ${
+                         hasUnit
+                           ? `<div class="flex items-center gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
+                                <span class="text-xs font-bold text-slate-600">قطع:</span>
+                                <button
+                                  type="button"
+                                  onclick="updateWholesaleQty(${product.id}, 'unit', -1)"
+                                  class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-200 font-black flex items-center justify-center"
+                                >-</button>
+                                <span class="w-5 text-center text-xs font-black text-slate-900">${qtyObj.unit}</span>
+                                <button
+                                  type="button"
+                                  onclick="updateWholesaleQty(${product.id}, 'unit', 1)"
+                                  class="w-7 h-7 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-black flex items-center justify-center"
+                                >+</button>
+                              </div>`
+                           : `<div></div>`
+                       }
+                     </div>`
+              }
             </article>
           `;
         })
@@ -851,7 +993,7 @@
 
       for (const [idStr, qtyObj] of Object.entries(cart)) {
         const product = PRODUCTS.find((p) => p.id === Number(idStr));
-        if (!product) continue;
+        if (!product || product.available === false) continue;
 
         const cartonQty = Number(qtyObj?.carton || 0);
         const unitQty = Number(qtyObj?.unit || 0);
@@ -1045,11 +1187,31 @@
     window.addEventListener("DOMContentLoaded", () => {
       cart = loadCartFromStorage();
       loadCustomerFromStorage();
+      renderPromoBanner();
       renderCategoryTabs();
       renderProducts();
       updateCartUI();
       syncProductsFromGoogleSheet();
     });
+
+    if ("serviceWorker" in navigator) {
+      let isRefreshing = false;
+
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (isRefreshing) return;
+        isRefreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then((registration) => {
+            registration.update().catch(() => {});
+          })
+          .catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
