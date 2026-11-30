@@ -345,8 +345,8 @@
   <script>
     const WHATSAPP_NUMBER = "201065759613";
 
-    // ضع هنا رابط CSV المنشور من شيت جوجل الخاص بالجملة عند الرغبة في المزامنة الحية
-    const GOOGLE_SHEET_CSV_URL = "";
+    // رابط السحب المباشر بصيغة CSV من جدول أسعار الجملة
+    const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D9%88%D8%B1%D9%82%D8%A91";
 
     const PROMO_BANNERS = [
       {
@@ -947,7 +947,7 @@
                       <span class="text-[11px] font-semibold text-slate-500">${product.category}</span>
                       ${
                         product.cartonQty
-                          ? `<span class="text-[10px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">الكرتونة: ${product.cartonQty}</span>`
+                          ? `<span class="text-[10px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">الكرتونه: ${product.cartonQty}</span>`
                           : ""
                       }
                       ${
@@ -963,14 +963,14 @@
                   ${
                     hasCarton
                       ? `<div class="${isAvailable ? "bg-sky-50 text-[#0369a1] border-sky-200/80" : "bg-slate-100 text-slate-500 border-slate-200"} border text-xs font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap">
-                           كرتونة: ${formatPrice(product.cartonPrice)} ج
+                           كرتونه: ${formatPrice(product.cartonPrice)} ج
                          </div>`
                       : ""
                   }
                   ${
                     hasUnit
                       ? `<div class="${isAvailable ? "bg-emerald-50 text-emerald-700 border-emerald-200/80" : "bg-slate-100 text-slate-500 border-slate-200"} border text-xs font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap">
-                           قطعة: ${formatPrice(product.unitPrice)} ج
+                           قطعه: ${formatPrice(product.unitPrice)} ج
                          </div>`
                       : ""
                   }
@@ -986,7 +986,7 @@
                        ${
                          hasCarton
                            ? `<div class="flex items-center gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
-                                <span class="text-xs font-bold text-slate-600">كراتين:</span>
+                                <span class="text-xs font-bold text-slate-600">كرتونه:</span>
                                 <button
                                   type="button"
                                   onclick="updateWholesaleQty(${product.id}, 'carton', -1)"
@@ -1005,7 +1005,7 @@
                        ${
                          hasUnit
                            ? `<div class="flex items-center gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
-                                <span class="text-xs font-bold text-slate-600">قطع:</span>
+                                <span class="text-xs font-bold text-slate-600">قطعه:</span>
                                 <button
                                   type="button"
                                   onclick="updateWholesaleQty(${product.id}, 'unit', -1)"
@@ -1102,8 +1102,8 @@
       container.innerHTML = detailedItems
         .map(({ product, cartonQty, unitQty, subtotal }) => {
           const parts = [];
-          if (cartonQty > 0) parts.push(`${cartonQty} كرتونة (${formatPrice(cartonQty * product.cartonPrice)} ج)`);
-          if (unitQty > 0) parts.push(`${unitQty} قطعة (${formatPrice(unitQty * product.unitPrice)} ج)`);
+          if (cartonQty > 0) parts.push(`${cartonQty} كرتونه (${formatPrice(cartonQty * product.cartonPrice)} ج)`);
+          if (unitQty > 0) parts.push(`${unitQty} قطعه (${formatPrice(unitQty * product.unitPrice)} ج)`);
 
           return `
             <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2">
@@ -1180,8 +1180,8 @@
       lines.push("📋 *تفاصيل طلب الجملة:*");
       detailedItems.forEach(({ product, cartonQty, unitQty, subtotal }, idx) => {
         const qtyParts = [];
-        if (cartonQty > 0) qtyParts.push(`${cartonQty} كرتونة`);
-        if (unitQty > 0) qtyParts.push(`${unitQty} قطعة`);
+        if (cartonQty > 0) qtyParts.push(`${cartonQty} كرتونه`);
+        if (unitQty > 0) qtyParts.push(`${unitQty} قطعه`);
         lines.push(
           `${idx + 1}. *${product.name}*\n   الكمية: ${qtyParts.join(" + ")} = *${formatPrice(subtotal)} ج*`
         );
