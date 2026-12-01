@@ -2,1258 +2,1190 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Frozen smile | فروزن سمايل - قائمة أسعار الجملة والطلبات</title>
-  <meta name="theme-color" content="#0284c7" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Frozen smile الجملة" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-  <link rel="manifest" href="manifest.json" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Frozen Smile - قائمة الأسعار والطلبات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --primary: #0088cc;
+      --primary-dark: #005b96;
+      --header-grad: linear-gradient(135deg, #0077b6 0%, #023e8a 100%);
+      --promo-grad: linear-gradient(135deg, #ff9f1c 0%, #f77f00 100%);
+      --bg-page: #f2f5f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border-light: #e2e8f0;
+      --footer-bg: #0f172a;
+      --success: #16a34a;
+      --danger: #ef4444;
+    }
+
     * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       font-family: 'Cairo', sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
     body {
-      background-color: #f1f5f9;
-      color: #0f172a;
-      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding-bottom: 95px;
     }
 
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
+    /* الهيدر العلوي */
+    .top-header {
+      background: var(--header-grad);
+      color: #fff;
+      padding: 20px 16px 26px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(2, 62, 138, 0.18);
     }
-    .no-scrollbar {
-      -ms-overflow-style: none;
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-subtitle {
+      font-size: 13px;
+      opacity: 0.9;
+      margin-bottom: 14px;
+    }
+
+    .support-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      text-decoration: none;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .support-btn:active {
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    /* بانر العروض */
+    .promo-banner {
+      background: var(--promo-grad);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 6px 16px rgba(247, 127, 0, 0.22);
+      cursor: pointer;
+    }
+
+    .promo-text-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .promo-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .promo-badge {
+      background: #fff;
+      color: #e85d04;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 10px;
+      border-radius: 50px;
+    }
+
+    .promo-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .promo-desc {
+      font-size: 12px;
+      opacity: 0.95;
+    }
+
+    .promo-icon {
+      width: 44px;
+      height: 44px;
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    /* مربع البحث */
+    .search-box {
+      position: relative;
+      margin-top: 14px;
+    }
+
+    .search-box input {
+      width: 100%;
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 12px 16px 12px 42px;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 17px;
+      pointer-events: none;
+    }
+
+    /* شريط الأقسام */
+    .categories-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 2px 8px;
       scrollbar-width: none;
     }
 
-    .brand-header-gradient {
-      background: linear-gradient(135deg, #0284c7 0%, #0369a1 50%, #1e3a8a 100%);
+    .categories-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      background: #fff;
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      padding: 8px 16px;
+      border-radius: 50px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .cat-pill.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(0, 136, 204, 0.25);
+    }
+
+    /* عنوان القسم وشريط العملة */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 10px 0 12px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .currency-tag {
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    /* بطاقة المنتج */
+    .products-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .product-card {
+      background: var(--card-bg);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      border: 1px solid rgba(226, 232, 240, 0.7);
+    }
+
+    .product-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-img-wrap {
+      width: 68px;
+      height: 68px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .product-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .product-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.35;
+      margin-bottom: 3px;
+    }
+
+    .product-cat {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    /* أزرار اختيار قطعة أو كرتونة */
+    .unit-switcher {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 10px;
+      gap: 3px;
+    }
+
+    .unit-btn {
+      border: none;
+      background: transparent;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .unit-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .prices-sub {
+      font-size: 11px;
+      color: #0369a1;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    /* الجزء الأيسر: السعر وزر الإضافة */
+    .product-left {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .price-pill {
+      background: #f0f9ff;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .add-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 8px rgba(0, 136, 204, 0.25);
+      transition: transform 0.1s;
+    }
+
+    .add-btn:active {
+      transform: scale(0.93);
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 11px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn.minus {
+      background: #fff;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .qty-val {
+      min-width: 22px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    /* شريط السلة السفلي الثابت */
+    .bottom-cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--footer-bg);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 90;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.18);
+    }
+
+    .cart-summary-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .cart-icon-badge {
+      font-size: 20px;
+    }
+
+    .review-order-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* نافذة مراجعة الطلب (Modal) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: #fff;
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      padding: 18px 16px 24px;
+      overflow-y: auto;
+      animation: slideUp 0.25s ease-out;
     }
 
     @keyframes slideUp {
-      from {
-        transform: translateY(100%);
-        opacity: 0;
-      }
-      to {
-        transform: translateY(0);
-        opacity: 1;
-      }
-    }
-    .animate-slide-up {
-      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
     }
 
-    @keyframes fadeIn {
-      from { opacity: 0; }
-      to { opacity: 1; }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-light);
+      margin-bottom: 14px;
     }
-    .animate-fade-in {
-      animation: fadeIn 0.2s ease-out forwards;
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .close-modal {
+      background: #f1f5f9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .cart-items-container {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cart-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+    }
+
+    .cart-item-details {
+      flex: 1;
+      padding-left: 8px;
+    }
+
+    .cart-item-title {
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .cart-item-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .customer-form {
+      background: #f8fafc;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border-light);
+      margin-bottom: 14px;
+    }
+
+    .form-heading {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--primary-dark);
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+      background: #fff;
+    }
+
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: var(--primary);
+    }
+
+    .total-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      background: #eff6ff;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--primary-dark);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .whatsapp-send-btn {
+      flex: 1;
+      background: #25D366;
+      color: #fff;
+      border: none;
+      padding: 13px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
+    }
+
+    .clear-cart-btn {
+      background: #fee2e2;
+      color: #dc2626;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .status-msg {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 700;
     }
   </style>
 </head>
-<body class="min-h-screen pb-28">
+<body>
 
-  <!-- ==================== 1. الهيدر العلوي ==================== -->
-  <header class="max-w-2xl mx-auto">
-    <div class="brand-header-gradient rounded-b-[2rem] sm:rounded-3xl sm:mt-3 sm:mx-3 p-6 sm:p-7 text-center text-white shadow-lg relative overflow-hidden">
-      <div class="absolute -top-14 -right-14 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
-      <div class="absolute -bottom-16 -left-12 w-48 h-48 bg-sky-300/15 rounded-full blur-2xl pointer-events-none"></div>
-
-      <div class="inline-block bg-white rounded-2xl px-8 py-3.5 shadow-md mb-3.5 relative z-10">
-        <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#0284c7]" dir="ltr">
-          Frozen smile
-        </h1>
-        <div class="mt-1 inline-block bg-sky-100 text-[#0369a1] text-xs sm:text-sm font-extrabold px-4 py-0.5 rounded-full">
-          فروزن سمايل • جملة
-        </div>
-      </div>
-
-      <p class="text-sm sm:text-base font-bold text-white/95 mb-4 relative z-10">
-        لتجارة المجمدات والصوصات - قائمة أسعار الجملة (نوفمبر 2026)
-      </p>
-
-      <a
-        href="https://wa.me/201065759613?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%20%D9%81%D8%B1%D9%88%D8%B2%D9%86%20%D8%B3%D9%85%D8%A7%D9%8A%D9%84%D8%8C%20%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%AC%D9%85%D9%84%D8%A9"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center gap-2 bg-white/15 hover:bg-white/25 active:scale-95 transition border border-white/30 text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-full backdrop-blur-sm relative z-10 shadow-xs"
-      >
-        <span>💬</span>
-        <span>تواصل مع قسم الجملة على واتساب</span>
-      </a>
-    </div>
+  <!-- الهيدر العلوي -->
+  <header class="top-header">
+    <div class="brand-title">Frozen Smile | فروزن سمايل</div>
+    <div class="brand-subtitle">قائمة الأسعار للجملة والقطاعي - بأفضل جودة</div>
+    <a class="support-btn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank">
+      <span>💬</span>
+      <span>للشكاوى والاستفسارات تواصل معنا</span>
+    </a>
   </header>
 
-  <!-- ==================== 1.5 بنر العروض المباشرة ==================== -->
-  <section id="promoSection" class="max-w-2xl mx-auto px-3 mt-3">
-    <div
-      id="promoBannerCard"
-      class="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 text-white rounded-2xl p-3.5 sm:p-4 shadow-md border border-amber-300/60 flex items-center justify-between gap-3 transition"
-    >
-      <div class="flex items-center gap-3 min-w-0 flex-1">
-        <div
-          id="promoIcon"
-          class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white/20 backdrop-blur-xs border border-white/30 flex items-center justify-center text-2xl shrink-0"
-        >
-          🔥
+  <div class="container">
+    <!-- بانر العروض -->
+    <div class="promo-banner" onclick="window.open('https://wa.me/201065759613?text=السلام%20عليكم،%20ممكن%20اعرف%20عرض%20اليوم؟', '_blank')">
+      <div class="promo-text-wrap">
+        <div class="promo-top">
+          <span class="promo-badge">عرض خاص</span>
+          <span class="promo-title">اسألونا على عرض اليوم</span>
         </div>
-
-        <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2 flex-wrap">
-            <span
-              id="promoBadge"
-              class="bg-white text-amber-700 text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full"
-            >
-              عرض الجملة
-            </span>
-            <span
-              id="promoTitle"
-              class="text-xs sm:text-sm font-black text-white truncate"
-            >
-              اسألونا على عروض الجملة اليوم
-            </span>
-          </div>
-
-          <p
-            id="promoDescription"
-            class="text-xs sm:text-sm font-bold text-white/95 mt-1 leading-snug"
-          >
-            اسألونا على عروض الجملة اليوم
-          </p>
-        </div>
+        <div class="promo-desc">اسألونا على عرض اليوم وخصومات الكميات والكراتين</div>
       </div>
-
-      <div id="promoNavControls" class="hidden items-center gap-1 shrink-0">
-        <button
-          type="button"
-          onclick="prevPromo()"
-          aria-label="العرض السابق"
-          class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 text-white font-black text-sm flex items-center justify-center border border-white/30 transition"
-        >
-          ›
-        </button>
-        <span id="promoCounter" class="text-[11px] font-black px-1 text-amber-100">1/1</span>
-        <button
-          type="button"
-          onclick="nextPromo()"
-          aria-label="العرض التالي"
-          class="w-8 h-8 rounded-xl bg-white/20 hover:bg-white/30 active:scale-95 text-white font-black text-sm flex items-center justify-center border border-white/30 transition"
-        >
-          ‹
-        </button>
-      </div>
+      <div class="promo-icon">🔥</div>
     </div>
-  </section>
 
-  <!-- ==================== 2. شريط البحث وأزرار التصنيفات المثبتة ==================== -->
-  <div class="sticky top-0 z-30 bg-[#f1f5f9]/95 backdrop-blur-md pt-3 pb-2.5 border-b border-slate-200/80">
-    <div class="max-w-2xl mx-auto px-3 space-y-3">
-      <div class="relative">
-        <input
-          type="text"
-          id="searchInput"
-          placeholder="ابحث باسم الصنف في الجملة..."
-          autocomplete="off"
-          class="w-full bg-white text-slate-800 placeholder-slate-400 text-sm sm:text-base font-semibold rounded-2xl py-3 pr-11 pl-10 shadow-xs border border-slate-200 focus:outline-none focus:border-[#0284c7] focus:ring-2 focus:ring-[#0284c7]/20 transition"
-        />
-        <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-lg pointer-events-none">🔍</span>
-        <button
-          id="clearSearchBtn"
-          type="button"
-          aria-label="مسح البحث"
-          class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-200 text-slate-600 text-xs font-bold items-center justify-center hover:bg-slate-300 transition"
-        >
-          ✕
-        </button>
-      </div>
+    <!-- شريط البحث -->
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="ابحث باسم الصنف..." oninput="renderProducts()" />
+      <span class="search-icon">🔍</span>
+    </div>
 
-      <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+    <!-- شريط التصنيفات -->
+    <div class="categories-bar" id="categoriesBar">
+      <button class="cat-pill active">جاري التحميل...</button>
+    </div>
+
+    <!-- عنوان القائمة -->
+    <div class="section-header">
+      <div class="section-title" id="currentCategoryTitle">جميع المنتجات (0)</div>
+      <div class="currency-tag">الأسعار بالجنيه المصري</div>
+    </div>
+
+    <!-- قائمة المنتجات -->
+    <div class="products-list" id="productsList">
+      <div class="status-msg">جاري تحميل الأصناف من جدول البيانات...</div>
     </div>
   </div>
 
-  <!-- ==================== 3. قائمة المنتجات ==================== -->
-  <main class="max-w-2xl mx-auto px-3 pt-4">
-    <div class="flex items-center justify-between mb-3 px-1">
-      <div class="flex items-center gap-2">
-        <h2 id="sectionHeading" class="text-base sm:text-lg font-extrabold text-slate-800">
-          جميع أصناف الجملة (140)
-        </h2>
-        <span id="syncIndicator" class="hidden text-[11px] font-bold text-sky-600 bg-sky-50 px-2 py-0.5 rounded-full border border-sky-200">
-          جاري تحديث الأسعار...
-        </span>
-      </div>
-      <span class="text-xs text-slate-500 font-bold bg-white px-2.5 py-1 rounded-lg border border-slate-200/70">
-        الأسعار بالجنيه المصري
-      </span>
+  <!-- شريط السلة السفلي الثابت -->
+  <div class="bottom-cart-bar">
+    <div class="cart-summary-info">
+      <span class="cart-icon-badge">🛒</span>
+      <span id="bottomCartText">السلة: 0 صنف | 0 ج</span>
     </div>
-
-    <div id="productsList" class="space-y-3"></div>
-
-    <div id="emptyState" class="hidden bg-white rounded-3xl p-10 text-center shadow-xs border border-slate-200/70 mt-4">
-      <div class="text-4xl mb-3">🔎</div>
-      <h3 class="text-base font-extrabold text-slate-800 mb-1">لا توجد أصناف مطابقة لبحثك</h3>
-      <p class="text-xs text-slate-500 mb-4">جرّب كتابة كلمة أخرى أو اعرض كل الأقسام</p>
-      <button
-        type="button"
-        onclick="resetFilters()"
-        class="bg-[#0284c7] text-white text-xs sm:text-sm font-bold px-5 py-2.5 rounded-xl shadow-xs hover:bg-[#0369a1] transition"
-      >
-        عرض جميع الأصناف
-      </button>
-    </div>
-  </main>
-
-  <!-- ==================== 4. الشريط السفلي العائم للسلة ==================== -->
-  <div
-    id="floatingCartBar"
-    class="hidden fixed bottom-3 inset-x-0 z-40 px-3 pointer-events-none animate-slide-up"
-  >
-    <div class="max-w-2xl mx-auto bg-slate-900 text-white rounded-2xl p-3 shadow-2xl border border-slate-700/80 flex items-center justify-between gap-3 pointer-events-auto">
-      <div class="flex items-center gap-2.5 pr-1">
-        <span class="text-xl">🛒</span>
-        <div class="text-xs sm:text-sm font-bold leading-snug">
-          <span>سلة الجملة: </span>
-          <span id="cartCountLabel" class="text-sky-400 font-extrabold">0 صنف</span>
-          <span class="mx-1.5 text-slate-500">|</span>
-          <span id="cartTotalLabel" class="text-sky-300 font-black">0 ج</span>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        onclick="openCheckoutModal()"
-        class="bg-[#0284c7] hover:bg-[#0369a1] active:scale-95 transition text-white text-xs sm:text-sm font-extrabold px-4 sm:px-5 py-2.5 rounded-xl shadow-md flex items-center gap-1.5 shrink-0"
-      >
-        <span>مراجعة الطلب</span>
-        <span>←</span>
-      </button>
-    </div>
+    <button class="review-order-btn" onclick="openCartModal()">
+      <span>مراجعة الطلب</span>
+      <span>←</span>
+    </button>
   </div>
 
-  <!-- ==================== 5. نافذة مراجعة طلب الجملة ==================== -->
-  <div
-    id="checkoutModal"
-    class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 animate-fade-in"
-    onclick="handleBackdropClick(event)"
-  >
-    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <div>
-          <h3 class="text-base sm:text-lg font-black text-slate-800">مراجعة طلب الجملة</h3>
-          <p class="text-xs text-slate-500 font-semibold">سلتك محفوظة تلقائياً حتى لو أغلقت الصفحة</p>
+  <!-- نافذة مراجعة الطلب وبيانات العميل -->
+  <div class="modal-overlay" id="cartModal" onclick="closeModalOnBg(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">مراجعة الطلب وإرساله</div>
+        <button class="close-modal" onclick="closeCartModal()">✕</button>
+      </div>
+
+      <div id="cartItemsContainer" class="cart-items-container"></div>
+
+      <div class="customer-form">
+        <div class="form-heading">بيانات العميل (تُحفظ تلقائياً للطلبات القادمة)</div>
+        <div class="form-group">
+          <label>الاسم بالكامل *</label>
+          <input type="text" id="custName" placeholder="اكتب اسمك أو اسم المحل..." oninput="saveCustomerData()" />
         </div>
-        <button
-          type="button"
-          onclick="closeCheckoutModal()"
-          aria-label="إغلاق النافذة"
-          class="w-9 h-9 rounded-full bg-slate-200/80 hover:bg-slate-300 text-slate-700 font-bold flex items-center justify-center transition"
-        >
-          ✕
+        <div class="form-group">
+          <label>رقم الموبايل / واتساب *</label>
+          <input type="tel" id="custPhone" placeholder="مثال: 010xxxxxxxx" oninput="saveCustomerData()" />
+        </div>
+        <div class="form-group">
+          <label>العنوان بالتفصيل *</label>
+          <input type="text" id="custAddress" placeholder="المدينة / القرية / أقرب علامة مميزة" oninput="saveCustomerData()" />
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label>ملاحظات إضافية (اختياري)</label>
+          <input type="text" id="custNotes" placeholder="أي ملاحظات على الطلب..." oninput="saveCustomerData()" />
+        </div>
+      </div>
+
+      <div class="total-box">
+        <span>الإجمالي النهائي:</span>
+        <span id="modalTotalAmount">0 ج</span>
+      </div>
+
+      <div class="modal-actions">
+        <button class="clear-cart-btn" onclick="clearCart()">تفريغ السلة</button>
+        <button class="whatsapp-send-btn" onclick="sendOrderToWhatsApp()">
+          <span>إرسال الطلب واتساب</span>
+          <span>📲</span>
         </button>
-      </div>
-
-      <div class="p-4 overflow-y-auto flex-1 space-y-4">
-        <div id="modalItemsList" class="space-y-2.5"></div>
-
-        <div class="bg-slate-50 rounded-2xl p-3.5 space-y-2.5 border border-slate-200/80">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-extrabold text-slate-700">بيانات العميل / المحل</p>
-            <span class="text-[11px] text-emerald-600 font-bold">✓ تُحفظ تلقائياً</span>
-          </div>
-
-          <input
-            type="text"
-            id="customerName"
-            placeholder="الاسم بالكامل"
-            class="w-full bg-white text-sm font-semibold rounded-xl px-3.5 py-2.5 border border-slate-200 focus:outline-none focus:border-[#0284c7]"
-          />
-
-          <input
-            type="tel"
-            id="customerPhone"
-            dir="rtl"
-            placeholder="رقم الهاتف للتواصل"
-            class="w-full bg-white text-sm font-semibold rounded-xl px-3.5 py-2.5 border border-slate-200 focus:outline-none focus:border-[#0284c7]"
-          />
-
-          <input
-            type="text"
-            id="customerAddress"
-            placeholder="اسم المحل / السوبر ماركت / العنوان"
-            class="w-full bg-white text-sm font-semibold rounded-xl px-3.5 py-2.5 border border-slate-200 focus:outline-none focus:border-[#0284c7]"
-          />
-
-          <textarea
-            id="customerNotes"
-            rows="2"
-            placeholder="ملاحظات إضافية على طلب الجملة (اختياري)..."
-            class="w-full bg-white text-sm font-semibold rounded-xl px-3.5 py-2 border border-slate-200 focus:outline-none focus:border-[#0284c7] resize-none"
-          ></textarea>
-        </div>
-
-        <label class="flex items-center gap-2 px-1 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            id="clearAfterSendCheckbox"
-            checked
-            class="w-4 h-4 accent-[#0284c7] rounded"
-          />
-          <span class="text-xs font-bold text-slate-600">تفريغ السلة تلقائياً بعد تأكيد إرسال الطلب</span>
-        </label>
-      </div>
-
-      <div class="p-4 border-t border-slate-100 bg-white space-y-3">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-sm font-bold text-slate-600">الإجمالي الكلي:</span>
-          <span id="modalGrandTotal" class="text-xl font-black text-[#0284c7]">0 ج</span>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="clearCartBtn"
-            onclick="handleClearCartClick()"
-            class="px-3.5 py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-extrabold transition shrink-0 border border-red-100"
-          >
-            إفراغ السلة
-          </button>
-
-          <button
-            type="button"
-            onclick="sendOrderToWhatsApp()"
-            class="flex-1 bg-[#16a34a] hover:bg-[#15803d] active:scale-[0.99] transition text-white text-sm font-extrabold py-3 px-4 rounded-xl shadow-md flex items-center justify-center gap-2"
-          >
-            <span>📲</span>
-            <span>إرسال طلب الجملة عبر واتساب</span>
-          </button>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 6. بيانات الجملة والمنطق البرمجي ==================== -->
   <script>
-    const WHATSAPP_NUMBER = "201065759613";
-
-    // رابط السحب المباشر بصيغة CSV من جدول أسعار الجملة
-    const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D9%88%D8%B1%D9%82%D8%A91";
-
-    const PROMO_BANNERS = [
-      {
-        active: true,
-        badge: "عرض الجملة",
-        icon: "🔥",
-        title: "اسألونا على عروض الجملة اليوم",
-        description: "اسألونا على عروض الجملة اليوم"
-      }
-    ];
-
-    const STORAGE_KEY_CART = "frozen_smile_wholesale_cart";
-    const STORAGE_KEY_CUSTOMER = "frozen_smile_wholesale_customer";
-    const STORAGE_KEY_PRODUCTS_CACHE = "frozen_smile_wholesale_products_cache";
-
-    const CATEGORY_META = {
-      "الاستربس والبانيه": { icon: "🍗", bg: "bg-amber-50", border: "border-amber-100" },
-      "قسم البرجر": { icon: "🍔", bg: "bg-orange-50", border: "border-orange-100" },
-      "الكفتة": { icon: "🥩", bg: "bg-rose-50", border: "border-rose-100" },
-      "مصنعات الدجاج والوجبات": { icon: "🍖", bg: "bg-yellow-50", border: "border-yellow-100" },
-      "اللحوم المتنوعة والطيور": { icon: "🦆", bg: "bg-red-50", border: "border-red-100" },
-      "قسم الأسماك والجمبري": { icon: "🦐", bg: "bg-cyan-50", border: "border-cyan-100" },
-      "المخبوزات": { icon: "🥐", bg: "bg-amber-50", border: "border-amber-100" },
-      "الجبن والموتزريلا": { icon: "🧀", bg: "bg-lime-50", border: "border-lime-100" },
-      "قسم البطاطس": { icon: "🍟", bg: "bg-orange-50", border: "border-orange-100" },
-      "المتنوعات": { icon: "📦", bg: "bg-emerald-50", border: "border-emerald-100" },
-      "الصوصات": { icon: "🫙", bg: "bg-purple-50", border: "border-purple-100" }
+    // =========================================================
+    // 1. إعدادات المتجر (ضع رابط الشيت المنشور كـ CSV هنا)
+    // =========================================================
+    const CONFIG = {
+      // استبدل الرابط التالي برابط Google Sheet المنشور بصيغة CSV
+      SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vREPLACE_WITH_YOUR_SHEET_ID/pub?output=csv",
+      
+      // رقم الواتساب بصيغة دولية بدون +
+      WHATSAPP_NUMBER: "201065759613",
+      
+      // مجلد الصور المجاور لملف الكود
+      IMAGES_FOLDER: "images/",
+      
+      // الامتداد الافتراضي للصور إذا لم يكتب في الشيت
+      DEFAULT_IMG_EXT: ".jpg"
     };
 
-    const DEFAULT_PRODUCTS = [
-      // الاستربس والبانيه
-      { id: 101, name: "ستربس اطياب", category: "الاستربس والبانيه", cartonQty: 10, cartonPrice: 1700, unitPrice: 176, available: true },
-      { id: 102, name: "ستربس سمارت", category: "الاستربس والبانيه", cartonQty: 10, cartonPrice: 2235, unitPrice: 229.5, available: true },
-      { id: 103, name: "ستربس برسكت", category: "الاستربس والبانيه", cartonQty: 12, cartonPrice: 2150, unitPrice: 185, available: true },
-      { id: 104, name: "ستربس جوسي", category: "الاستربس والبانيه", cartonQty: 12, cartonPrice: 1387, unitPrice: 122, available: true },
-      { id: 105, name: "ستربس الحريف", category: "الاستربس والبانيه", cartonQty: 10, cartonPrice: 1840, unitPrice: 190, available: true },
-      { id: 106, name: "ستربس سوجود", category: "الاستربس والبانيه", cartonQty: 12, cartonPrice: 2162, unitPrice: 186, available: true },
-      { id: 107, name: "ستربس ولعتين", category: "الاستربس والبانيه", cartonQty: 10, cartonPrice: 2860, unitPrice: 292, available: true },
-      { id: 108, name: "بانيه شهد علب", category: "الاستربس والبانيه", cartonQty: 8, cartonPrice: 1740, unitPrice: 223, available: true },
-      { id: 109, name: "بانيه شهد كيس", category: "الاستربس والبانيه", cartonQty: 14, cartonPrice: 1470, unitPrice: 111, available: true },
-      { id: 110, name: "بانيه الجوارجي نص", category: "الاستربس والبانيه", cartonQty: 12, cartonPrice: 1020, unitPrice: 90, available: true },
-      { id: 111, name: "استريس ميزة", category: "الاستربس والبانيه", cartonQty: 12, cartonPrice: 2035, unitPrice: 175, available: true },
+    // مفاتيح الحفظ في المتصفح
+    const STORAGE_KEYS = {
+      CART: "frozen_smile_cart_v1",
+      CUSTOMER: "frozen_smile_customer_v1"
+    };
 
-      // قسم البرجر
-      { id: 201, name: "برجر جبنه فحم سوبر فريز", category: "قسم البرجر", cartonQty: 10, cartonPrice: 2210, unitPrice: 227, available: true },
-      { id: 202, name: "برجر جبنه فحم جست فروزن", category: "قسم البرجر", cartonQty: 12, cartonPrice: 3000, unitPrice: 256, available: true },
-      { id: 203, name: "برجر جبنه فحم نوريانو", category: "قسم البرجر", cartonQty: 12, cartonPrice: 2940, unitPrice: 252, available: true },
-      { id: 204, name: "برجر جامبو سوبر فريز", category: "قسم البرجر", cartonQty: 10, cartonPrice: 2060, unitPrice: 212, available: true },
-      { id: 205, name: "برجر ميني جست فروزن", category: "قسم البرجر", cartonQty: 12, cartonPrice: 2785, unitPrice: 239, available: true },
-      { id: 206, name: "برجر جامبو جست فروزن", category: "قسم البرجر", cartonQty: 12, cartonPrice: 2785, unitPrice: 239, available: true },
-      { id: 207, name: "برجر استيك جست فروزن", category: "قسم البرجر", cartonQty: 12, cartonPrice: 3084, unitPrice: 263, available: true },
-      { id: 208, name: "برجر استيك ميتكو", category: "قسم البرجر", cartonQty: 12, cartonPrice: 2922, unitPrice: 249, available: true },
-      { id: 209, name: "برجر اطياب", category: "قسم البرجر", cartonQty: 12, cartonPrice: 2222, unitPrice: 192, available: true },
-      { id: 210, name: "برجر لحم نوريانو", category: "قسم البرجر", cartonQty: 12, cartonPrice: 2635, unitPrice: 225, available: true },
-      { id: 211, name: "برجر فراخ كرسبي سمارت", category: "قسم البرجر", cartonQty: 12, cartonPrice: 2070, unitPrice: 179, available: true },
-      { id: 212, name: "برجر فراخ ولعتين", category: "قسم البرجر", cartonQty: 10, cartonPrice: 2770, unitPrice: 283, available: true },
-      { id: 213, name: "برجر فراخ شهد", category: "قسم البرجر", cartonQty: 12, cartonPrice: 1486, unitPrice: 130, available: true },
+    let allProducts = [];
+    let selectedCategory = "الكل";
+    // تخزين الوحدة المختارة حالياً لكل منتج في الواجهة ('piece' أو 'carton')
+    let selectedUnits = {};
+    // السلة المحفوظة: { "id_unit": { id, name, category, unit, unitLabel, price, qty, countInCarton } }
+    let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
 
-      // الكفتة
-      { id: 301, name: "كفته علي الفحم سوبر فريز", category: "الكفتة", cartonQty: 10, cartonPrice: 1960, unitPrice: 202, available: true },
-      { id: 302, name: "كفته على الفحم جست فروزن", category: "الكفتة", cartonQty: 12, cartonPrice: 2764, unitPrice: 234, available: true },
-      { id: 303, name: "ميكس كباب جاست فروزن", category: "الكفتة", cartonQty: 12, cartonPrice: 3466, unitPrice: 297, available: true },
-      { id: 304, name: "كفته مامتي علي الفحم كيلو", category: "الكفتة", cartonQty: 12, cartonPrice: 3390, unitPrice: 177, available: true },
-      { id: 305, name: "كفته لحم على الفحم نوريانو", category: "الكفتة", cartonQty: 12, cartonPrice: 2630, unitPrice: 223, available: true },
-      { id: 306, name: "كفته الجوارجي", category: "الكفتة", cartonQty: 12, cartonPrice: 1020, unitPrice: 90, available: true },
+    // صورة بديلة SVG أنيقة في حالة عدم وجود صورة للمنتج في المجلد
+    const FALLBACK_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
+        <rect width="100" height="100" fill="#e0f2fe"/>
+        <text x="50" y="46" font-size="28" text-anchor="middle">❄️</text>
+        <text x="50" y="72" font-size="11" font-family="Arial" font-weight="bold" fill="#0369a1" text-anchor="middle">Frozen Smile</text>
+      </svg>
+    `);
 
-      // مصنعات الدجاج والوجبات
-      { id: 401, name: "سكالوب ولعتين حار وبارد", category: "مصنعات الدجاج والوجبات", cartonQty: 10, cartonPrice: 2787, unitPrice: 285, available: true },
-      { id: 402, name: "فيليه اعشاب ولعتين", category: "مصنعات الدجاج والوجبات", cartonQty: 10, cartonPrice: 3329, unitPrice: 285, available: true },
-      { id: 403, name: "شاورما فراخ 350 جرام سوجود", category: "مصنعات الدجاج والوجبات", cartonQty: 16, cartonPrice: 1324, unitPrice: 106, available: true },
-      { id: 404, name: "شاورما لحمه 400 جرام سوجود", category: "مصنعات الدجاج والوجبات", cartonQty: 16, cartonPrice: 2140, unitPrice: 140, available: true },
-      { id: 405, name: "وجبه شيكتيتا", category: "مصنعات الدجاج والوجبات", cartonQty: 10, cartonPrice: 1750, unitPrice: 181, available: true },
-      { id: 406, name: "مسحب ولعتين", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 3815, unitPrice: 323, available: true },
-      { id: 407, name: "وجبه شهد بارد", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 2280, unitPrice: 196, available: true },
-      { id: 408, name: "ناجتس سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 2070, unitPrice: 179, available: true },
-      { id: 409, name: "كوردن بلو سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 2178, unitPrice: 188, available: true },
-      { id: 410, name: "سجق سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 2844, unitPrice: 243, available: true },
-      { id: 411, name: "هوت دوج سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 15, cartonPrice: 2712, unitPrice: 187, available: true },
-      { id: 412, name: "مسحب سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 2430, unitPrice: 210, available: true },
-      { id: 413, name: "صدور فرشات سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 10, cartonPrice: 2525, unitPrice: 259, available: true },
-      { id: 414, name: "بوب كورن سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 2178, unitPrice: 188, available: true },
-      { id: 415, name: "صوابع موتزرلا سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 1842, unitPrice: 160, available: true },
-      { id: 416, name: "حواوشي سمارت", category: "مصنعات الدجاج والوجبات", cartonQty: 12, cartonPrice: 2064, unitPrice: 180, available: true },
-      { id: 417, name: "لحمة مفرومه سوجود", category: "مصنعات الدجاج والوجبات", cartonQty: 20, cartonPrice: 2360, unitPrice: 125, available: true },
-      { id: 418, name: "شيش بروست سوجود", category: "مصنعات الدجاج والوجبات", cartonQty: 10, cartonPrice: 1420, unitPrice: 148, available: true },
-
-      // اللحوم المتنوعة والطيور
-      { id: 501, name: "صنف غير مسمى (راجع صفحة 2)", category: "اللحوم المتنوعة والطيور", cartonQty: 10, cartonPrice: 2650, unitPrice: 272, available: true },
-      { id: 502, name: "وراك بط العابد كيلو", category: "اللحوم المتنوعة والطيور", cartonQty: 25, cartonPrice: 2850, unitPrice: 122, available: true },
-      { id: 503, name: "وراك رومي العابد كيلو", category: "اللحوم المتنوعة والطيور", cartonQty: 30, cartonPrice: 4000, unitPrice: 142, available: true },
-      { id: 504, name: "بط العابد بالكيلو (30 كيلو)", category: "اللحوم المتنوعة والطيور", cartonQty: 30, cartonPrice: 3400, unitPrice: 120, available: true },
-      { id: 505, name: "ممبار محشي العابد", category: "اللحوم المتنوعة والطيور", cartonQty: 16, cartonPrice: 1480, unitPrice: 99, available: true },
-      { id: 506, name: "ممبار فاضي العابد", category: "اللحوم المتنوعة والطيور", cartonQty: 24, cartonPrice: 1150, unitPrice: 54, available: true },
-      { id: 507, name: "كبده شرايح العابد", category: "اللحوم المتنوعة والطيور", cartonQty: 20, cartonPrice: 1570, unitPrice: 85, available: true },
-      { id: 508, name: "كبده متبله سوجود", category: "اللحوم المتنوعة والطيور", cartonQty: 30, cartonPrice: 2740, unitPrice: 98, available: true },
-      { id: 509, name: "كبدة بانية سوجود", category: "اللحوم المتنوعة والطيور", cartonQty: 20, cartonPrice: 1970, unitPrice: 105, available: true },
-      { id: 510, name: "كبده رده سوجود", category: "اللحوم المتنوعة والطيور", cartonQty: 16, cartonPrice: 1644, unitPrice: 109, available: true },
-      { id: 511, name: "سمان العابد", category: "اللحوم المتنوعة والطيور", cartonQty: 30, cartonPrice: 2890, unitPrice: 106, available: true },
-
-      // قسم الأسماك والجمبري
-      { id: 601, name: "ملوحة السد 450 جرام", category: "قسم الأسماك والجمبري", cartonQty: 12, cartonPrice: 648, unitPrice: 62, available: true },
-      { id: 602, name: "سمك فيليه الجزيره", category: "قسم الأسماك والجمبري", cartonQty: 10, cartonPrice: 1510, unitPrice: 157, available: true },
-      { id: 603, name: "شوربه سي فود", category: "قسم الأسماك والجمبري", cartonQty: 10, cartonPrice: 670, unitPrice: 72, available: true },
-      { id: 604, name: "سمك باسا الاحمر", category: "قسم الأسماك والجمبري", cartonQty: 10, cartonPrice: 1260, unitPrice: 133, available: true },
-      { id: 605, name: "عرض جمبري نص كيلو مع شوربه سي فود", category: "قسم الأسماك والجمبري", cartonQty: 6, cartonPrice: 1320, unitPrice: 227, available: true },
-      { id: 606, name: "عرض جمبري كيلو مع شوربه سي فود", category: "قسم الأسماك والجمبري", cartonQty: 6, cartonPrice: 2260, unitPrice: 390, available: true },
-      { id: 607, name: "جمبري سوجود 400 جرام", category: "قسم الأسماك والجمبري", cartonQty: 24, cartonPrice: 6120, unitPrice: 265, available: true },
-      { id: 608, name: "سمك فيلية ولعتين بارد 1 ك", category: "قسم الأسماك والجمبري", cartonQty: 10, cartonPrice: 2750, unitPrice: 282, available: true },
-      { id: 609, name: "سمك قشر بياض سوجود", category: "قسم الأسماك والجمبري", cartonQty: 12, cartonPrice: 2770, unitPrice: 237, available: true },
-      { id: 610, name: "سمك مكرونة سوجود", category: "قسم الأسماك والجمبري", cartonQty: 12, cartonPrice: 3060, unitPrice: 261, available: true },
-
-      // المخبوزات
-      { id: 701, name: "عيش بافلو", category: "المخبوزات", cartonQty: null, cartonPrice: null, unitPrice: 52, available: true },
-      { id: 702, name: "عيش سوري", category: "المخبوزات", cartonQty: null, cartonPrice: null, unitPrice: 37.5, available: true },
-      { id: 703, name: "عيش كريب", category: "المخبوزات", cartonQty: null, cartonPrice: null, unitPrice: 45, available: true },
-      { id: 704, name: "توست", category: "المخبوزات", cartonQty: null, cartonPrice: null, unitPrice: 58, available: true },
-      { id: 705, name: "تورتيلا كبير", category: "المخبوزات", cartonQty: null, cartonPrice: null, unitPrice: 52, available: true },
-      { id: 706, name: "تورتيلا صغير", category: "المخبوزات", cartonQty: null, cartonPrice: null, unitPrice: 44, available: true },
-      { id: 707, name: "قواعد ميني بيتزا كبيره", category: "المخبوزات", cartonQty: 12, cartonPrice: 486, unitPrice: 43, available: true },
-      { id: 708, name: "قواعد ميني بيتزا ميني", category: "المخبوزات", cartonQty: 12, cartonPrice: 486, unitPrice: 43, available: true },
-      { id: 709, name: "بسكوت ريتش بيك", category: "المخبوزات", cartonQty: 6, cartonPrice: 630, unitPrice: 110, available: true },
-      { id: 710, name: "كب كيك ريتش بيك", category: "المخبوزات", cartonQty: 12, cartonPrice: 840, unitPrice: 75, available: true },
-      { id: 711, name: "باتيه منوع", category: "المخبوزات", cartonQty: null, cartonPrice: null, unitPrice: 13.5, available: true },
-      { id: 712, name: "بسكوت باير اشكال", category: "المخبوزات", cartonQty: null, cartonPrice: null, unitPrice: 20, available: true },
-
-      // الجبن والموتزريلا
-      { id: 801, name: "موتزرلا ايفو كيلو", category: "الجبن والموتزريلا", cartonQty: 10, cartonPrice: 2200, unitPrice: 224, available: true },
-      { id: 802, name: "موتزرلا ايفو نص", category: "الجبن والموتزريلا", cartonQty: 20, cartonPrice: 2390, unitPrice: 126, available: true },
-      { id: 803, name: "موتزرلا سوجود كيلو", category: "الجبن والموتزريلا", cartonQty: 10, cartonPrice: 1680, unitPrice: 174, available: true },
-      { id: 804, name: "موتزرلا نيو الاحمر كيلو", category: "الجبن والموتزريلا", cartonQty: 10, cartonPrice: 1250, unitPrice: 131, available: true },
-      { id: 805, name: "موتزرلا نيو ربع كيلو", category: "الجبن والموتزريلا", cartonQty: 40, cartonPrice: 1120, unitPrice: 30, available: true },
-      { id: 806, name: "موتزرلا الاطباء كيلو", category: "الجبن والموتزريلا", cartonQty: 10, cartonPrice: 2040, unitPrice: 208, available: true },
-      { id: 807, name: "موتزرلا يونيفرسال كيلو", category: "الجبن والموتزريلا", cartonQty: 10, cartonPrice: 1970, unitPrice: 204, available: true },
-      { id: 808, name: "عرض جبنه فريش الرباعي", category: "الجبن والموتزريلا", cartonQty: null, cartonPrice: null, unitPrice: 96, available: true },
-      { id: 809, name: "جبنه موتزرلا فريش اكسترا كيلو", category: "الجبن والموتزريلا", cartonQty: 10, cartonPrice: 1390, unitPrice: 145, available: true },
-      { id: 810, name: "جبنه موتزرلا فريش اكسترا نص", category: "الجبن والموتزريلا", cartonQty: 20, cartonPrice: 1200, unitPrice: 66, available: true },
-      { id: 811, name: "موتزرلا الحريف كيلو", category: "الجبن والموتزريلا", cartonQty: 10, cartonPrice: 1950, unitPrice: 201, available: true },
-      { id: 812, name: "موتزرلا الحريف نص كيلو", category: "الجبن والموتزريلا", cartonQty: 10, cartonPrice: 1660, unitPrice: 89, available: true },
-
-      // قسم البطاطس
-      { id: 901, name: "بطاطس يونيفود كرينكل", category: "قسم البطاطس", cartonQty: 5, cartonPrice: 790, unitPrice: 160, available: true },
-      { id: 902, name: "بطاطس كيرلي", category: "قسم البطاطس", cartonQty: 12, cartonPrice: 1570, unitPrice: 140, available: true },
-      { id: 903, name: "بطاطس شهد بوم فریت", category: "قسم البطاطس", cartonQty: null, cartonPrice: 790, unitPrice: 160, available: true },
-
-      // المتنوعات
-      { id: 1001, name: "كريمة لباني", category: "المتنوعات", cartonQty: 25, cartonPrice: 1425, unitPrice: 58, available: true },
-      { id: 1002, name: "عرض توابل 10 قطع", category: "المتنوعات", cartonQty: null, cartonPrice: null, unitPrice: 110, available: true },
-      { id: 1003, name: "برطمان مرقه فريش", category: "المتنوعات", cartonQty: 12, cartonPrice: 140, unitPrice: 13, available: true },
-      { id: 1004, name: "عرض عسل بيور", category: "المتنوعات", cartonQty: 5, cartonPrice: 350, unitPrice: 77, available: true },
-      { id: 1005, name: "عرض مربي ميرو", category: "المتنوعات", cartonQty: 6, cartonPrice: 415, unitPrice: 76, available: true },
-      { id: 1006, name: "سما تيلا كيلو", category: "المتنوعات", cartonQty: 4, cartonPrice: 620, unitPrice: 158, available: true },
-      { id: 1007, name: "ماكس تيلا كيلو", category: "المتنوعات", cartonQty: 4, cartonPrice: 520, unitPrice: 135, available: true },
-      { id: 1008, name: "سما قالب شيكولاته", category: "المتنوعات", cartonQty: 24, cartonPrice: 800, unitPrice: 35, available: true },
-      { id: 1009, name: "كونو اكسترا", category: "المتنوعات", cartonQty: null, cartonPrice: null, unitPrice: 132, available: true },
-      { id: 1010, name: "شرائح رومي مدخن فريش", category: "المتنوعات", cartonQty: 40, cartonPrice: 2820, unitPrice: 72, available: true },
-      { id: 1011, name: "سمبوسه الحريف", category: "المتنوعات", cartonQty: 25, cartonPrice: 710, unitPrice: 30, available: true },
-      { id: 1012, name: "جلاش الحريف", category: "المتنوعات", cartonQty: 30, cartonPrice: 610, unitPrice: 22, available: true },
-      { id: 1013, name: "ميكس مدخن فريش", category: "المتنوعات", cartonQty: 50, cartonPrice: 2660, unitPrice: 55, available: true },
-      { id: 1014, name: "جبنه قريش تحابيش", category: "المتنوعات", cartonQty: 12, cartonPrice: 530, unitPrice: 50, available: true },
-      { id: 1015, name: "صولو صوصات حلويات", category: "المتنوعات", cartonQty: 12, cartonPrice: 576, unitPrice: 55, available: true },
-      { id: 1016, name: "شيكولاته شيبس جركن 45 ك", category: "المتنوعات", cartonQty: 1, cartonPrice: null, unitPrice: 790, available: true },
-      { id: 1017, name: "عرض كرومي بيف وفول", category: "المتنوعات", cartonQty: null, cartonPrice: null, unitPrice: 73, available: true },
-
-      // الصوصات
-      { id: 1101, name: "صوص شيدر فريش", category: "الصوصات", cartonQty: 50, cartonPrice: 2060, unitPrice: 44, available: true },
-      { id: 1102, name: "عرض الطيبات", category: "الصوصات", cartonQty: 4, cartonPrice: 422, unitPrice: 110, available: true },
-      { id: 1103, name: "دبس رومان", category: "الصوصات", cartonQty: 12, cartonPrice: 480, unitPrice: 46, available: true },
-      { id: 1104, name: "صويا صوص", category: "الصوصات", cartonQty: 12, cartonPrice: 480, unitPrice: 46, available: true },
-      { id: 1105, name: "كاتشب بارد وحار فريش نص", category: "الصوصات", cartonQty: 25, cartonPrice: 675, unitPrice: 30, available: true },
-      { id: 1106, name: "تومية ايلو", category: "الصوصات", cartonQty: 12, cartonPrice: 615, unitPrice: 55, available: true },
-      { id: 1107, name: "باربيكيو ايلو كبير", category: "الصوصات", cartonQty: 12, cartonPrice: 470, unitPrice: 43, available: true },
-      { id: 1108, name: "باربيكيو ايلو صغير", category: "الصوصات", cartonQty: 24, cartonPrice: 585, unitPrice: 28, available: true },
-      { id: 1109, name: "سويت شيلي كبير", category: "الصوصات", cartonQty: 12, cartonPrice: 495, unitPrice: 46, available: true },
-      { id: 1110, name: "سويت شيلي صغير", category: "الصوصات", cartonQty: 24, cartonPrice: 580, unitPrice: 30, available: true },
-      { id: 1111, name: "صوص كوري ايلو", category: "الصوصات", cartonQty: 12, cartonPrice: 780, unitPrice: 70, available: true },
-      { id: 1112, name: "هايكوري ايلو", category: "الصوصات", cartonQty: 12, cartonPrice: 482, unitPrice: 45, available: true },
-      { id: 1113, name: "مايونيز مدخن ايلو", category: "الصوصات", cartonQty: 12, cartonPrice: 550, unitPrice: 50, available: true },
-      { id: 1114, name: "مايونيز ساندوتش ایلو", category: "الصوصات", cartonQty: 12, cartonPrice: 523, unitPrice: 49, available: true },
-      { id: 1115, name: "مايونيز ساندوتش صغير", category: "الصوصات", cartonQty: 24, cartonPrice: 670, unitPrice: 30, available: true },
-      { id: 1116, name: "مايونيز كلاسيك كبير", category: "الصوصات", cartonQty: 12, cartonPrice: 643, unitPrice: 58, available: true },
-      { id: 1117, name: "مايونيز كلاسيك صغير", category: "الصوصات", cartonQty: 24, cartonPrice: 790, unitPrice: 38, available: true },
-      { id: 1118, name: "الف جزيره ايلو كبير", category: "الصوصات", cartonQty: 12, cartonPrice: 650, unitPrice: 57.5, available: true },
-      { id: 1119, name: "الف جزيره ايلو صغير", category: "الصوصات", cartonQty: 12, cartonPrice: 790, unitPrice: 37, available: true },
-      { id: 1120, name: "رانش دريسنج ايلو", category: "الصوصات", cartonQty: 12, cartonPrice: 666, unitPrice: 60, available: true },
-      { id: 1121, name: "عرض صوص في اي بي", category: "الصوصات", cartonQty: 12, cartonPrice: 400, unitPrice: 140, available: true },
-      { id: 1122, name: "تكساس برجر ايلو كبير", category: "الصوصات", cartonQty: 12, cartonPrice: 895, unitPrice: 79, available: true },
-      { id: 1123, name: "تكساس برجر صغير", category: "الصوصات", cartonQty: 12, cartonPrice: 1100, unitPrice: 49, available: true },
-      { id: 1124, name: "تكساس ولعتين ج340", category: "الصوصات", cartonQty: 12, cartonPrice: 670, unitPrice: 60, available: true },
-      { id: 1125, name: "هريسه شطه", category: "الصوصات", cartonQty: 12, cartonPrice: 600, unitPrice: 55, available: true },
-      { id: 1126, name: "صلصة بيتزا", category: "الصوصات", cartonQty: 12, cartonPrice: 480, unitPrice: 42, available: true },
-      { id: 1127, name: "كاتشب حار بارد كيلو", category: "الصوصات", cartonQty: 12, cartonPrice: 310, unitPrice: 60, available: true }
-    ];
-
-    let PRODUCTS = loadCachedProducts() || [...DEFAULT_PRODUCTS];
-    let activeCategory = "الكل";
-    let searchQuery = "";
-    let cart = {};
-    let clearConfirmTimeout = null;
-    let currentPromoIndex = 0;
-
-    function loadCachedProducts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS_CACHE);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-      } catch (e) {}
-      return null;
-    }
-
-    function saveCachedProducts(list) {
-      try {
-        localStorage.setItem(STORAGE_KEY_PRODUCTS_CACHE, JSON.stringify(list));
-      } catch (e) {}
-    }
-
-    function parseCSVLine(line) {
-      const result = [];
+    // =========================================================
+    // 2. قراءة وتحليل ملف CSV القادم من Google Sheets
+    // =========================================================
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
       let current = "";
       let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
+
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        const nextChar = text[i + 1];
+
+        if (char === '"') {
+          if (inQuotes && nextChar === '"') {
             current += '"';
             i++;
           } else {
             inQuotes = !inQuotes;
           }
-        } else if (ch === "," && !inQuotes) {
-          result.push(current.trim());
+        } else if (char === ',' && !inQuotes) {
+          row.push(current.trim());
+          current = "";
+        } else if ((char === '\r' || char === '\n') && !inQuotes) {
+          if (char === '\r' && nextChar === '\n') i++;
+          row.push(current.trim());
+          if (row.some(cell => cell !== "")) rows.push(row);
+          row = [];
           current = "";
         } else {
-          current += ch;
+          current += char;
         }
       }
-      result.push(current.trim());
-      return result;
-    }
-
-    function parseSheetCSV(csvText) {
-      const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
-      if (lines.length < 2) return null;
-
-      const headers = parseCSVLine(lines[0]).map((h) => h.toLowerCase());
-      const idIdx = headers.indexOf("id");
-      const nameIdx = headers.indexOf("name");
-      const catIdx = headers.indexOf("category");
-      const cartonQtyIdx = headers.indexOf("cartonqty");
-      const cartonPriceIdx = headers.indexOf("cartonprice");
-      const unitPriceIdx = headers.indexOf("unitprice");
-      const availIdx = headers.indexOf("available");
-      const imageIdx = headers.indexOf("image");
-
-      if (idIdx === -1 || nameIdx === -1 || catIdx === -1) return null;
-
-      const items = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = parseCSVLine(lines[i]);
-        const id = Number(cols[idIdx]);
-        const name = (cols[nameIdx] || "").trim();
-        const category = (cols[catIdx] || "").trim();
-        const cartonQty = cartonQtyIdx !== -1 && cols[cartonQtyIdx] ? Number(cols[cartonQtyIdx]) : null;
-        const cartonPrice = cartonPriceIdx !== -1 && cols[cartonPriceIdx] ? parseFloat(cols[cartonPriceIdx].replace(/,/g, "")) : null;
-        const unitPrice = unitPriceIdx !== -1 && cols[unitPriceIdx] ? parseFloat(cols[unitPriceIdx].replace(/,/g, "")) : null;
-        const availRaw = availIdx !== -1 ? (cols[availIdx] || "TRUE").trim().toUpperCase() : "TRUE";
-        const available = availRaw !== "FALSE" && availRaw !== "0" && availRaw !== "NO" && availRaw !== "لا";
-        const image = imageIdx !== -1 ? (cols[imageIdx] || "").trim() : "";
-
-        if (!id || !name || !category) continue;
-        items.push({ id, name, category, cartonQty, cartonPrice, unitPrice, available, image });
+      if (current !== "" || row.length > 0) {
+        row.push(current.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
       }
-      return items.length > 0 ? items : null;
+      return rows;
     }
 
-    async function syncProductsFromGoogleSheet() {
-      if (!GOOGLE_SHEET_CSV_URL) return;
-      const indicator = document.getElementById("syncIndicator");
-      if (indicator) indicator.classList.remove("hidden");
+    function cleanNumber(val) {
+      if (!val) return 0;
+      const num = parseFloat(String(val).replace(/,/g, "").replace(/[^\d.]/g, ""));
+      return isNaN(num) ? 0 : num;
+    }
 
+    // مطابقة أعمدة الشيت بمرونة سواء كانت بالعربي أو الإنجليزي
+    function mapSheetRows(rows) {
+      if (rows.length < 2) return [];
+      const headers = rows[0].map(h => h.trim().toLowerCase());
+
+      const findCol = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+
+      const idxName = findCol(["اسم", "الصنف", "name", "product"]);
+      const idxCat = findCol(["قسم", "تصنيف", "فئة", "category"]);
+      const idxPiece = findCol(["قطعة", "قطعه", "piece", "unit_price"]);
+      const idxCarton = findCol(["سعر الكرتونة", "سعر الكرتونه", "كرتونة", "كرتونه", "carton_price"]);
+      const idxCount = findCol(["عدد", "العدد", "count", "qty"]);
+      const idxImage = findCol(["صورة", "صوره", "image", "img", "photo"]);
+
+      const products = [];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
+        const rawName = idxName >= 0 ? r[idxName] : r[0];
+        if (!rawName) continue;
+
+        // تنظيف الترقيم الزائد في بداية الاسم إن وجد مثل "1. "
+        const name = rawName.replace(/^[\d.\s-]+/, "").trim() || rawName.trim();
+        const category = (idxCat >= 0 && r[idxCat]) ? r[idxCat].trim() : "أصناف متنوعة";
+        const piecePrice = idxPiece >= 0 ? cleanNumber(r[idxPiece]) : 0;
+        const cartonPrice = idxCarton >= 0 ? cleanNumber(r[idxCarton]) : 0;
+        const countInCarton = idxCount >= 0 ? cleanNumber(r[idxCount]) : 0;
+        const imageField = idxImage >= 0 ? (r[idxImage] || "").trim() : "";
+
+        // تحديد مسار الصورة من مجلد images/
+        let imgSrc = "";
+        if (imageField) {
+          if (imageField.startsWith("http")) {
+            imgSrc = imageField;
+          } else if (imageField.includes(".")) {
+            imgSrc = CONFIG.IMAGES_FOLDER + imageField;
+          } else {
+            imgSrc = CONFIG.IMAGES_FOLDER + imageField + CONFIG.DEFAULT_IMG_EXT;
+          }
+        } else {
+          // لو مفيش عمود صورة، يجرب يجيب الصورة بنفس اسم الصنف من فولدر images
+          imgSrc = CONFIG.IMAGES_FOLDER + name + CONFIG.DEFAULT_IMG_EXT;
+        }
+
+        const id = "item_" + i;
+        // افتراضياً يختار القطعة لو متاحة، وإلا الكرتونة
+        selectedUnits[id] = piecePrice > 0 ? "piece" : "carton";
+
+        products.push({
+          id,
+          name,
+          category,
+          piecePrice,
+          cartonPrice,
+          countInCarton,
+          imgSrc
+        });
+      }
+      return products;
+    }
+
+    async function loadProductsFromSheet() {
       try {
-        const sep = GOOGLE_SHEET_CSV_URL.includes("?") ? "&" : "?";
-        const response = await fetch(`${GOOGLE_SHEET_CSV_URL}${sep}t=${Date.now()}`, { cache: "no-store" });
-        if (!response.ok) throw new Error("HTTP " + response.status);
-
+        const response = await fetch(CONFIG.SHEET_CSV_URL);
+        if (!response.ok) throw new Error("فشل الاتصال بجدول البيانات");
         const csvText = await response.text();
-        const freshProducts = parseSheetCSV(csvText);
-        if (freshProducts && freshProducts.length > 0) {
-          PRODUCTS = freshProducts;
-          saveCachedProducts(freshProducts);
+        const rows = parseCSV(csvText);
+        allProducts = mapSheetRows(rows);
 
-          let cartChanged = false;
-          const productMap = new Map(PRODUCTS.map((p) => [String(p.id), p]));
-          for (const id of Object.keys(cart)) {
-            const p = productMap.get(String(id));
-            if (!p || p.available === false) {
-              delete cart[id];
-              cartChanged = true;
-            }
-          }
-          if (cartChanged) saveCartToStorage();
-
-          renderCategoryTabs();
-          renderProducts();
-          updateCartUI();
+        if (allProducts.length === 0) {
+          document.getElementById("productsList").innerHTML = `<div class="status-msg">لا توجد أصناف في الجدول حالياً.</div>`;
+          return;
         }
+
+        renderCategories();
+        renderProducts();
+        updateBottomCartBar();
       } catch (err) {
-        console.warn("تعذر تحديث الجملة من Google Sheets:", err);
-      } finally {
-        if (indicator) indicator.classList.add("hidden");
+        console.error(err);
+        document.getElementById("productsList").innerHTML = `
+          <div class="status-msg">
+            تعذر تحميل الأصناف من الشيت.<br>
+            تأكد من وضع رابط Google Sheet المنشور بصيغة CSV داخل الكود ونشره للعامة (Publish to web).
+          </div>
+        `;
       }
     }
 
-    function handleProductImgError(imgEl, productId, step) {
-      const fallbacks = [
-        `images/${productId}.png`,
-        `images/${productId}.webp`,
-        `${productId}.jpg`,
-        `${productId}.png`,
-        `${productId}.webp`
-      ];
+    // =========================================================
+    // 3. عرض الأقسام والمنتجات
+    // =========================================================
+    function renderCategories() {
+      const counts = { "الكل": allProducts.length };
+      allProducts.forEach(p => {
+        counts[p.category] = (counts[p.category] || 0) + 1;
+      });
 
-      if (step < fallbacks.length) {
-        imgEl.onerror = function () {
-          handleProductImgError(imgEl, productId, step + 1);
-        };
-        imgEl.src = fallbacks[step];
-      } else {
-        imgEl.style.display = "none";
-        if (imgEl.nextElementSibling) {
-          imgEl.nextElementSibling.style.display = "flex";
-        }
-      }
+      const bar = document.getElementById("categoriesBar");
+      bar.innerHTML = Object.keys(counts).map(cat => `
+        <button class="cat-pill ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
+          ${cat} (${counts[cat]})
+        </button>
+      `).join("");
     }
 
-    function getInitialProductImageSrc(product) {
-      if (product.image) {
-        if (product.image.startsWith("http") || product.image.includes("/")) {
-          return product.image;
-        }
-        return `images/${product.image}`;
-      }
-      return `images/${product.id}.jpg`;
-    }
-
-    function getActivePromos() {
-      return PROMO_BANNERS.filter((item) => item && item.active !== false);
-    }
-
-    function renderPromoBanner() {
-      const sectionEl = document.getElementById("promoSection");
-      if (!sectionEl) return;
-
-      const activePromos = getActivePromos();
-      if (activePromos.length === 0) {
-        sectionEl.classList.add("hidden");
-        return;
-      }
-
-      sectionEl.classList.remove("hidden");
-      if (currentPromoIndex >= activePromos.length) currentPromoIndex = 0;
-
-      const promo = activePromos[currentPromoIndex];
-      document.getElementById("promoBadge").textContent = promo.badge || "عرض الجملة";
-      document.getElementById("promoIcon").textContent = promo.icon || "🔥";
-      document.getElementById("promoTitle").textContent = promo.title || "";
-      document.getElementById("promoDescription").textContent = promo.description || "";
-
-      const navControls = document.getElementById("promoNavControls");
-      const counterEl = document.getElementById("promoCounter");
-      if (activePromos.length > 1) {
-        navControls.classList.remove("hidden");
-        navControls.classList.add("flex");
-        counterEl.textContent = `${currentPromoIndex + 1}/${activePromos.length}`;
-      } else {
-        navControls.classList.add("hidden");
-        navControls.classList.remove("flex");
-      }
-    }
-
-    function nextPromo() {
-      const activePromos = getActivePromos();
-      if (activePromos.length <= 1) return;
-      currentPromoIndex = (currentPromoIndex + 1) % activePromos.length;
-      renderPromoBanner();
-    }
-
-    function prevPromo() {
-      const activePromos = getActivePromos();
-      if (activePromos.length <= 1) return;
-      currentPromoIndex = (currentPromoIndex - 1 + activePromos.length) % activePromos.length;
-      renderPromoBanner();
-    }
-
-    function loadCartFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CART);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          const validIds = new Set(PRODUCTS.filter((p) => p.available !== false).map((p) => String(p.id)));
-          const cleaned = {};
-          for (const [id, val] of Object.entries(parsed)) {
-            if (!validIds.has(String(id))) continue;
-            const carton = Math.max(0, Math.floor(Number(val?.carton || 0)));
-            const unit = Math.max(0, Math.floor(Number(val?.unit || 0)));
-            if (carton > 0 || unit > 0) {
-              cleaned[id] = { carton, unit };
-            }
-          }
-          return cleaned;
-        }
-      } catch (e) {}
-      return {};
-    }
-
-    function saveCartToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY_CART, JSON.stringify(cart));
-      } catch (e) {}
-    }
-
-    function loadCustomerFromStorage() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY_CUSTOMER);
-        if (!raw) return;
-        const data = JSON.parse(raw);
-        if (data && typeof data === "object") {
-          document.getElementById("customerName").value = data.name || "";
-          document.getElementById("customerPhone").value = data.phone || "";
-          document.getElementById("customerAddress").value = data.address || "";
-          document.getElementById("customerNotes").value = data.notes || "";
-        }
-      } catch (e) {}
-    }
-
-    function saveCustomerToStorage() {
-      try {
-        const data = {
-          name: document.getElementById("customerName").value,
-          phone: document.getElementById("customerPhone").value,
-          address: document.getElementById("customerAddress").value,
-          notes: document.getElementById("customerNotes").value
-        };
-        localStorage.setItem(STORAGE_KEY_CUSTOMER, JSON.stringify(data));
-      } catch (e) {}
-    }
-
-    function normalizeArabic(text) {
-      return text
-        .toLowerCase()
-        .replace(/[أإآ]/g, "ا")
-        .replace(/ة/g, "ه")
-        .replace(/ى/g, "ي")
-        .trim();
-    }
-
-    function formatPrice(num) {
-      if (num === null || num === undefined || isNaN(num)) return "—";
-      return Number.isInteger(num) ? num.toString() : num.toFixed(1);
-    }
-
-    function renderCategoryTabs() {
-      const container = document.getElementById("categoryTabs");
-      const dynamicCats = [...new Set(PRODUCTS.map((p) => p.category))];
-      const orderedCats = [
-        ...Object.keys(CATEGORY_META).filter((c) => dynamicCats.includes(c)),
-        ...dynamicCats.filter((c) => !CATEGORY_META[c])
-      ];
-      const categories = ["الكل", ...orderedCats];
-
-      container.innerHTML = categories
-        .map((cat) => {
-          const count =
-            cat === "الكل"
-              ? PRODUCTS.length
-              : PRODUCTS.filter((p) => p.category === cat).length;
-          const isActive = activeCategory === cat;
-          const activeClasses = isActive
-            ? "bg-[#0284c7] text-white shadow-sm border-[#0284c7]"
-            : "bg-white text-slate-700 hover:bg-slate-50 border-slate-200";
-
-          return `
-            <button
-              type="button"
-              onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
-              class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-bold border transition active:scale-95 ${activeClasses}"
-            >
-              ${cat} (${count})
-            </button>
-          `;
-        })
-        .join("");
-    }
-
-    function selectCategory(category) {
-      activeCategory = category;
-      renderCategoryTabs();
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCategories();
       renderProducts();
     }
 
-    function resetFilters() {
-      activeCategory = "الكل";
-      searchQuery = "";
-      document.getElementById("searchInput").value = "";
-      const clearBtn = document.getElementById("clearSearchBtn");
-      clearBtn.classList.add("hidden");
-      clearBtn.classList.remove("flex");
-      renderCategoryTabs();
+    function switchProductUnit(productId, unit) {
+      selectedUnits[productId] = unit;
       renderProducts();
-    }
-
-    function getItemQtyObj(productId) {
-      return cart[productId] || { carton: 0, unit: 0 };
-    }
-
-    function updateWholesaleQty(productId, kind, delta) {
-      const product = PRODUCTS.find((p) => p.id === productId);
-      if (delta > 0 && (!product || product.available === false)) return;
-      if (kind === "carton" && !product?.cartonPrice) return;
-      if (kind === "unit" && !product?.unitPrice) return;
-
-      const current = getItemQtyObj(productId);
-      const nextVal = Math.max(0, (current[kind] || 0) + delta);
-      const updated = { ...current, [kind]: nextVal };
-
-      if (updated.carton <= 0 && updated.unit <= 0) {
-        delete cart[productId];
-      } else {
-        cart[productId] = updated;
-      }
-
-      saveCartToStorage();
-      renderProducts();
-      updateCartUI();
-
-      if (!document.getElementById("checkoutModal").classList.contains("hidden")) {
-        renderModalItems();
-      }
     }
 
     function renderProducts() {
-      const listEl = document.getElementById("productsList");
-      const emptyEl = document.getElementById("emptyState");
-      const headingEl = document.getElementById("sectionHeading");
-
-      const normalizedQuery = normalizeArabic(searchQuery);
-      const filtered = PRODUCTS.filter((item) => {
-        const matchesCat = activeCategory === "الكل" || item.category === activeCategory;
-        const matchesSearch =
-          !normalizedQuery || normalizeArabic(item.name).includes(normalizedQuery);
-        return matchesCat && matchesSearch;
+      const searchVal = document.getElementById("searchInput").value.trim().toLowerCase();
+      const filtered = allProducts.filter(p => {
+        const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
+        const matchSearch = p.name.toLowerCase().includes(searchVal) || p.category.toLowerCase().includes(searchVal);
+        return matchCat && matchSearch;
       });
 
-      const titleLabel = activeCategory === "الكل" ? "جميع أصناف الجملة" : activeCategory;
-      headingEl.textContent = `${titleLabel} (${filtered.length})`;
+      const titlePrefix = selectedCategory === "الكل" ? "جميع المنتجات" : selectedCategory;
+      document.getElementById("currentCategoryTitle").textContent = `${titlePrefix} (${filtered.length})`;
 
+      const list = document.getElementById("productsList");
       if (filtered.length === 0) {
-        listEl.innerHTML = "";
-        emptyEl.classList.remove("hidden");
+        list.innerHTML = `<div class="status-msg">لا توجد أصناف مطابقة لبحثك.</div>`;
         return;
       }
 
-      emptyEl.classList.add("hidden");
+      list.innerHTML = filtered.map(p => {
+        const hasPiece = p.piecePrice > 0;
+        const hasCarton = p.cartonPrice > 0;
+        const activeUnit = selectedUnits[p.id] || (hasPiece ? "piece" : "carton");
+        const activePrice = activeUnit === "carton" ? p.cartonPrice : p.piecePrice;
 
-      listEl.innerHTML = filtered
-        .map((product) => {
-          const meta = CATEGORY_META[product.category] || {
-            icon: "📦",
-            bg: "bg-sky-50",
-            border: "border-sky-100"
-          };
-          const qtyObj = getItemQtyObj(product.id);
-          const isAvailable = product.available !== false;
-          const hasCarton = Boolean(product.cartonPrice);
-          const hasUnit = Boolean(product.unitPrice);
-          const initialImgSrc = getInitialProductImageSrc(product);
+        const cartKey = `${p.id}_${activeUnit}`;
+        const inCartQty = cart[cartKey] ? cart[cartKey].qty : 0;
 
-          return `
-            <article class="bg-white rounded-2xl p-3.5 shadow-xs border ${isAvailable ? "border-slate-200/80 hover:border-sky-300" : "border-slate-200/60 bg-slate-50/70"} space-y-3 transition">
-              <div class="flex items-start justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0 flex-1">
-                  <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl ${meta.bg} ${meta.border} border overflow-hidden flex items-center justify-center shrink-0 relative ${isAvailable ? "" : "grayscale opacity-60"}">
-                    <img
-                      src="${initialImgSrc}"
-                      alt="${product.name}"
-                      loading="lazy"
-                      onerror="handleProductImgError(this, ${product.id}, 0)"
-                      class="w-full h-full object-cover"
-                    />
-                    <span style="display:none" class="w-full h-full items-center justify-center text-2xl">${meta.icon}</span>
-                  </div>
-                  <div class="min-w-0 flex-1">
-                    <h3 class="text-sm sm:text-base font-extrabold ${isAvailable ? "text-slate-900" : "text-slate-500"} leading-snug break-words">
-                      ${product.name}
-                    </h3>
-                    <div class="flex items-center gap-2 mt-1 flex-wrap">
-                      <span class="text-[11px] font-semibold text-slate-500">${product.category}</span>
-                      ${
-                        product.cartonQty
-                          ? `<span class="text-[10px] font-extrabold bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full border border-slate-200">الكرتونه: ${product.cartonQty}</span>`
-                          : ""
-                      }
-                      ${
-                        !isAvailable
-                          ? `<span class="text-[10px] font-extrabold bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full">نفذت الكمية</span>`
-                          : ""
-                      }
-                    </div>
-                  </div>
-                </div>
+        // عرض تفاصيل السعرين معاً لوضوح المقارنة
+        let subPriceText = "";
+        if (hasPiece && hasCarton) {
+          const countTxt = p.countInCarton > 0 ? ` (${p.countInCarton} قطعة)` : "";
+          subPriceText = `القطعة: ${p.piecePrice} ج | الكرتونة${countTxt}: ${p.cartonPrice} ج`;
+        } else if (hasCarton) {
+          const countTxt = p.countInCarton > 0 ? ` (${p.countInCarton} قطعة)` : "";
+          subPriceText = `سعر الكرتونة${countTxt}: ${p.cartonPrice} ج`;
+        } else {
+          subPriceText = `سعر القطعة: ${p.piecePrice} ج`;
+        }
 
-                <div class="text-left shrink-0 space-y-1">
-                  ${
-                    hasCarton
-                      ? `<div class="${isAvailable ? "bg-sky-50 text-[#0369a1] border-sky-200/80" : "bg-slate-100 text-slate-500 border-slate-200"} border text-xs font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap">
-                           كرتونه: ${formatPrice(product.cartonPrice)} ج
-                         </div>`
-                      : ""
-                  }
-                  ${
-                    hasUnit
-                      ? `<div class="${isAvailable ? "bg-emerald-50 text-emerald-700 border-emerald-200/80" : "bg-slate-100 text-slate-500 border-slate-200"} border text-xs font-extrabold px-2.5 py-1 rounded-xl whitespace-nowrap">
-                           قطعه: ${formatPrice(product.unitPrice)} ج
-                         </div>`
-                      : ""
-                  }
-                </div>
+        return `
+          <div class="product-card">
+            <div class="product-right">
+              <div class="product-img-wrap">
+                <img src="${p.imgSrc}" alt="${p.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';" loading="lazy" />
               </div>
+              <div class="product-info">
+                <div class="product-name">${p.name}</div>
+                <div class="product-cat">${p.category}</div>
 
-              ${
-                !isAvailable
-                  ? `<div class="pt-2 border-t border-slate-100 flex items-center justify-end">
-                       <button type="button" disabled class="px-3 py-1.5 rounded-xl bg-slate-200 text-slate-400 text-xs font-extrabold cursor-not-allowed">غير متوفر حالياً</button>
-                     </div>`
-                  : `<div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 flex-wrap">
-                       ${
-                         hasCarton
-                           ? `<div class="flex items-center gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
-                                <span class="text-xs font-bold text-slate-600">كرتونه:</span>
-                                <button
-                                  type="button"
-                                  onclick="updateWholesaleQty(${product.id}, 'carton', -1)"
-                                  class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-200 font-black flex items-center justify-center"
-                                >-</button>
-                                <span class="w-5 text-center text-xs font-black text-slate-900">${qtyObj.carton}</span>
-                                <button
-                                  type="button"
-                                  onclick="updateWholesaleQty(${product.id}, 'carton', 1)"
-                                  class="w-7 h-7 rounded-lg bg-[#0284c7] text-white hover:bg-[#0369a1] font-black flex items-center justify-center"
-                                >+</button>
-                              </div>`
-                           : `<div></div>`
-                       }
+                ${(hasPiece && hasCarton) ? `
+                  <div class="unit-switcher">
+                    <button class="unit-btn ${activeUnit === 'piece' ? 'active' : ''}" onclick="switchProductUnit('${p.id}', 'piece')">قطعة</button>
+                    <button class="unit-btn ${activeUnit === 'carton' ? 'active' : ''}" onclick="switchProductUnit('${p.id}', 'carton')">كرتونة</button>
+                  </div>
+                ` : ''}
 
-                       ${
-                         hasUnit
-                           ? `<div class="flex items-center gap-2 bg-slate-50 rounded-xl px-2.5 py-1.5 border border-slate-200/80">
-                                <span class="text-xs font-bold text-slate-600">قطعه:</span>
-                                <button
-                                  type="button"
-                                  onclick="updateWholesaleQty(${product.id}, 'unit', -1)"
-                                  class="w-7 h-7 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-200 font-black flex items-center justify-center"
-                                >-</button>
-                                <span class="w-5 text-center text-xs font-black text-slate-900">${qtyObj.unit}</span>
-                                <button
-                                  type="button"
-                                  onclick="updateWholesaleQty(${product.id}, 'unit', 1)"
-                                  class="w-7 h-7 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 font-black flex items-center justify-center"
-                                >+</button>
-                              </div>`
-                           : `<div></div>`
-                       }
-                     </div>`
-              }
-            </article>
-          `;
-        })
-        .join("");
-    }
-
-    function getCartSummary() {
-      let lineCount = 0;
-      let totalAmount = 0;
-      const detailedItems = [];
-
-      for (const [idStr, qtyObj] of Object.entries(cart)) {
-        const product = PRODUCTS.find((p) => p.id === Number(idStr));
-        if (!product || product.available === false) continue;
-
-        const cartonQty = Number(qtyObj?.carton || 0);
-        const unitQty = Number(qtyObj?.unit || 0);
-        if (cartonQty <= 0 && unitQty <= 0) continue;
-
-        const cartonSubtotal = cartonQty > 0 && product.cartonPrice ? cartonQty * product.cartonPrice : 0;
-        const unitSubtotal = unitQty > 0 && product.unitPrice ? unitQty * product.unitPrice : 0;
-        const subtotal = cartonSubtotal + unitSubtotal;
-
-        lineCount += 1;
-        totalAmount += subtotal;
-        detailedItems.push({ product, cartonQty, unitQty, subtotal });
-      }
-
-      return { lineCount, totalAmount, detailedItems };
-    }
-
-    function updateCartUI() {
-      const bar = document.getElementById("floatingCartBar");
-      const countLabel = document.getElementById("cartCountLabel");
-      const totalLabel = document.getElementById("cartTotalLabel");
-
-      const { lineCount, totalAmount } = getCartSummary();
-      if (lineCount === 0) {
-        bar.classList.add("hidden");
-      } else {
-        bar.classList.remove("hidden");
-        countLabel.textContent = `${lineCount} صنف`;
-        totalLabel.textContent = `${formatPrice(totalAmount)} ج`;
-      }
-    }
-
-    function openCheckoutModal() {
-      const { lineCount } = getCartSummary();
-      if (lineCount === 0) return;
-      resetClearBtnState();
-      renderModalItems();
-      document.getElementById("checkoutModal").classList.remove("hidden");
-      document.body.style.overflow = "hidden";
-    }
-
-    function closeCheckoutModal() {
-      resetClearBtnState();
-      document.getElementById("checkoutModal").classList.add("hidden");
-      document.body.style.overflow = "";
-    }
-
-    function handleBackdropClick(e) {
-      if (e.target.id === "checkoutModal") closeCheckoutModal();
-    }
-
-    function renderModalItems() {
-      const container = document.getElementById("modalItemsList");
-      const totalEl = document.getElementById("modalGrandTotal");
-      const { detailedItems, totalAmount } = getCartSummary();
-
-      if (detailedItems.length === 0) {
-        closeCheckoutModal();
-        return;
-      }
-
-      totalEl.textContent = `${formatPrice(totalAmount)} ج`;
-
-      container.innerHTML = detailedItems
-        .map(({ product, cartonQty, unitQty, subtotal }) => {
-          const parts = [];
-          if (cartonQty > 0) parts.push(`${cartonQty} كرتونه (${formatPrice(cartonQty * product.cartonPrice)} ج)`);
-          if (unitQty > 0) parts.push(`${unitQty} قطعه (${formatPrice(unitQty * product.unitPrice)} ج)`);
-
-          return `
-            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80 space-y-2">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="text-sm font-extrabold text-slate-900">${product.name}</div>
-                  <div class="text-xs text-slate-500 font-semibold mt-0.5">${parts.join(" + ")}</div>
-                </div>
-                <div class="text-sm font-black text-[#0284c7] shrink-0">${formatPrice(subtotal)} ج</div>
+                <div class="prices-sub">${subPriceText}</div>
               </div>
             </div>
-          `;
-        })
-        .join("");
+
+            <div class="product-left">
+              <div class="price-pill">السعر: ${activePrice} ج</div>
+              ${inCartQty === 0 ? `
+                <button class="add-btn" onclick="updateCart('${p.id}', '${activeUnit}', 1)" title="إضافة للسلة">+</button>
+              ` : `
+                <div class="qty-controls">
+                  <button class="qty-btn minus" onclick="updateCart('${p.id}', '${activeUnit}', -1)">-</button>
+                  <span class="qty-val">${inCartQty}</span>
+                  <button class="qty-btn" onclick="updateCart('${p.id}', '${activeUnit}', 1)">+</button>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
-    function resetClearBtnState() {
-      const btn = document.getElementById("clearCartBtn");
-      if (!btn) return;
-      btn.dataset.confirming = "false";
-      btn.textContent = "إفراغ السلة";
-      btn.className =
-        "px-3.5 py-3 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 text-xs font-extrabold transition shrink-0 border border-red-100";
-      if (clearConfirmTimeout) {
-        clearTimeout(clearConfirmTimeout);
-        clearConfirmTimeout = null;
-      }
+    // =========================================================
+    // 4. إدارة السلة وحفظها في المتصفح (localStorage)
+    // =========================================================
+    function saveCart() {
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      updateBottomCartBar();
     }
 
-    function handleClearCartClick() {
-      const btn = document.getElementById("clearCartBtn");
-      if (btn.dataset.confirming !== "true") {
-        btn.dataset.confirming = "true";
-        btn.textContent = "تأكيد الإفراغ؟";
-        btn.className =
-          "px-3.5 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold transition shrink-0 shadow-xs";
-        clearConfirmTimeout = setTimeout(resetClearBtnState, 3500);
-        return;
+    function updateCart(productId, unit, delta) {
+      const product = allProducts.find(p => p.id === productId);
+      if (!product) return;
+
+      const key = `${productId}_${unit}`;
+      const price = unit === "carton" ? product.cartonPrice : product.piecePrice;
+      const unitLabel = unit === "carton"
+        ? (product.countInCarton > 0 ? `كرتونة (${product.countInCarton} ق)` : "كرتونة")
+        : "قطعة";
+
+      if (!cart[key] && delta > 0) {
+        cart[key] = {
+          id: product.id,
+          name: product.name,
+          category: product.category,
+          unit,
+          unitLabel,
+          price,
+          qty: delta
+        };
+      } else if (cart[key]) {
+        cart[key].qty += delta;
+        if (cart[key].qty <= 0) {
+          delete cart[key];
+        }
       }
-      clearCart();
+
+      saveCart();
+      renderProducts();
+      if (document.getElementById("cartModal").classList.contains("open")) {
+        renderCartModalItems();
+      }
     }
 
     function clearCart() {
-      cart = {};
-      saveCartToStorage();
-      resetClearBtnState();
-      renderProducts();
-      updateCartUI();
-      closeCheckoutModal();
+      if (Object.keys(cart).length === 0) return;
+      if (confirm("هل تريد مسح جميع الأصناف من السلة؟")) {
+        cart = {};
+        saveCart();
+        renderProducts();
+        renderCartModalItems();
+      }
+    }
+
+    function getCartTotals() {
+      const items = Object.values(cart);
+      const totalItems = items.reduce((sum, item) => sum + item.qty, 0);
+      const totalAmount = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
+      return { items, totalItems, totalAmount };
+    }
+
+    function updateBottomCartBar() {
+      const { items, totalAmount } = getCartTotals();
+      document.getElementById("bottomCartText").textContent =
+        `السلة: ${items.length} صنف | ${totalAmount.toLocaleString('en-US')} ج`;
+    }
+
+    // =========================================================
+    // 5. نافذة مراجعة الطلب + حفظ بيانات العميل + الإرسال لواتساب
+    // =========================================================
+    function loadCustomerData() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER) || "{}");
+      if (saved.name) document.getElementById("custName").value = saved.name;
+      if (saved.phone) document.getElementById("custPhone").value = saved.phone;
+      if (saved.address) document.getElementById("custAddress").value = saved.address;
+      if (saved.notes) document.getElementById("custNotes").value = saved.notes;
+    }
+
+    function saveCustomerData() {
+      const data = {
+        name: document.getElementById("custName").value,
+        phone: document.getElementById("custPhone").value,
+        address: document.getElementById("custAddress").value,
+        notes: document.getElementById("custNotes").value
+      };
+      localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(data));
+    }
+
+    function openCartModal() {
+      renderCartModalItems();
+      document.getElementById("cartModal").classList.add("open");
+    }
+
+    function closeCartModal() {
+      document.getElementById("cartModal").classList.remove("open");
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === "cartModal") closeCartModal();
+    }
+
+    function renderCartModalItems() {
+      const { items, totalAmount } = getCartTotals();
+      const container = document.getElementById("cartItemsContainer");
+      document.getElementById("modalTotalAmount").textContent = `${totalAmount.toLocaleString('en-US')} ج`;
+
+      if (items.length === 0) {
+        container.innerHTML = `<div class="status-msg" style="padding: 20px;">السلة فارغة حالياً، أضف أصنافاً للطلب.</div>`;
+        return;
+      }
+
+      container.innerHTML = items.map(item => `
+        <div class="cart-item-row">
+          <div class="cart-item-details">
+            <div class="cart-item-title">${item.name}</div>
+            <div class="cart-item-meta">${item.unitLabel} × ${item.price} ج = <strong>${(item.price * item.qty).toLocaleString('en-US')} ج</strong></div>
+          </div>
+          <div class="qty-controls">
+            <button class="qty-btn minus" onclick="updateCart('${item.id}', '${item.unit}', -1)">-</button>
+            <span class="qty-val">${item.qty}</span>
+            <button class="qty-btn" onclick="updateCart('${item.id}', '${item.unit}', 1)">+</button>
+          </div>
+        </div>
+      `).join("");
     }
 
     function sendOrderToWhatsApp() {
-      const { detailedItems, totalAmount } = getCartSummary();
-      if (detailedItems.length === 0) return;
-
-      const name = document.getElementById("customerName").value.trim();
-      const phone = document.getElementById("customerPhone").value.trim();
-      const address = document.getElementById("customerAddress").value.trim();
-      const notes = document.getElementById("customerNotes").value.trim();
-      saveCustomerToStorage();
-
-      const lines = [];
-      lines.push("📦 *طلب جملة جديد - Frozen smile (فروزن سمايل)* 📦");
-      lines.push("━━━━━━━━━━━━━━━━━━━━");
-
-      if (name || phone || address || notes) {
-        if (name) lines.push(`👤 *الاسم:* ${name}`);
-        if (phone) lines.push(`📞 *الهاتف:* ${phone}`);
-        if (address) lines.push(`🏪 *المحل / العنوان:* ${address}`);
-        if (notes) lines.push(`📝 *ملاحظات:* ${notes}`);
-        lines.push("━━━━━━━━━━━━━━━━━━━━");
+      const { items, totalAmount } = getCartTotals();
+      if (items.length === 0) {
+        alert("من فضلك أضف صنفاً واحداً على الأقل للسلة أولاً.");
+        return;
       }
 
-      lines.push("📋 *تفاصيل طلب الجملة:*");
-      detailedItems.forEach(({ product, cartonQty, unitQty, subtotal }, idx) => {
-        const qtyParts = [];
-        if (cartonQty > 0) qtyParts.push(`${cartonQty} كرتونه`);
-        if (unitQty > 0) qtyParts.push(`${unitQty} قطعه`);
-        lines.push(
-          `${idx + 1}. *${product.name}*\n   الكمية: ${qtyParts.join(" + ")} = *${formatPrice(subtotal)} ج*`
-        );
+      const name = document.getElementById("custName").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const address = document.getElementById("custAddress").value.trim();
+      const notes = document.getElementById("custNotes").value.trim();
+
+      if (!name || !phone || !address) {
+        alert("من فضلك أكمل بيانات العميل (الاسم، رقم الموبايل، العنوان).");
+        return;
+      }
+
+      saveCustomerData();
+
+      let msg = `*طلب جديد - Frozen Smile* ❄️\n`;
+      msg += `--------------------------\n`;
+      msg += `*بيانات العميل:*\n`;
+      msg += `• الاسم: ${name}\n`;
+      msg += `• الموبايل: ${phone}\n`;
+      msg += `• العنوان: ${address}\n`;
+      if (notes) msg += `• ملاحظات: ${notes}\n`;
+      msg += `--------------------------\n`;
+      msg += `*الأصناف المطلوبة:*\n`;
+
+      items.forEach((item, index) => {
+        msg += `${index + 1}. *${item.name}*\n`;
+        msg += `   النوع: ${item.unitLabel} | الكمية: ${item.qty} | الإجمالي: ${item.price * item.qty} ج\n`;
       });
 
-      lines.push("━━━━━━━━━━━━━━━━━━━━");
-      lines.push(`💰 *الإجمالي الكلي:* ${formatPrice(totalAmount)} ج`);
+      msg += `--------------------------\n`;
+      msg += `*الإجمالي النهائي: ${totalAmount.toLocaleString('en-US')} جنيه مصري*`;
 
-      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-
-      if (document.getElementById("clearAfterSendCheckbox").checked) {
-        clearCart();
-      }
+      const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+      window.open(url, "_blank");
     }
 
-    const searchInputEl = document.getElementById("searchInput");
-    const clearSearchBtnEl = document.getElementById("clearSearchBtn");
-
-    searchInputEl.addEventListener("input", (e) => {
-      searchQuery = e.target.value;
-      if (searchQuery.length > 0) {
-        clearSearchBtnEl.classList.remove("hidden");
-        clearSearchBtnEl.classList.add("flex");
-      } else {
-        clearSearchBtnEl.classList.add("hidden");
-        clearSearchBtnEl.classList.remove("flex");
-      }
-      renderProducts();
-    });
-
-    clearSearchBtnEl.addEventListener("click", () => {
-      searchInputEl.value = "";
-      searchQuery = "";
-      clearSearchBtnEl.classList.add("hidden");
-      clearSearchBtnEl.classList.remove("flex");
-      renderProducts();
-      searchInputEl.focus();
-    });
-
-    ["customerName", "customerPhone", "customerAddress", "customerNotes"].forEach((fieldId) => {
-      document.getElementById(fieldId).addEventListener("input", saveCustomerToStorage);
-    });
-
-    window.addEventListener("DOMContentLoaded", () => {
-      cart = loadCartFromStorage();
-      loadCustomerFromStorage();
-      renderPromoBanner();
-      renderCategoryTabs();
-      renderProducts();
-      updateCartUI();
-      syncProductsFromGoogleSheet();
-    });
-
-    if ("serviceWorker" in navigator) {
-      let isRefreshing = false;
-
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (isRefreshing) return;
-        isRefreshing = true;
-        window.location.reload();
-      });
-
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("./sw.js")
-          .then((registration) => {
-            registration.update().catch(() => {});
-          })
-          .catch(() => {});
-      });
-    }
+    // تشغيل التطبيق عند فتح الصفحة
+    loadCustomerData();
+    updateBottomCartBar();
+    loadProductsFromSheet();
   </script>
 </body>
 </html>
