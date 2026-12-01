@@ -753,7 +753,7 @@
         مجمدات، دواجن ولحوم، أسماك، مخبوزات وصوصات بأفضل الأسعار والكميات
       </div>
       <div class="header-actions">
-        <a class="support-btn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer">
+        <a class="support-btn" id="supportWhatsappBtn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer">
           <span>💬</span>
           <span>تواصل معنا</span>
         </a>
@@ -852,7 +852,8 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/export?format=csv",
-      WHATSAPP_NUMBER: "201288336007",
+      WHATSAPP_NUMBER: "201065759613",
+      SUPPORT_WHATSAPP_NUMBER: "201288336007",
       IMAGES_FOLDER: "images/",
       DEFAULT_IMG_EXT: ".jpg"
     };
@@ -1013,7 +1014,7 @@
     // تسجيل Service Worker وتفعيل زر تثبيت التطبيق
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js")
+        navigator.serviceWorker.register("./sw.js?v=2")
           .then((reg) => console.log("Service Worker registered:", reg.scope))
           .catch((err) => console.error("Service Worker registration failed:", err));
       });
@@ -1093,7 +1094,9 @@
       if (!CONFIG.SHEET_CSV_URL) return;
 
       try {
-        const res = await fetch(CONFIG.SHEET_CSV_URL, { cache: "no-store" });
+        const sep = CONFIG.SHEET_CSV_URL.includes("?") ? "&" : "?";
+        const bustUrl = `${CONFIG.SHEET_CSV_URL}${sep}_t=${Date.now()}`;
+        const res = await fetch(bustUrl, { cache: "no-store" });
         if (!res.ok) throw new Error("Network response was not ok");
         const text = await res.text();
         const rows = parseCSV(text);
@@ -1505,6 +1508,16 @@
       window.open(url, "_blank", "noopener,noreferrer");
     }
 
+    function applySupportWhatsappNumber() {
+      const supportBtn = document.getElementById("supportWhatsappBtn");
+      if (!supportBtn) return;
+      const num = (CONFIG.SUPPORT_WHATSAPP_NUMBER || CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
+      if (num) {
+        supportBtn.href = `https://wa.me/${num}?text=${encodeURIComponent("السلام عليكم، لدي استفسار بخصوص المنتجات")}`;
+      }
+    }
+
+    applySupportWhatsappNumber();
     loadCustomerData();
     loadProducts();
   </script>
