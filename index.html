@@ -743,6 +743,161 @@
       font-size: 14px;
       font-weight: 700;
     }
+
+    .settings-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .settings-section {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .settings-section-title {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin-bottom: 10px;
+    }
+
+    .theme-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .theme-chip {
+      border: 2px solid #e2e8f0;
+      background: #fff;
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .theme-chip.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+      color: var(--primary-dark);
+    }
+
+    .theme-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .toggle-label-wrap {
+      flex: 1;
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .toggle-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .switch-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      background: #e2e8f0;
+      color: #334155;
+    }
+
+    .switch-pill.on {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .settings-action-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .secondary-action-btn {
+      flex: 1;
+      min-width: 130px;
+      background: #fff;
+      color: var(--primary-dark);
+      border: 1px solid #cbd5e1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    body.hide-subprices .prices-sub {
+      display: none;
+    }
+
+    body.hide-promo .promo-banner {
+      display: none;
+    }
+
+    body.compact-cards .product-card {
+      padding: 10px 14px;
+      border-radius: 18px;
+      gap: 10px;
+    }
+
+    body.compact-cards .product-img-wrap {
+      width: 58px;
+      height: 58px;
+      border-radius: 13px;
+    }
+
+    body.compact-cards .product-name {
+      font-size: 14.5px;
+    }
   </style>
 </head>
 <body>
@@ -760,6 +915,10 @@
           </div>
         </div>
         <div class="header-actions">
+          <button class="settings-btn" type="button" onclick="openSettingsModal()" title="إعدادات العرض والمظهر">
+            <span>⚙️</span>
+            <span>إعدادات</span>
+          </button>
           <a class="support-btn" id="supportWhatsappBtn" href="https://wa.me/201288336007?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer">
             <span>💬</span>
             <span>تواصل معنا</span>
@@ -853,6 +1012,67 @@
           <span>إرسال الطلب واتساب</span>
           <span>📲</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="settingsModal" onclick="closeSettingsOnBg(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-title">إعدادات الشكل والعرض</div>
+        <button class="close-modal" type="button" onclick="closeSettingsModal()">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">لون الواجهة</div>
+        <div class="theme-options">
+          <button type="button" class="theme-chip" data-theme="blue" onclick="setSiteTheme('blue')">
+            <span class="theme-dot" style="background:#1a67c3;"></span>
+            <span>أزرق كلاسيك</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme="emerald" onclick="setSiteTheme('emerald')">
+            <span class="theme-dot" style="background:#0f766e;"></span>
+            <span>أخضر زمردي</span>
+          </button>
+          <button type="button" class="theme-chip" data-theme="indigo" onclick="setSiteTheme('indigo')">
+            <span class="theme-dot" style="background:#4338ca;"></span>
+            <span>نيلي عصري</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">خيارات العرض داخل الصفحة</div>
+        <div class="toggle-row">
+          <div class="toggle-label-wrap">
+            <div class="toggle-title">حجم الكروت المدمج</div>
+            <div class="toggle-sub">تصغير ارتفاع الكارت لعرض أصناف أكثر في الشاشة</div>
+          </div>
+          <button type="button" class="switch-pill" id="toggleCompactBtn" onclick="toggleSiteSetting('compact')">إيقاف</button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label-wrap">
+            <div class="toggle-title">إظهار سطر الأسعار الفرعية</div>
+            <div class="toggle-sub">عرض تفاصيل سعر القطعة والكرتونة أسفل زر الاختيار</div>
+          </div>
+          <button type="button" class="switch-pill" id="toggleSubPricesBtn" onclick="toggleSiteSetting('showSubPrices')">تشغيل</button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-label-wrap">
+            <div class="toggle-title">إظهار بانر عرض اليوم</div>
+            <div class="toggle-sub">عرض كارت عرض اليوم أعلى قائمة الأصناف</div>
+          </div>
+          <button type="button" class="switch-pill" id="togglePromoBtn" onclick="toggleSiteSetting('showPromo')">تشغيل</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-bottom:0;">
+        <div class="settings-section-title">البيانات والذاكرة المؤقتة</div>
+        <div class="toggle-sub" id="settingsCacheStatus">حالة الأسعار: يتم التحميل من الشيت مع حفظ نسخة محلية</div>
+        <div class="settings-action-row">
+          <button type="button" class="secondary-action-btn" onclick="refreshProductsNow()">🔄 تحديث الأسعار الآن</button>
+          <button type="button" class="secondary-action-btn" onclick="resetSiteSettings()">↺ استعادة الافتراضي</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1011,8 +1231,130 @@
     const STORAGE_KEYS = {
       CART: "frozen_smile_cart_v1",
       CUSTOMER: "frozen_smile_customer_v1",
-      PRODUCTS_CACHE: "frozen_smile_products_cache_v1"
+      PRODUCTS_CACHE: "frozen_smile_products_cache_v1",
+      SITE_SETTINGS: "frozen_smile_site_settings_v1"
     };
+
+    const THEMES = {
+      blue: {
+        primary: "#1a67c3",
+        primaryDark: "#104b94",
+        headerGrad: "linear-gradient(180deg, #1b6bc9 0%, #124d96 100%)",
+        footerBg: "#0f2647"
+      },
+      emerald: {
+        primary: "#0f766e",
+        primaryDark: "#115e59",
+        headerGrad: "linear-gradient(180deg, #0d9488 0%, #115e59 100%)",
+        footerBg: "#0b2e2b"
+      },
+      indigo: {
+        primary: "#4338ca",
+        primaryDark: "#312e81",
+        headerGrad: "linear-gradient(180deg, #4f46e5 0%, #3730a3 100%)",
+        footerBg: "#1e1b4b"
+      }
+    };
+
+    const DEFAULT_SITE_SETTINGS = {
+      theme: "blue",
+      compact: false,
+      showSubPrices: true,
+      showPromo: true
+    };
+
+    let siteSettings = loadSiteSettings();
+
+    function loadSiteSettings() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.SITE_SETTINGS) || "{}");
+        return { ...DEFAULT_SITE_SETTINGS, ...raw };
+      } catch (_) {
+        return { ...DEFAULT_SITE_SETTINGS };
+      }
+    }
+
+    function saveSiteSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SITE_SETTINGS, JSON.stringify(siteSettings));
+      } catch (_) {}
+    }
+
+    function applySiteSettings() {
+      const themeObj = THEMES[siteSettings.theme] || THEMES.blue;
+      const root = document.documentElement;
+      root.style.setProperty("--primary", themeObj.primary);
+      root.style.setProperty("--primary-dark", themeObj.primaryDark);
+      root.style.setProperty("--header-grad", themeObj.headerGrad);
+      root.style.setProperty("--footer-bg", themeObj.footerBg);
+
+      document.body.classList.toggle("compact-cards", Boolean(siteSettings.compact));
+      document.body.classList.toggle("hide-subprices", !siteSettings.showSubPrices);
+      document.body.classList.toggle("hide-promo", !siteSettings.showPromo);
+
+      document.querySelectorAll(".theme-chip").forEach((chip) => {
+        chip.classList.toggle("active", chip.dataset.theme === siteSettings.theme);
+      });
+
+      const compactBtn = document.getElementById("toggleCompactBtn");
+      if (compactBtn) {
+        compactBtn.textContent = siteSettings.compact ? "تشغيل" : "إيقاف";
+        compactBtn.classList.toggle("on", Boolean(siteSettings.compact));
+      }
+
+      const subBtn = document.getElementById("toggleSubPricesBtn");
+      if (subBtn) {
+        subBtn.textContent = siteSettings.showSubPrices ? "تشغيل" : "إخفاء";
+        subBtn.classList.toggle("on", Boolean(siteSettings.showSubPrices));
+      }
+
+      const promoBtn = document.getElementById("togglePromoBtn");
+      if (promoBtn) {
+        promoBtn.textContent = siteSettings.showPromo ? "تشغيل" : "إخفاء";
+        promoBtn.classList.toggle("on", Boolean(siteSettings.showPromo));
+      }
+    }
+
+    function openSettingsModal() {
+      applySiteSettings();
+      document.getElementById("settingsModal").classList.add("open");
+    }
+
+    function closeSettingsModal() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+
+    function closeSettingsOnBg(e) {
+      if (e.target.id === "settingsModal") {
+        closeSettingsModal();
+      }
+    }
+
+    function setSiteTheme(themeName) {
+      if (!THEMES[themeName]) return;
+      siteSettings.theme = themeName;
+      saveSiteSettings();
+      applySiteSettings();
+    }
+
+    function toggleSiteSetting(key) {
+      siteSettings[key] = !siteSettings[key];
+      saveSiteSettings();
+      applySiteSettings();
+    }
+
+    function resetSiteSettings() {
+      siteSettings = { ...DEFAULT_SITE_SETTINGS };
+      saveSiteSettings();
+      applySiteSettings();
+    }
+
+    async function refreshProductsNow() {
+      const statusEl = document.getElementById("settingsCacheStatus");
+      if (statusEl) statusEl.textContent = "جاري تحديث الأسعار من الشيت الآن...";
+      await loadProducts();
+      if (statusEl) statusEl.textContent = `تم التحديث (${allProducts.length} صنف متاح حالياً).`;
+    }
 
     let allProducts = [];
     let selectedCategory = "الكل";
@@ -1618,6 +1960,7 @@
       }
     }
 
+    applySiteSettings();
     applySupportWhatsappNumber();
     loadCustomerData();
     loadProducts();
