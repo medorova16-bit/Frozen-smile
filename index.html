@@ -557,13 +557,13 @@
     .bottom-cart-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .cart-wa-quick-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
       background: #25D366;
       color: #fff;
       border: none;
@@ -573,20 +573,45 @@
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
       flex-shrink: 0;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .cart-wa-quick-btn:active {
+      transform: scale(0.96);
     }
 
     .review-order-btn {
-      background: transparent;
-      color: #fff;
-      border: none;
-      padding: 4px 6px;
-      font-size: 14px;
-      font-weight: 800;
+      background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+      color: var(--primary-dark);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 9px 15px;
+      border-radius: 13px;
+      font-size: 13.5px;
+      font-weight: 900;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       white-space: nowrap;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .review-order-btn:active {
+      transform: scale(0.97);
+    }
+
+    .review-order-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(16, 75, 148, 0.12);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 900;
     }
 
     .modal-overlay {
@@ -975,7 +1000,7 @@
       </button>
       <button class="review-order-btn" type="button" onclick="openCartModal()">
         <span>مراجعة الطلب</span>
-        <span>←</span>
+        <span class="review-order-arrow">←</span>
       </button>
     </div>
   </div>
