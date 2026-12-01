@@ -1034,9 +1034,9 @@
             <span class="theme-dot" style="background:#0f766e;"></span>
             <span>أخضر زمردي</span>
           </button>
-          <button type="button" class="theme-chip" data-theme="indigo" onclick="setSiteTheme('indigo')">
-            <span class="theme-dot" style="background:#4338ca;"></span>
-            <span>نيلي عصري</span>
+          <button type="button" class="theme-chip" data-theme="black" onclick="setSiteTheme('black')">
+            <span class="theme-dot" style="background:#111827;"></span>
+            <span>أسود</span>
           </button>
         </div>
       </div>
@@ -1066,12 +1066,20 @@
         </div>
       </div>
 
-      <div class="settings-section" style="margin-bottom:0;">
+      <div class="settings-section">
         <div class="settings-section-title">البيانات والذاكرة المؤقتة</div>
         <div class="toggle-sub" id="settingsCacheStatus">حالة الأسعار: يتم التحميل من الشيت مع حفظ نسخة محلية</div>
         <div class="settings-action-row">
           <button type="button" class="secondary-action-btn" onclick="refreshProductsNow()">🔄 تحديث الأسعار الآن</button>
           <button type="button" class="secondary-action-btn" onclick="resetSiteSettings()">↺ استعادة الافتراضي</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-bottom:0;">
+        <div class="settings-section-title">تعميم الإعدادات على كل الزوار</div>
+        <div class="toggle-sub">تغييرات المتصفح تحفظ على جهازك أولاً؛ لظهورها للجميع انسخ سطر الإعدادات وضعه في الكود أو اربط شيت إعدادات مشترك.</div>
+        <div class="settings-action-row">
+          <button type="button" class="secondary-action-btn" onclick="copyGlobalSettingsSnippet()">📋 نسخ كود الإعدادات للجميع</button>
         </div>
       </div>
     </div>
@@ -1080,6 +1088,7 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/export?format=csv",
+      SHARED_SETTINGS_CSV_URL: "",
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
       IMAGES_FOLDER: "images/",
@@ -1248,11 +1257,11 @@
         headerGrad: "linear-gradient(180deg, #0d9488 0%, #115e59 100%)",
         footerBg: "#0b2e2b"
       },
-      indigo: {
-        primary: "#4338ca",
-        primaryDark: "#312e81",
-        headerGrad: "linear-gradient(180deg, #4f46e5 0%, #3730a3 100%)",
-        footerBg: "#1e1b4b"
+      black: {
+        primary: "#1e293b",
+        primaryDark: "#0f172a",
+        headerGrad: "linear-gradient(180deg, #27303f 0%, #0f172a 100%)",
+        footerBg: "#090d16"
       }
     };
 
@@ -1354,6 +1363,64 @@
       if (statusEl) statusEl.textContent = "جاري تحديث الأسعار من الشيت الآن...";
       await loadProducts();
       if (statusEl) statusEl.textContent = `تم التحديث (${allProducts.length} صنف متاح حالياً).`;
+    }
+
+    function copyGlobalSettingsSnippet() {
+      const snippet = `const DEFAULT_SITE_SETTINGS = ${JSON.stringify(siteSettings)};`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(snippet).then(() => {
+          alert("تم نسخ سطر الإعدادات:\n" + snippet + "\n\nالصقه مكان DEFAULT_SITE_SETTINGS في الكود ثم ارفع الملف ليظهر للجميع.");
+        }).catch(() => {
+          prompt("انسخ سطر الإعدادات التالي:", snippet);
+        });
+      } else {
+        prompt("انسخ سطر الإعدادات التالي:", snippet);
+      }
+    }
+
+    async function loadSharedSettingsFromSheet() {
+      if (!CONFIG.SHARED_SETTINGS_CSV_URL) return;
+      try {
+        const sep = CONFIG.SHARED_SETTINGS_CSV_URL.includes("?") ? "&" : "?";
+        const url = `${CONFIG.SHARED_SETTINGS_CSV_URL}${sep}_t=${Date.now()}`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) return;
+        const rows = parseCSV(await res.text());
+        if (rows.length < 2) return;
+        const map = {};
+        for (let i = 1; i < rows.length; i++) {
+          const k = (rows[i][0] || "").trim();
+          const v = (rows[i][1] || "").trim();
+          if (k) map[k] = v;
+        }
+        const next = { ...siteSettings };
+        if (map.theme && THEMES[map.theme]) next.theme = map.theme;
+        if (map.compact !== undefined) next.compact = ["true", "1", "نعم", "yes", "تشغيل"].includes(map.compact.toLowerCase());
+        if (map.showSubPrices !== undefined) next.showSubPrices = !["false", "0", "لا", "no", "إخفاء"].includes(map.showSubPrices.toLowerCase());
+        if (map.showPromo !== undefined) next.showPromo = !["false", "0", "لا", "no", "إخفاء"].includes(map.showPromo.toLowerCase());
+        siteSettings = next;
+        saveSiteSettings();
+        applySiteSettings();
+      } catch (_) {}
+    }
+
+    function setupOwnerLongPress() {
+      const target = document.querySelector(".brand-logo-wrap");
+      if (!target) return;
+      let timer = null;
+      const startPress = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          openSettingsModal();
+        }, 650);
+      };
+      const cancelPress = () => {
+        clearTimeout(timer);
+      };
+      target.addEventListener("pointerdown", startPress);
+      target.addEventListener("pointerup", cancelPress);
+      target.addEventListener("pointerleave", cancelPress);
+      target.addEventListener("pointercancel", cancelPress);
     }
 
     let allProducts = [];
@@ -1961,6 +2028,8 @@
     }
 
     applySiteSettings();
+    setupOwnerLongPress();
+    loadSharedSettingsFromSheet();
     applySupportWhatsappNumber();
     loadCustomerData();
     loadProducts();
