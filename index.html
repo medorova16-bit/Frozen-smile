@@ -1123,7 +1123,63 @@
 
     function setUnit(productId, unit) {
       selectedUnits[productId] = unit;
-      renderProducts();
+      const product = allProducts.find((item) => item.id === productId);
+      const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(productId))}"]`);
+      if (!product || !card) {
+        renderProducts();
+        return;
+      }
+
+      const activeUnit = getActiveUnit(product);
+      const currentPrice = getUnitPriceValue(product, activeUnit);
+      const cartKey = getCartKey(product.id, activeUnit);
+      const qtyInCart = cart[cartKey]?.qty || 0;
+      const isAvail = product.available !== false;
+
+      card.querySelectorAll(".unit-btn").forEach((btn) => {
+        const isTargetUnit = btn.dataset.unit === activeUnit;
+        btn.classList.toggle("active", isTargetUnit);
+      });
+
+      const pill = card.querySelector(".price-pill");
+      if (pill) {
+        pill.textContent = `${formatPrice(currentPrice)} ج`;
+      }
+
+      const left = card.querySelector(".product-left");
+      if (left && isAvail) {
+        left.innerHTML = "";
+        if (qtyInCart === 0) {
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "add-btn";
+          addBtn.textContent = "+";
+          addBtn.onclick = () => updateCartQty(product, activeUnit, 1);
+          left.appendChild(addBtn);
+        } else {
+          const qtyBox = document.createElement("div");
+          qtyBox.className = "qty-controls";
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "qty-btn";
+          plusBtn.textContent = "+";
+          plusBtn.onclick = () => updateCartQty(product, activeUnit, 1);
+
+          const valSpan = document.createElement("span");
+          valSpan.className = "qty-val";
+          valSpan.textContent = qtyInCart;
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "qty-btn minus";
+          minusBtn.textContent = "−";
+          minusBtn.onclick = () => updateCartQty(product, activeUnit, -1);
+
+          qtyBox.append(plusBtn, valSpan, minusBtn);
+          left.appendChild(qtyBox);
+        }
+      }
     }
 
     function getUnitPriceValue(product, unit) {
@@ -1163,6 +1219,7 @@
         const isAvail = p.available !== false;
         const card = document.createElement("div");
         card.className = "product-card" + (isAvail ? "" : " out-of-stock");
+        card.dataset.id = String(p.id);
 
         const right = document.createElement("div");
         right.className = "product-right";
@@ -1206,6 +1263,7 @@
         if (p.unitPrice > 0) {
           const uBtn = document.createElement("button");
           uBtn.type = "button";
+          uBtn.dataset.unit = "unit";
           uBtn.className = "unit-btn" + (activeUnit === "unit" ? " active" : "");
           uBtn.textContent = "قطعة";
           uBtn.onclick = () => setUnit(p.id, "unit");
@@ -1215,6 +1273,7 @@
         if (p.cartonPrice > 0) {
           const cBtn = document.createElement("button");
           cBtn.type = "button";
+          cBtn.dataset.unit = "carton";
           cBtn.className = "unit-btn" + (activeUnit === "carton" ? " active" : "");
           cBtn.textContent = p.cartonQty > 0 ? `كرتونة (${p.cartonQty})` : "كرتونة";
           cBtn.onclick = () => setUnit(p.id, "carton");
