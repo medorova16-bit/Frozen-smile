@@ -950,7 +950,8 @@
 
     const STORAGE_KEYS = {
       CART: "frozen_smile_cart_v1",
-      CUSTOMER: "frozen_smile_customer_v1"
+      CUSTOMER: "frozen_smile_customer_v1",
+      PRODUCTS_CACHE: "frozen_smile_products_cache_v1"
     };
 
     let allProducts = [];
@@ -1033,8 +1034,27 @@
       return rows;
     }
 
+    function loadCachedProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.PRODUCTS_CACHE);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (_) {}
+      return null;
+    }
+
+    function saveCachedProducts(products) {
+      try {
+        if (Array.isArray(products) && products.length > 0) {
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS_CACHE, JSON.stringify(products));
+        }
+      } catch (_) {}
+    }
+
     async function loadProducts() {
-      allProducts = [...FALLBACK_PRODUCTS];
+      const cached = loadCachedProducts();
+      allProducts = cached ? [...cached] : [...FALLBACK_PRODUCTS];
       renderCategories();
       renderProducts();
       updateBottomCartBar();
@@ -1081,6 +1101,7 @@
 
         if (parsed.length > 0) {
           allProducts = parsed;
+          saveCachedProducts(parsed);
           renderCategories();
           renderProducts();
           updateBottomCartBar();
