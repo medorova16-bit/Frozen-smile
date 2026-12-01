@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#023e8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FROZEN SMILE" />
   <title>FROZEN SMILE | فروزن سمايل - قائمة الأسعار والطلبات</title>
+  <link id="dynamic-manifest" rel="manifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -36,7 +41,6 @@
       padding-bottom: 95px;
     }
 
-    /* الهيدر الاحترافي */
     .top-header {
       background: var(--header-grad);
       color: #fff;
@@ -110,6 +114,14 @@
       line-height: 1.5;
     }
 
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .support-btn {
       display: inline-flex;
       align-items: center;
@@ -118,16 +130,28 @@
       background: #ffffff;
       color: #023e8a;
       text-decoration: none;
-      padding: 9px 22px;
+      padding: 9px 18px;
       border-radius: 50px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 800;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-      transition: transform 0.15s ease;
+      border: none;
+      cursor: pointer;
     }
 
-    .support-btn:active {
-      transform: scale(0.97);
+    .install-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: rgba(255, 209, 102, 0.2);
+      color: #ffd166;
+      border: 1px solid rgba(255, 209, 102, 0.6);
+      padding: 9px 16px;
+      border-radius: 50px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .container {
@@ -136,7 +160,6 @@
       padding: 0 14px;
     }
 
-    /* بانر العروض */
     .promo-banner {
       background: var(--promo-grad);
       color: #fff;
@@ -193,7 +216,6 @@
       flex-shrink: 0;
     }
 
-    /* مربع البحث */
     .search-box {
       position: relative;
       margin-top: 14px;
@@ -225,7 +247,6 @@
       pointer-events: none;
     }
 
-    /* شريط الأقسام */
     .categories-bar {
       display: flex;
       gap: 8px;
@@ -248,7 +269,6 @@
       font-weight: 700;
       white-space: nowrap;
       cursor: pointer;
-      transition: all 0.2s;
     }
 
     .cat-pill.active {
@@ -282,7 +302,6 @@
       white-space: nowrap;
     }
 
-    /* بطاقة المنتج */
     .products-list {
       display: flex;
       flex-direction: column;
@@ -454,7 +473,6 @@
       font-weight: 800;
     }
 
-    /* شريط السلة السفلي */
     .bottom-cart-bar {
       position: fixed;
       bottom: 0;
@@ -493,7 +511,6 @@
       white-space: nowrap;
     }
 
-    /* نافذة مراجعة الطلب */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -690,10 +707,16 @@
       <div class="brand-subtitle">
         مجمدات، دواجن ولحوم، أسماك، مخبوزات وصوصات بأفضل الأسعار والكميات
       </div>
-      <a class="support-btn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank">
-        <span>💬</span>
-        <span>للشكاوى والاستفسارات تواصل معنا</span>
-      </a>
+      <div class="header-actions">
+        <a class="support-btn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank">
+          <span>💬</span>
+          <span>تواصل معنا</span>
+        </a>
+        <button class="install-btn" id="installAppBtn" onclick="triggerInstallApp()">
+          <span>📲</span>
+          <span>تثبيت التطبيق</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -721,7 +744,9 @@
       <div class="currency-tag">الأسعار بالجنيه المصري</div>
     </div>
 
-    <div class="products-list" id="productsList"></div>
+    <div class="products-list" id="productsList">
+      <div class="status-msg">جاري تحميل الأصناف...</div>
+    </div>
   </div>
 
   <div class="bottom-cart-bar">
@@ -781,174 +806,152 @@
 
   <script>
     const CONFIG = {
-      SHEET_CSV_URL: "",
+      SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/export?format=csv",
       WHATSAPP_NUMBER: "201065759613",
       IMAGES_FOLDER: "images/",
       DEFAULT_IMG_EXT: ".jpg"
     };
 
     const FALLBACK_PRODUCTS = [
-      // الاستربس والبانيه
-      { name: "ستربس اطياب", category: "الاستربس والبانيه", piecePrice: 176, cartonPrice: 1700, countInCarton: 10 },
-      { name: "ستربس سمارت", category: "الاستربس والبانيه", piecePrice: 229.5, cartonPrice: 2235, countInCarton: 10 },
-      { name: "ستربس برسكت", category: "الاستربس والبانيه", piecePrice: 185, cartonPrice: 2150, countInCarton: 12 },
-      { name: "ستربس جوسي", category: "الاستربس والبانيه", piecePrice: 122, cartonPrice: 1387, countInCarton: 12 },
-      { name: "ستربس الحريف", category: "الاستربس والبانيه", piecePrice: 190, cartonPrice: 1840, countInCarton: 10 },
-      { name: "ستربس سوجود", category: "الاستربس والبانيه", piecePrice: 186, cartonPrice: 2162, countInCarton: 12 },
-      { name: "ستربس ولعتين", category: "الاستربس والبانيه", piecePrice: 292, cartonPrice: 2860, countInCarton: 10 },
-      { name: "بانيه شهد علب", category: "الاستربس والبانيه", piecePrice: 223, cartonPrice: 1740, countInCarton: 8 },
-      { name: "بانيه شهد كيس", category: "الاستربس والبانيه", piecePrice: 111, cartonPrice: 1470, countInCarton: 14 },
-      { name: "بانيه الجوارجي نص", category: "الاستربس والبانيه", piecePrice: 90, cartonPrice: 1020, countInCarton: 12 },
-      { name: "استريس ميزة", category: "الاستربس والبانيه", piecePrice: 175, cartonPrice: 2035, countInCarton: 12 },
-
-      // قسم البرجر
-      { name: "برجر جبنه فحم سوبر فريز", category: "قسم البرجر", piecePrice: 227, cartonPrice: 2210, countInCarton: 10 },
-      { name: "برجر جبنه فحم جست فروزن", category: "قسم البرجر", piecePrice: 256, cartonPrice: 3000, countInCarton: 12 },
-      { name: "برجر جبنه فحم نوريانو", category: "قسم البرجر", piecePrice: 252, cartonPrice: 2940, countInCarton: 12 },
-      { name: "برجر جامبو سوبر فريز", category: "قسم البرجر", piecePrice: 212, cartonPrice: 2060, countInCarton: 10 },
-      { name: "برجر ميني جست فروزن", category: "قسم البرجر", piecePrice: 239, cartonPrice: 2785, countInCarton: 12 },
-      { name: "برجر جامبو جست فروزن", category: "قسم البرجر", piecePrice: 239, cartonPrice: 2785, countInCarton: 12 },
-      { name: "برجر استيك جست فروزن", category: "قسم البرجر", piecePrice: 263, cartonPrice: 3084, countInCarton: 12 },
-      { name: "برجر استيك ميتكو", category: "قسم البرجر", piecePrice: 249, cartonPrice: 2922, countInCarton: 12 },
-      { name: "برجر اطياب", category: "قسم البرجر", piecePrice: 192, cartonPrice: 2222, countInCarton: 12 },
-      { name: "برجر لحم نوريانو", category: "قسم البرجر", piecePrice: 225, cartonPrice: 2635, countInCarton: 12 },
-      { name: "برجر فراخ كرسبي سمارت", category: "قسم البرجر", piecePrice: 179, cartonPrice: 2070, countInCarton: 12 },
-      { name: "برجر فراخ ولعتين", category: "قسم البرجر", piecePrice: 283, cartonPrice: 2770, countInCarton: 10 },
-      { name: "برجر فراخ شهد", category: "قسم البرجر", piecePrice: 130, cartonPrice: 1486, countInCarton: 12 },
-
-      // الكفتة
-      { name: "كفته علي الفحم سوبر فريز", category: "الكفتة", piecePrice: 202, cartonPrice: 1960, countInCarton: 10 },
-      { name: "كفته على الفحم جست فروزن", category: "الكفتة", piecePrice: 234, cartonPrice: 2764, countInCarton: 12 },
-      { name: "ميكس كباب جاست فروزن", category: "الكفتة", piecePrice: 297, cartonPrice: 3466, countInCarton: 12 },
-      { name: "كفته مامتي علي الفحم كيلو", category: "الكفتة", piecePrice: 177, cartonPrice: 3390, countInCarton: 12 },
-      { name: "كفته لحم على الفحم نوريانو", category: "الكفتة", piecePrice: 223, cartonPrice: 2630, countInCarton: 12 },
-      { name: "كفته الجوارجي", category: "الكفتة", piecePrice: 90, cartonPrice: 1020, countInCarton: 12 },
-
-      // مصنعات الدجاج والوجبات
-      { name: "سكالوب ولعتين حار وبارد", category: "مصنعات الدجاج والوجبات", piecePrice: 285, cartonPrice: 2787, countInCarton: 10 },
-      { name: "فيليه اعشاب ولعتين", category: "مصنعات الدجاج والوجبات", piecePrice: 285, cartonPrice: 3329, countInCarton: 10 },
-      { name: "شاورما فراخ 350 جرام سوجود", category: "مصنعات الدجاج والوجبات", piecePrice: 106, cartonPrice: 1324, countInCarton: 16 },
-      { name: "شاورما لحمه 400 جرام سوجود", category: "مصنعات الدجاج والوجبات", piecePrice: 140, cartonPrice: 2140, countInCarton: 16 },
-      { name: "وجبه شيكتيتا", category: "مصنعات الدجاج والوجبات", piecePrice: 181, cartonPrice: 1750, countInCarton: 10 },
-      { name: "مسحب ولعتين", category: "مصنعات الدجاج والوجبات", piecePrice: 323, cartonPrice: 3815, countInCarton: 12 },
-      { name: "وجبه شهد بارد", category: "مصنعات الدجاج والوجبات", piecePrice: 196, cartonPrice: 2280, countInCarton: 12 },
-      { name: "ناجتس سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 179, cartonPrice: 2070, countInCarton: 12 },
-      { name: "كوردن بلو سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 188, cartonPrice: 2178, countInCarton: 12 },
-      { name: "سجق سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 243, cartonPrice: 2844, countInCarton: 12 },
-      { name: "هوت دوج سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 187, cartonPrice: 2712, countInCarton: 15 },
-      { name: "مسحب سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 210, cartonPrice: 2430, countInCarton: 12 },
-      { name: "صدور فرشات سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 259, cartonPrice: 2525, countInCarton: 10 },
-      { name: "بوب كورن سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 188, cartonPrice: 2178, countInCarton: 12 },
-      { name: "صوابع موتزرلا سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 160, cartonPrice: 1842, countInCarton: 12 },
-      { name: "حشو حواوشي سمارت", category: "مصنعات الدجاج والوجبات", piecePrice: 180, cartonPrice: 2064, countInCarton: 12 },
-      { name: "لحمة مفرومه سوجود", category: "مصنعات الدجاج والوجبات", piecePrice: 125, cartonPrice: 2360, countInCarton: 20 },
-      { name: "شيش بروست سوجود", category: "مصنعات الدجاج والوجبات", piecePrice: 148, cartonPrice: 1420, countInCarton: 10 },
-
-      // اللحوم المتنوعة والطيور
-      { name: "صنف 1 لحوم وطيور", category: "اللحوم المتنوعة والطيور", piecePrice: 272, cartonPrice: 2650, countInCarton: 10 },
-      { name: "وراك بط العابد كيلو", category: "اللحوم المتنوعة والطيور", piecePrice: 122, cartonPrice: 2850, countInCarton: 25 },
-      { name: "وراك رومي العابد كيلو", category: "اللحوم المتنوعة والطيور", piecePrice: 142, cartonPrice: 4000, countInCarton: 30 },
-      { name: "بط العابد بالكيلو (30 كيلو)", category: "اللحوم المتنوعة والطيور", piecePrice: 120, cartonPrice: 3400, countInCarton: 30 },
-      { name: "ممبار محشي العابد", category: "اللحوم المتنوعة والطيور", piecePrice: 99, cartonPrice: 1480, countInCarton: 16 },
-      { name: "ممبار فاضي العابد", category: "اللحوم المتنوعة والطيور", piecePrice: 54, cartonPrice: 1150, countInCarton: 24 },
-      { name: "كبده شرايح العابد", category: "اللحوم المتنوعة والطيور", piecePrice: 85, cartonPrice: 1570, countInCarton: 20 },
-      { name: "كبده متبله سوجود", category: "اللحوم المتنوعة والطيور", piecePrice: 98, cartonPrice: 2740, countInCarton: 30 },
-      { name: "كبدة بانية سوجود", category: "اللحوم المتنوعة والطيور", piecePrice: 105, cartonPrice: 1970, countInCarton: 20 },
-      { name: "كبده رده سوجود", category: "اللحوم المتنوعة والطيور", piecePrice: 109, cartonPrice: 1644, countInCarton: 16 },
-      { name: "سمان العابد", category: "اللحوم المتنوعة والطيور", piecePrice: 106, cartonPrice: 2890, countInCarton: 30 },
-
-      // قسم الأسماك والجمبري
-      { name: "ملوحة السد 450 جرام", category: "قسم الأسماك والجمبري", piecePrice: 62, cartonPrice: 648, countInCarton: 12 },
-      { name: "سمك فيليه الجزيره", category: "قسم الأسماك والجمبري", piecePrice: 157, cartonPrice: 1510, countInCarton: 10 },
-      { name: "شوربه سي فود", category: "قسم الأسماك والجمبري", piecePrice: 72, cartonPrice: 670, countInCarton: 10 },
-      { name: "سمك باسا الاحمر", category: "قسم الأسماك والجمبري", piecePrice: 133, cartonPrice: 1260, countInCarton: 10 },
-      { name: "عرض جمبري نص كيلو مع شوربه سي فود", category: "قسم الأسماك والجمبري", piecePrice: 227, cartonPrice: 1320, countInCarton: 6 },
-      { name: "عرض جمبري كيلو مع شوربه سي فود", category: "قسم الأسماك والجمبري", piecePrice: 390, cartonPrice: 2260, countInCarton: 6 },
-      { name: "جمبري سوجود 400 جرام", category: "قسم الأسماك والجمبري", piecePrice: 265, cartonPrice: 6120, countInCarton: 24 },
-      { name: "سمك فيلية ولعتين بارد 1 ك", category: "قسم الأسماك والجمبري", piecePrice: 282, cartonPrice: 2750, countInCarton: 10 },
-      { name: "سمك قشر بياض سوجود", category: "قسم الأسماك والجمبري", piecePrice: 237, cartonPrice: 2770, countInCarton: 12 },
-      { name: "سمك مكرونة سوجود", category: "قسم الأسماك والجمبري", piecePrice: 261, cartonPrice: 3060, countInCarton: 12 },
-
-      // المخبوزات
-      { name: "عيش بافلو", category: "المخبوزات", piecePrice: 52, cartonPrice: 0, countInCarton: 0 },
-      { name: "عيش سوري", category: "المخبوزات", piecePrice: 37.5, cartonPrice: 0, countInCarton: 0 },
-      { name: "عيش كريب", category: "المخبوزات", piecePrice: 45, cartonPrice: 0, countInCarton: 0 },
-      { name: "توست", category: "المخبوزات", piecePrice: 58, cartonPrice: 0, countInCarton: 0 },
-      { name: "تورتيلا كبير", category: "المخبوزات", piecePrice: 52, cartonPrice: 0, countInCarton: 0 },
-      { name: "تورتيلا صغير", category: "المخبوزات", piecePrice: 44, cartonPrice: 0, countInCarton: 0 },
-      { name: "قواعد ميني بيتزا كبيره", category: "المخبوزات", piecePrice: 43, cartonPrice: 486, countInCarton: 12 },
-      { name: "قواعد ميني بيتزا ميني", category: "المخبوزات", piecePrice: 43, cartonPrice: 486, countInCarton: 12 },
-      { name: "بسكوت ريتش بيك", category: "المخبوزات", piecePrice: 110, cartonPrice: 630, countInCarton: 6 },
-      { name: "كب كيك ريتش بيك", category: "المخبوزات", piecePrice: 75, cartonPrice: 840, countInCarton: 12 },
-      { name: "باتيه منوع", category: "المخبوزات", piecePrice: 13.5, cartonPrice: 0, countInCarton: 0 },
-      { name: "بسكوت باير اشكال", category: "المخبوزات", piecePrice: 20, cartonPrice: 0, countInCarton: 0 },
-
-      // الجبن والموتزريلا
-      { name: "موتزرلا ايفو كيلو", category: "الجبن والموتزريلا", piecePrice: 224, cartonPrice: 2200, countInCarton: 10 },
-      { name: "موتزرلا ايفو نص", category: "الجبن والموتزريلا", piecePrice: 126, cartonPrice: 2390, countInCarton: 20 },
-      { name: "موتزرلا سوجود كيلو", category: "الجبن والموتزريلا", piecePrice: 174, cartonPrice: 1680, countInCarton: 10 },
-      { name: "موتزرلا نيو الاحمر كيلو", category: "الجبن والموتزريلا", piecePrice: 131, cartonPrice: 1250, countInCarton: 10 },
-      { name: "موتزرلا نيو ربع كيلو", category: "الجبن والموتزريلا", piecePrice: 30, cartonPrice: 1120, countInCarton: 40 },
-      { name: "موتزرلا الاطباء كيلو", category: "الجبن والموتزريلا", piecePrice: 208, cartonPrice: 2040, countInCarton: 10 },
-      { name: "موتزرلا يونيفرسال كيلو", category: "الجبن والموتزريلا", piecePrice: 204, cartonPrice: 1970, countInCarton: 10 },
-      { name: "عرض جبنه فريش الرباعي", category: "الجبن والموتزريلا", piecePrice: 96, cartonPrice: 0, countInCarton: 0 },
-      { name: "جبنه موتزرلا فريش اكسترا كيلو", category: "الجبن والموتزريلا", piecePrice: 145, cartonPrice: 1390, countInCarton: 10 },
-      { name: "جبنه موتزرلا فريش اكسترا نص", category: "الجبن والموتزريلا", piecePrice: 66, cartonPrice: 1200, countInCarton: 20 },
-      { name: "موتزرلا الحريف كيلو", category: "الجبن والموتزريلا", piecePrice: 201, cartonPrice: 1950, countInCarton: 10 },
-      { name: "موتزرلا الحريف نص كيلو", category: "الجبن والموتزريلا", piecePrice: 89, cartonPrice: 1660, countInCarton: 10 },
-
-      // قسم البطاطس
-      { name: "بطاطس يونيفود كرينكل", category: "قسم البطاطس", piecePrice: 160, cartonPrice: 790, countInCarton: 5 },
-      { name: "بطاطس كيرلي", category: "قسم البطاطس", piecePrice: 140, cartonPrice: 1570, countInCarton: 12 },
-      { name: "بطاطس شهد بوم فريت", category: "قسم البطاطس", piecePrice: 160, cartonPrice: 790, countInCarton: 0 },
-
-      // المتنوعات
-      { name: "كريمة لباني", category: "المتنوعات", piecePrice: 58, cartonPrice: 1425, countInCarton: 25 },
-      { name: "عرض توابل 10 قطع", category: "المتنوعات", piecePrice: 110, cartonPrice: 0, countInCarton: 0 },
-      { name: "برطمان مرقه فريش", category: "المتنوعات", piecePrice: 13, cartonPrice: 140, countInCarton: 12 },
-      { name: "عرض عسل بيور", category: "المتنوعات", piecePrice: 77, cartonPrice: 350, countInCarton: 5 },
-      { name: "عرض مربي ميرو", category: "المتنوعات", piecePrice: 76, cartonPrice: 415, countInCarton: 6 },
-      { name: "سما تيلا كيلو", category: "المتنوعات", piecePrice: 158, cartonPrice: 620, countInCarton: 4 },
-      { name: "ماكس تيلا كيلو", category: "المتنوعات", piecePrice: 135, cartonPrice: 520, countInCarton: 4 },
-      { name: "سما قالب شيكولاته", category: "المتنوعات", piecePrice: 35, cartonPrice: 800, countInCarton: 24 },
-      { name: "كونو اكسترا", category: "المتنوعات", piecePrice: 132, cartonPrice: 0, countInCarton: 0 },
-      { name: "شرائح رومي مدخن فريش", category: "المتنوعات", piecePrice: 72, cartonPrice: 2820, countInCarton: 40 },
-      { name: "سمبوسه الحريف", category: "المتنوعات", piecePrice: 30, cartonPrice: 710, countInCarton: 25 },
-      { name: "جلاش الحريف", category: "المتنوعات", piecePrice: 22, cartonPrice: 610, countInCarton: 30 },
-      { name: "ميكس مدخن فريش", category: "المتنوعات", piecePrice: 55, cartonPrice: 2660, countInCarton: 50 },
-      { name: "جبنه قريش تحابيش", category: "المتنوعات", piecePrice: 50, cartonPrice: 530, countInCarton: 12 },
-      { name: "صولو صوصات حلويات", category: "المتنوعات", piecePrice: 55, cartonPrice: 576, countInCarton: 12 },
-      { name: "شيكولاته شيبس جركن 45 ك", category: "المتنوعات", piecePrice: 790, cartonPrice: 0, countInCarton: 1 },
-      { name: "عرض كرومي بيف وفول", category: "المتنوعات", piecePrice: 73, cartonPrice: 0, countInCarton: 0 },
-
-      // الصوصات
-      { name: "صوص شيدر فريش", category: "الصوصات", piecePrice: 44, cartonPrice: 2060, countInCarton: 50 },
-      { name: "عرض الطيبات", category: "الصوصات", piecePrice: 110, cartonPrice: 422, countInCarton: 4 },
-      { name: "دبس رومان", category: "الصوصات", piecePrice: 46, cartonPrice: 480, countInCarton: 12 },
-      { name: "صويا صوص", category: "الصوصات", piecePrice: 46, cartonPrice: 480, countInCarton: 12 },
-      { name: "كاتشب بارد وحار فريش نص", category: "الصوصات", piecePrice: 30, cartonPrice: 675, countInCarton: 25 },
-      { name: "تومية ايلو", category: "الصوصات", piecePrice: 55, cartonPrice: 615, countInCarton: 12 },
-      { name: "باربيكيو ايلو كبير", category: "الصوصات", piecePrice: 43, cartonPrice: 470, countInCarton: 12 },
-      { name: "باربيكيو ايلو صغير", category: "الصوصات", piecePrice: 28, cartonPrice: 585, countInCarton: 24 },
-      { name: "سويت شيلي كبير", category: "الصوصات", piecePrice: 46, cartonPrice: 495, countInCarton: 12 },
-      { name: "سويت شيلي صغير", category: "الصوصات", piecePrice: 30, cartonPrice: 580, countInCarton: 24 },
-      { name: "صوص كوري ايلو", category: "الصوصات", piecePrice: 70, cartonPrice: 780, countInCarton: 12 },
-      { name: "هايكوري ايلو", category: "الصوصات", piecePrice: 45, cartonPrice: 482, countInCarton: 12 },
-      { name: "مايونيز مدخن ايلو", category: "الصوصات", piecePrice: 50, cartonPrice: 550, countInCarton: 12 },
-      { name: "مايونيز ساندوتش ايلو", category: "الصوصات", piecePrice: 49, cartonPrice: 523, countInCarton: 12 },
-      { name: "مايونيز ساندوتش صغير", category: "الصوصات", piecePrice: 30, cartonPrice: 670, countInCarton: 24 },
-      { name: "مايونيز كلاسيك كبير", category: "الصوصات", piecePrice: 58, cartonPrice: 643, countInCarton: 12 },
-      { name: "مايونيز كلاسيك صغير", category: "الصوصات", piecePrice: 38, cartonPrice: 790, countInCarton: 24 },
-      { name: "الف جزيره ايلو كبير", category: "الصوصات", piecePrice: 57.5, cartonPrice: 650, countInCarton: 12 },
-      { name: "الف جزيره ايلو صغير", category: "الصوصات", piecePrice: 37, cartonPrice: 790, countInCarton: 12 },
-      { name: "رانش دريسنج ايلو", category: "الصوصات", piecePrice: 60, cartonPrice: 666, countInCarton: 12 },
-      { name: "عرض صوص في اي بي", category: "الصوصات", piecePrice: 140, cartonPrice: 400, countInCarton: 12 },
-      { name: "تكساس برجر ايلو كبير", category: "الصوصات", piecePrice: 79, cartonPrice: 895, countInCarton: 12 },
-      { name: "تكساس برجر صغير", category: "الصوصات", piecePrice: 49, cartonPrice: 1100, countInCarton: 12 },
-      { name: "تكساس ولعتين ج340", category: "الصوصات", piecePrice: 60, cartonPrice: 670, countInCarton: 12 },
-      { name: "هريسه شطه", category: "الصوصات", piecePrice: 55, cartonPrice: 600, countInCarton: 12 },
-      { name: "صلصة بيتزا", category: "الصوصات", piecePrice: 42, cartonPrice: 480, countInCarton: 12 },
-      { name: "كاتشب حار بارد كيلو", category: "الصوصات", piecePrice: 60, cartonPrice: 310, countInCarton: 12 }
+      { id: "101", name: "ستربس اطياب", category: "الاستربس والبانيه", unitPrice: 176, cartonPrice: 1700, cartonQty: 10 },
+      { id: "102", name: "ستربس سمارت", category: "الاستربس والبانيه", unitPrice: 229.5, cartonPrice: 2235, cartonQty: 10 },
+      { id: "103", name: "ستربس برسكت", category: "الاستربس والبانيه", unitPrice: 185, cartonPrice: 2150, cartonQty: 12 },
+      { id: "104", name: "ستربس جوسي", category: "الاستربس والبانيه", unitPrice: 122, cartonPrice: 1387, cartonQty: 12 },
+      { id: "105", name: "ستربس الحريف", category: "الاستربس والبانيه", unitPrice: 190, cartonPrice: 1840, cartonQty: 10 },
+      { id: "106", name: "ستربس سوجود", category: "الاستربس والبانيه", unitPrice: 186, cartonPrice: 2162, cartonQty: 12 },
+      { id: "107", name: "ستربس ولعتين", category: "الاستربس والبانيه", unitPrice: 292, cartonPrice: 2860, cartonQty: 10 },
+      { id: "108", name: "بانيه شهد علب", category: "الاستربس والبانيه", unitPrice: 223, cartonPrice: 1740, cartonQty: 8 },
+      { id: "109", name: "بانيه شهد كيس", category: "الاستربس والبانيه", unitPrice: 111, cartonPrice: 1470, cartonQty: 14 },
+      { id: "110", name: "بانيه الجوارجي نص", category: "الاستربس والبانيه", unitPrice: 90, cartonPrice: 1020, cartonQty: 12 },
+      { id: "111", name: "استريس ميزة", category: "الاستربس والبانيه", unitPrice: 175, cartonPrice: 2035, cartonQty: 12 },
+      { id: "201", name: "برجر جبنه فحم سوبر فريز", category: "قسم البرجر", unitPrice: 227, cartonPrice: 2210, cartonQty: 10 },
+      { id: "202", name: "برجر جبنه فحم جست فروزن", category: "قسم البرجر", unitPrice: 256, cartonPrice: 3000, cartonQty: 12 },
+      { id: "203", name: "برجر جبنه فحم نوريانو", category: "قسم البرجر", unitPrice: 252, cartonPrice: 2940, cartonQty: 12 },
+      { id: "204", name: "برجر جامبو سوبر فريز", category: "قسم البرجر", unitPrice: 212, cartonPrice: 2060, cartonQty: 10 },
+      { id: "205", name: "برجر ميني جست فروزن", category: "قسم البرجر", unitPrice: 239, cartonPrice: 2785, cartonQty: 12 },
+      { id: "206", name: "برجر جامبو جست فروزن", category: "قسم البرجر", unitPrice: 239, cartonPrice: 2785, cartonQty: 12 },
+      { id: "207", name: "برجر استيك جست فروزن", category: "قسم البرجر", unitPrice: 263, cartonPrice: 3084, cartonQty: 12 },
+      { id: "208", name: "برجر استيك ميتكو", category: "قسم البرجر", unitPrice: 249, cartonPrice: 2922, cartonQty: 12 },
+      { id: "209", name: "برجر اطياب", category: "قسم البرجر", unitPrice: 192, cartonPrice: 2222, cartonQty: 12 },
+      { id: "210", name: "برجر لحم نوريانو", category: "قسم البرجر", unitPrice: 225, cartonPrice: 2635, cartonQty: 12 },
+      { id: "211", name: "برجر فراخ كرسبي سمارت", category: "قسم البرجر", unitPrice: 179, cartonPrice: 2070, cartonQty: 12 },
+      { id: "212", name: "برجر فراخ ولعتين", category: "قسم البرجر", unitPrice: 283, cartonPrice: 2770, cartonQty: 10 },
+      { id: "213", name: "برجر فراخ شهد", category: "قسم البرجر", unitPrice: 130, cartonPrice: 1486, cartonQty: 12 },
+      { id: "301", name: "كفته علي الفحم سوبر فريز", category: "الكفتة", unitPrice: 202, cartonPrice: 1960, cartonQty: 10 },
+      { id: "302", name: "كفته على الفحم جست فروزن", category: "الكفتة", unitPrice: 234, cartonPrice: 2764, cartonQty: 12 },
+      { id: "303", name: "ميكس كباب جاست فروزن", category: "الكفتة", unitPrice: 297, cartonPrice: 3466, cartonQty: 12 },
+      { id: "304", name: "كفته مامتي علي الفحم كيلو", category: "الكفتة", unitPrice: 177, cartonPrice: 3390, cartonQty: 12 },
+      { id: "305", name: "كفته لحم على الفحم نوريانو", category: "الكفتة", unitPrice: 223, cartonPrice: 2630, cartonQty: 12 },
+      { id: "306", name: "كفته الجوارجي", category: "الكفتة", unitPrice: 90, cartonPrice: 1020, cartonQty: 12 },
+      { id: "401", name: "سكالوب ولعتين حار وبارد", category: "مصنعات الدجاج والوجبات", unitPrice: 285, cartonPrice: 2787, cartonQty: 10 },
+      { id: "402", name: "فيليه اعشاب ولعتين", category: "مصنعات الدجاج والوجبات", unitPrice: 285, cartonPrice: 3329, cartonQty: 10 },
+      { id: "403", name: "شاورما فراخ 350 جرام سوجود", category: "مصنعات الدجاج والوجبات", unitPrice: 106, cartonPrice: 1324, cartonQty: 16 },
+      { id: "404", name: "شاورما لحمه 400 جرام سوجود", category: "مصنعات الدجاج والوجبات", unitPrice: 140, cartonPrice: 2140, cartonQty: 16 },
+      { id: "405", name: "وجبه شيكتيتا", category: "مصنعات الدجاج والوجبات", unitPrice: 181, cartonPrice: 1750, cartonQty: 10 },
+      { id: "406", name: "مسحب ولعتين", category: "مصنعات الدجاج والوجبات", unitPrice: 323, cartonPrice: 3815, cartonQty: 12 },
+      { id: "407", name: "وجبه شهد بارد", category: "مصنعات الدجاج والوجبات", unitPrice: 196, cartonPrice: 2280, cartonQty: 12 },
+      { id: "408", name: "ناجتس سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 179, cartonPrice: 2070, cartonQty: 12 },
+      { id: "409", name: "كوردن بلو سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 188, cartonPrice: 2178, cartonQty: 12 },
+      { id: "410", name: "سجق سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 243, cartonPrice: 2844, cartonQty: 12 },
+      { id: "411", name: "هوت دوج سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 187, cartonPrice: 2712, cartonQty: 15 },
+      { id: "412", name: "مسحب سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 210, cartonPrice: 2430, cartonQty: 12 },
+      { id: "413", name: "صدور فرشات سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 259, cartonPrice: 2525, cartonQty: 10 },
+      { id: "414", name: "بوب كورن سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 188, cartonPrice: 2178, cartonQty: 12 },
+      { id: "415", name: "صوابع موتزرلا سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 160, cartonPrice: 1842, cartonQty: 12 },
+      { id: "416", name: "حواوشي سمارت", category: "مصنعات الدجاج والوجبات", unitPrice: 180, cartonPrice: 2064, cartonQty: 12 },
+      { id: "417", name: "لحمة مفرومه سوجود", category: "مصنعات الدجاج والوجبات", unitPrice: 125, cartonPrice: 2360, cartonQty: 20 },
+      { id: "418", name: "شيش بروست سوجود", category: "مصنعات الدجاج والوجبات", unitPrice: 148, cartonPrice: 1420, cartonQty: 10 },
+      { id: "502", name: "وراك بط العابد كيلو", category: "اللحوم المتنوعة والطيور", unitPrice: 122, cartonPrice: 2850, cartonQty: 25 },
+      { id: "503", name: "وراك رومي العابد كيلو", category: "اللحوم المتنوعة والطيور", unitPrice: 142, cartonPrice: 4000, cartonQty: 30 },
+      { id: "504", name: "بط العابد بالكيلو (30 كيلو)", category: "اللحوم المتنوعة والطيور", unitPrice: 120, cartonPrice: 3400, cartonQty: 30 },
+      { id: "505", name: "ممبار محشي العابد", category: "اللحوم المتنوعة والطيور", unitPrice: 99, cartonPrice: 1480, cartonQty: 16 },
+      { id: "506", name: "ممبار فاضي العابد", category: "اللحوم المتنوعة والطيور", unitPrice: 54, cartonPrice: 1150, cartonQty: 24 },
+      { id: "507", name: "كبده شرايح العابد", category: "اللحوم المتنوعة والطيور", unitPrice: 85, cartonPrice: 1570, cartonQty: 20 },
+      { id: "508", name: "كبده متبله سوجود", category: "اللحوم المتنوعة والطيور", unitPrice: 98, cartonPrice: 2740, cartonQty: 30 },
+      { id: "509", name: "كبدة بانية سوجود", category: "اللحوم المتنوعة والطيور", unitPrice: 105, cartonPrice: 1970, cartonQty: 20 },
+      { id: "510", name: "كبده رده سوجود", category: "اللحوم المتنوعة والطيور", unitPrice: 109, cartonPrice: 1644, cartonQty: 16 },
+      { id: "511", name: "سمان العابد", category: "اللحوم المتنوعة والطيور", unitPrice: 106, cartonPrice: 2890, cartonQty: 30 },
+      { id: "601", name: "ملوحة السد 450 جرام", category: "قسم الأسماك والجمبري", unitPrice: 62, cartonPrice: 648, cartonQty: 12 },
+      { id: "602", name: "سمك فيليه الجزيره", category: "قسم الأسماك والجمبري", unitPrice: 157, cartonPrice: 1510, cartonQty: 10 },
+      { id: "603", name: "شوربه سي فود", category: "قسم الأسماك والجمبري", unitPrice: 72, cartonPrice: 670, cartonQty: 10 },
+      { id: "604", name: "سمك باسا الاحمر", category: "قسم الأسماك والجمبري", unitPrice: 133, cartonPrice: 1260, cartonQty: 10 },
+      { id: "605", name: "عرض جمبري نص كيلو مع شوربه سي فود", category: "قسم الأسماك والجمبري", unitPrice: 227, cartonPrice: 1320, cartonQty: 6 },
+      { id: "606", name: "عرض جمبري كيلو مع شوربه سي فود", category: "قسم الأسماك والجمبري", unitPrice: 390, cartonPrice: 2260, cartonQty: 6 },
+      { id: "607", name: "جمبري سوجود 400 جرام", category: "قسم الأسماك والجمبري", unitPrice: 265, cartonPrice: 6120, cartonQty: 24 },
+      { id: "608", name: "سمك فيلية ولعتين بارد 1 ك", category: "قسم الأسماك والجمبري", unitPrice: 282, cartonPrice: 2750, cartonQty: 10 },
+      { id: "609", name: "سمك قشر بياض سوجود", category: "قسم الأسماك والجمبري", unitPrice: 237, cartonPrice: 2770, cartonQty: 12 },
+      { id: "610", name: "سمك مكرونة سوجود", category: "قسم الأسماك والجمبري", unitPrice: 261, cartonPrice: 3060, cartonQty: 12 },
+      { id: "701", name: "عيش بافلو", category: "المخبوزات", unitPrice: 52, cartonPrice: 0, cartonQty: 0 },
+      { id: "702", name: "عيش سوري", category: "المخبوزات", unitPrice: 37.5, cartonPrice: 0, cartonQty: 0 },
+      { id: "703", name: "عيش كريب", category: "المخبوزات", unitPrice: 45, cartonPrice: 0, cartonQty: 0 },
+      { id: "704", name: "توست", category: "المخبوزات", unitPrice: 58, cartonPrice: 0, cartonQty: 0 },
+      { id: "705", name: "تورتيلا كبير", category: "المخبوزات", unitPrice: 52, cartonPrice: 0, cartonQty: 0 },
+      { id: "706", name: "تورتيلا صغير", category: "المخبوزات", unitPrice: 44, cartonPrice: 0, cartonQty: 0 },
+      { id: "707", name: "قواعد ميني بيتزا كبيره", category: "المخبوزات", unitPrice: 43, cartonPrice: 486, cartonQty: 12 },
+      { id: "708", name: "قواعد ميني بيتزا ميني", category: "المخبوزات", unitPrice: 43, cartonPrice: 486, cartonQty: 12 },
+      { id: "709", name: "بسكوت ريتش بيك", category: "المخبوزات", unitPrice: 110, cartonPrice: 630, cartonQty: 6 },
+      { id: "710", name: "كب كيك ريتش بيك", category: "المخبوزات", unitPrice: 75, cartonPrice: 840, cartonQty: 12 },
+      { id: "711", name: "باتيه منوع", category: "المخبوزات", unitPrice: 13.5, cartonPrice: 0, cartonQty: 0 },
+      { id: "712", name: "بسكوت باير اشكال", category: "المخبوزات", unitPrice: 20, cartonPrice: 0, cartonQty: 0 },
+      { id: "801", name: "موتزرلا ايفو كيلو", category: "الجبن والموتزريلا", unitPrice: 224, cartonPrice: 2200, cartonQty: 10 },
+      { id: "802", name: "موتزرلا ايفو نص", category: "الجبن والموتزريلا", unitPrice: 126, cartonPrice: 2390, cartonQty: 20 },
+      { id: "803", name: "موتزرلا سوجود كيلو", category: "الجبن والموتزريلا", unitPrice: 174, cartonPrice: 1680, cartonQty: 10 },
+      { id: "804", name: "موتزرلا نيو الاحمر كيلو", category: "الجبن والموتزريلا", unitPrice: 131, cartonPrice: 1250, cartonQty: 10 },
+      { id: "805", name: "موتزرلا نيو ربع كيلو", category: "الجبن والموتزريلا", unitPrice: 30, cartonPrice: 1120, cartonQty: 40 },
+      { id: "806", name: "موتزرلا الاطباء كيلو", category: "الجبن والموتزريلا", unitPrice: 208, cartonPrice: 2040, cartonQty: 10 },
+      { id: "807", name: "موتزرلا يونيفرسال كيلو", category: "الجبن والموتزريلا", unitPrice: 204, cartonPrice: 1970, cartonQty: 10 },
+      { id: "808", name: "عرض جبنه فريش الرباعي", category: "الجبن والموتزريلا", unitPrice: 96, cartonPrice: 0, cartonQty: 0 },
+      { id: "809", name: "جبنه موتزرلا فريش اكسترا كيلو", category: "الجبن والموتزريلا", unitPrice: 145, cartonPrice: 1390, cartonQty: 10 },
+      { id: "810", name: "جبنه موتزرلا فريش اكسترا نص", category: "الجبن والموتزريلا", unitPrice: 66, cartonPrice: 1200, cartonQty: 20 },
+      { id: "811", name: "موتزرلا الحريف كيلو", category: "الجبن والموتزريلا", unitPrice: 201, cartonPrice: 1950, cartonQty: 10 },
+      { id: "812", name: "موتزرلا الحريف نص كيلو", category: "الجبن والموتزريلا", unitPrice: 89, cartonPrice: 1660, cartonQty: 10 },
+      { id: "901", name: "بطاطس يونيفود كرينكل", category: "قسم البطاطس", unitPrice: 160, cartonPrice: 790, cartonQty: 5 },
+      { id: "902", name: "بطاطس كيرلي", category: "قسم البطاطس", unitPrice: 140, cartonPrice: 1570, cartonQty: 12 },
+      { id: "903", name: "بطاطس شهد بوم فريت", category: "قسم البطاطس", unitPrice: 160, cartonPrice: 790, cartonQty: 0 },
+      { id: "1001", name: "كريمة لباني", category: "المتنوعات", unitPrice: 58, cartonPrice: 1425, cartonQty: 25 },
+      { id: "1002", name: "عرض توابل 10 قطع", category: "المتنوعات", unitPrice: 110, cartonPrice: 0, cartonQty: 0 },
+      { id: "1003", name: "برطمان مرقه فريش", category: "المتنوعات", unitPrice: 13, cartonPrice: 140, cartonQty: 12 },
+      { id: "1004", name: "عرض عسل بيور", category: "المتنوعات", unitPrice: 77, cartonPrice: 350, cartonQty: 5 },
+      { id: "1005", name: "عرض مربي ميرو", category: "المتنوعات", unitPrice: 76, cartonPrice: 415, cartonQty: 6 },
+      { id: "1006", name: "سما تيلا كيلو", category: "المتنوعات", unitPrice: 158, cartonPrice: 620, cartonQty: 4 },
+      { id: "1007", name: "ماكس تيلا كيلو", category: "المتنوعات", unitPrice: 135, cartonPrice: 520, cartonQty: 4 },
+      { id: "1008", name: "سما قالب شيكولاته", category: "المتنوعات", unitPrice: 35, cartonPrice: 800, cartonQty: 24 },
+      { id: "1009", name: "كونو اكسترا", category: "المتنوعات", unitPrice: 132, cartonPrice: 0, cartonQty: 0 },
+      { id: "1010", name: "شرائح رومي مدخن فريش", category: "المتنوعات", unitPrice: 72, cartonPrice: 2820, cartonQty: 40 },
+      { id: "1011", name: "سمبوسه الحريف", category: "المتنوعات", unitPrice: 30, cartonPrice: 710, cartonQty: 25 },
+      { id: "1012", name: "جلاش الحريف", category: "المتنوعات", unitPrice: 22, cartonPrice: 610, cartonQty: 30 },
+      { id: "1013", name: "ميكس مدخن فريش", category: "المتنوعات", unitPrice: 55, cartonPrice: 2660, cartonQty: 50 },
+      { id: "1014", name: "جبنه قريش تحابيش", category: "المتنوعات", unitPrice: 50, cartonPrice: 530, cartonQty: 12 },
+      { id: "1015", name: "صولو صوصات حلويات", category: "المتنوعات", unitPrice: 55, cartonPrice: 576, cartonQty: 12 },
+      { id: "1016", name: "شيكولاته شيبس جركن 45 ك", category: "المتنوعات", unitPrice: 790, cartonPrice: 0, cartonQty: 1 },
+      { id: "1017", name: "عرض كرومي بيف وفول", category: "المتنوعات", unitPrice: 73, cartonPrice: 0, cartonQty: 0 },
+      { id: "1101", name: "صوص شيدر فريش", category: "الصوصات", unitPrice: 44, cartonPrice: 2060, cartonQty: 50 },
+      { id: "1102", name: "عرض الطيبات", category: "الصوصات", unitPrice: 110, cartonPrice: 422, cartonQty: 4 },
+      { id: "1103", name: "دبس رومان", category: "الصوصات", unitPrice: 46, cartonPrice: 480, cartonQty: 12 },
+      { id: "1104", name: "صويا صوص", category: "الصوصات", unitPrice: 46, cartonPrice: 480, cartonQty: 12 },
+      { id: "1105", name: "كاتشب بارد وحار فريش نص", category: "الصوصات", unitPrice: 30, cartonPrice: 675, cartonQty: 25 },
+      { id: "1106", name: "تومية ايلو", category: "الصوصات", unitPrice: 55, cartonPrice: 615, cartonQty: 12 },
+      { id: "1107", name: "باربيكيو ايلو كبير", category: "الصوصات", unitPrice: 43, cartonPrice: 470, cartonQty: 12 },
+      { id: "1108", name: "باربيكيو ايلو صغير", category: "الصوصات", unitPrice: 28, cartonPrice: 585, cartonQty: 24 },
+      { id: "1109", name: "سويت شيلي كبير", category: "الصوصات", unitPrice: 46, cartonPrice: 495, cartonQty: 12 },
+      { id: "1110", name: "سويت شيلي صغير", category: "الصوصات", unitPrice: 30, cartonPrice: 580, cartonQty: 24 },
+      { id: "1111", name: "صوص كوري ايلو", category: "الصوصات", unitPrice: 70, cartonPrice: 780, cartonQty: 12 },
+      { id: "1112", name: "هايكوري ايلو", category: "الصوصات", unitPrice: 45, cartonPrice: 482, cartonQty: 12 },
+      { id: "1113", name: "مايونيز مدخن ايلو", category: "الصوصات", unitPrice: 50, cartonPrice: 550, cartonQty: 12 },
+      { id: "1114", name: "مايونيز ساندوتش ايلو", category: "الصوصات", unitPrice: 49, cartonPrice: 523, cartonQty: 12 },
+      { id: "1115", name: "مايونيز ساندوتش صغير", category: "الصوصات", unitPrice: 30, cartonPrice: 670, cartonQty: 24 },
+      { id: "1116", name: "مايونيز كلاسيك كبير", category: "الصوصات", unitPrice: 58, cartonPrice: 643, cartonQty: 12 },
+      { id: "1117", name: "مايونيز كلاسيك صغير", category: "الصوصات", unitPrice: 38, cartonPrice: 790, cartonQty: 24 },
+      { id: "1118", name: "الف جزيره ايلو كبير", category: "الصوصات", unitPrice: 57.5, cartonPrice: 650, cartonQty: 12 },
+      { id: "1119", name: "الف جزيره ايلو صغير", category: "الصوصات", unitPrice: 37, cartonPrice: 790, cartonQty: 12 },
+      { id: "1120", name: "رانش دريسنج ايلو", category: "الصوصات", unitPrice: 60, cartonPrice: 666, cartonQty: 12 },
+      { id: "1121", name: "عرض صوص في اي بي", category: "الصوصات", unitPrice: 140, cartonPrice: 400, cartonQty: 12 },
+      { id: "1122", name: "تكساس برجر ايلو كبير", category: "الصوصات", unitPrice: 79, cartonPrice: 895, cartonQty: 12 },
+      { id: "1123", name: "تكساس برجر صغير", category: "الصوصات", unitPrice: 49, cartonPrice: 1100, cartonQty: 12 },
+      { id: "1124", name: "تكساس ولعتين ج340", category: "الصوصات", unitPrice: 60, cartonPrice: 670, cartonQty: 12 },
+      { id: "1125", name: "هريسه شطه", category: "الصوصات", unitPrice: 55, cartonPrice: 600, cartonQty: 12 },
+      { id: "1126", name: "صلصة بيتزا", category: "الصوصات", unitPrice: 42, cartonPrice: 480, cartonQty: 12 },
+      { id: "1127", name: "كاتشب حار بارد كيلو", category: "الصوصات", unitPrice: 60, cartonPrice: 310, cartonQty: 12 }
     ];
 
     const STORAGE_KEYS = {
@@ -960,6 +963,94 @@
     let selectedCategory = "الكل";
     let selectedUnits = {};
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
+    let deferredInstallPrompt = null;
+
+    // =========================================================
+    // إعداد PWA التلقائي للتثبيت كتطبيق على الهاتف
+    // =========================================================
+    (function setupPWA() {
+      const iconSvg = encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0077b6"/>
+              <stop offset="100%" stop-color="#023e8a"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="110" fill="url(#g)"/>
+          <text x="256" y="240" font-size="145" text-anchor="middle" dominant-baseline="middle">❄️</text>
+          <text x="256" y="370" font-size="52" font-family="Arial, sans-serif" font-weight="900" fill="#ffd166" text-anchor="middle">FROZEN</text>
+          <text x="256" y="430" font-size="44" font-family="Arial, sans-serif" font-weight="900" fill="#ffffff" text-anchor="middle">SMILE</text>
+        </svg>
+      `);
+      const iconUrl = `data:image/svg+xml;utf8,${iconSvg}`;
+
+      const manifest = {
+        name: "FROZEN SMILE | فروزن سمايل",
+        short_name: "FROZEN SMILE",
+        description: "قائمة الأسعار والطلبات للجملة والقطاعي - FROZEN SMILE",
+        start_url: "./",
+        scope: "./",
+        display: "standalone",
+        background_color: "#f2f5f9",
+        theme_color: "#023e8a",
+        dir: "rtl",
+        lang: "ar",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any" },
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      document.getElementById("dynamic-manifest").setAttribute("href", URL.createObjectURL(manifestBlob));
+
+      if ("serviceWorker" in navigator) {
+        const swCode = `
+          const CACHE_NAME = "frozen-smile-v1";
+          self.addEventListener("install", event => {
+            self.skipWaiting();
+          });
+          self.addEventListener("activate", event => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener("fetch", event => {
+            if (event.request.method !== "GET") return;
+            event.respondWith(
+              fetch(event.request).catch(() => caches.match(event.request))
+            );
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+      }
+    })();
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      const btn = document.getElementById("installAppBtn");
+      if (btn) btn.style.display = "none";
+    });
+
+    async function triggerInstallApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+      } else {
+        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        if (isIOS) {
+          alert("لتثبيت التطبيق على الآيفون:\nاضغط على زر المشاركة (Share) في الأسفل ثم اختر (إضافة إلى الشاشة الرئيسية - Add to Home Screen).");
+        } else {
+          alert("لتثبيت التطبيق:\nافتح قائمة المتصفح (⋮) في الأعلى واختر (تثبيت التطبيق - Install app) أو (إضافة إلى الشاشة الرئيسية).");
+        }
+      }
+    }
 
     const FALLBACK_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
@@ -969,21 +1060,22 @@
       </svg>
     `);
 
-    function buildImagePath(name, imageField = "") {
-      if (imageField) {
-        if (imageField.startsWith("http")) return imageField;
-        if (imageField.includes(".")) return CONFIG.IMAGES_FOLDER + imageField;
-        return CONFIG.IMAGES_FOLDER + imageField + CONFIG.DEFAULT_IMG_EXT;
+    function handleImageError(imgEl, productName) {
+      if (!imgEl.dataset.triedName) {
+        imgEl.dataset.triedName = "true";
+        imgEl.src = CONFIG.IMAGES_FOLDER + productName + CONFIG.DEFAULT_IMG_EXT;
+      } else {
+        imgEl.onerror = null;
+        imgEl.src = FALLBACK_IMAGE;
       }
-      return CONFIG.IMAGES_FOLDER + name + CONFIG.DEFAULT_IMG_EXT;
     }
 
     function normalizeProducts(rawList) {
       return rawList.map((item, idx) => {
-        const id = "item_" + (idx + 1);
-        const piecePrice = Number(item.piecePrice) || 0;
+        const id = String(item.id || (idx + 1));
+        const piecePrice = Number(item.unitPrice) || 0;
         const cartonPrice = Number(item.cartonPrice) || 0;
-        const countInCarton = Number(item.countInCarton) || 0;
+        const countInCarton = Number(item.cartonQty) || 0;
         selectedUnits[id] = piecePrice > 0 ? "piece" : "carton";
         return {
           id,
@@ -992,7 +1084,7 @@
           piecePrice,
           cartonPrice,
           countInCarton,
-          imgSrc: buildImagePath(item.name, item.image || "")
+          imgSrc: CONFIG.IMAGES_FOLDER + id + CONFIG.DEFAULT_IMG_EXT
         };
       });
     }
@@ -1042,27 +1134,34 @@
     function mapSheetRows(rows) {
       if (rows.length < 2) return [];
       const headers = rows[0].map(h => h.trim().toLowerCase());
-      const findCol = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+      const findCol = (names) => headers.findIndex(h => names.includes(h));
 
-      const idxName = findCol(["اسم", "الصنف", "name", "product"]);
-      const idxCat = findCol(["قسم", "تصنيف", "فئة", "category"]);
-      const idxPiece = findCol(["قطعة", "قطعه", "piece", "unit_price"]);
-      const idxCarton = findCol(["سعر الكرتونة", "سعر الكرتونه", "كرتونة", "كرتونه", "carton_price"]);
-      const idxCount = findCol(["عدد", "العدد", "count", "qty"]);
-      const idxImage = findCol(["صورة", "صوره", "image", "img", "photo"]);
+      const idxId = findCol(["id"]);
+      const idxName = findCol(["name", "اسم الصنف"]);
+      const idxCat = findCol(["category", "القسم"]);
+      const idxCartonQty = findCol(["cartonqty", "العدد بالكرتونة"]);
+      const idxCartonPrice = findCol(["cartonprice", "سعر الكرتونة"]);
+      const idxUnitPrice = findCol(["unitprice", "سعر القطعة"]);
+      const idxAvailable = findCol(["available", "متوفر"]);
 
       const parsed = [];
       for (let i = 1; i < rows.length; i++) {
         const r = rows[i];
-        const rawName = idxName >= 0 ? r[idxName] : r[0];
-        if (!rawName) continue;
+        const name = (idxName >= 0 ? r[idxName] : r[1] || "").trim();
+        if (!name) continue;
+
+        if (idxAvailable >= 0 && r[idxAvailable]) {
+          const availVal = r[idxAvailable].trim().toUpperCase();
+          if (availVal === "FALSE" || availVal === "0" || availVal === "لا") continue;
+        }
+
         parsed.push({
-          name: rawName.replace(/^[\d.\s-]+/, "").trim() || rawName.trim(),
+          id: idxId >= 0 && r[idxId] ? r[idxId].trim() : String(i),
+          name,
           category: (idxCat >= 0 && r[idxCat]) ? r[idxCat].trim() : "أصناف متنوعة",
-          piecePrice: idxPiece >= 0 ? cleanNumber(r[idxPiece]) : 0,
-          cartonPrice: idxCarton >= 0 ? cleanNumber(r[idxCarton]) : 0,
-          countInCarton: idxCount >= 0 ? cleanNumber(r[idxCount]) : 0,
-          image: idxImage >= 0 ? (r[idxImage] || "").trim() : ""
+          cartonQty: idxCartonQty >= 0 ? cleanNumber(r[idxCartonQty]) : 0,
+          cartonPrice: idxCartonPrice >= 0 ? cleanNumber(r[idxCartonPrice]) : 0,
+          unitPrice: idxUnitPrice >= 0 ? cleanNumber(r[idxUnitPrice]) : 0
         });
       }
       return parsed;
@@ -1124,7 +1223,7 @@
       const searchVal = document.getElementById("searchInput").value.trim().toLowerCase();
       const filtered = allProducts.filter(p => {
         const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
-        const matchSearch = p.name.toLowerCase().includes(searchVal) || p.category.toLowerCase().includes(searchVal);
+        const matchSearch = p.name.toLowerCase().includes(searchVal) || p.category.toLowerCase().includes(searchVal) || p.id.includes(searchVal);
         return matchCat && matchSearch;
       });
 
@@ -1157,11 +1256,13 @@
           subPriceText = `قطعة: ${p.piecePrice} ج`;
         }
 
+        const safeName = p.name.replace(/'/g, "\\'");
+
         return `
           <div class="product-card">
             <div class="product-right">
               <div class="product-img-wrap">
-                <img src="${p.imgSrc}" alt="${p.name}" onerror="this.onerror=null; this.src='${FALLBACK_IMAGE}';" loading="lazy" />
+                <img src="${p.imgSrc}" alt="${p.name}" onerror="handleImageError(this, '${safeName}')" loading="lazy" />
               </div>
               <div class="product-info">
                 <div class="product-name">${p.name}</div>
