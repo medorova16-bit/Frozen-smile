@@ -8,7 +8,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FROZEN SMILE" />
   <title>FROZEN SMILE | فروزن سمايل - قائمة الأسعار والطلبات</title>
-  <link id="dynamic-manifest" rel="manifest" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-512.png" />
+  <link rel="apple-touch-icon" href="./icon-512.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -720,7 +722,7 @@
   <header class="top-header">
     <div class="header-content">
       <div class="brand-logo-wrap">
-        <img src="./icon-512.png" alt="FROZEN SMILE" onerror="this.parentElement.style.display='none';" />
+        <img src="./icon-512.png" alt="FROZEN SMILE" onerror="this.src='./111.jpeg'; this.onerror=function(){this.parentElement.style.display='none';};" />
       </div>
       <div class="top-badge">
         <span>❄️</span>
@@ -733,11 +735,11 @@
         مجمدات، دواجن ولحوم، أسماك، مخبوزات وصوصات بأفضل الأسعار والكميات
       </div>
       <div class="header-actions">
-        <a class="support-btn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank">
+        <a class="support-btn" href="https://wa.me/201065759613?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer">
           <span>💬</span>
           <span>تواصل معنا</span>
         </a>
-        <button class="install-btn" id="installAppBtn" onclick="triggerInstallApp()">
+        <button class="install-btn" id="installAppBtn" type="button" onclick="triggerInstallApp()">
           <span>📲</span>
           <span>تثبيت التطبيق</span>
         </button>
@@ -746,7 +748,7 @@
   </header>
 
   <div class="container">
-    <div class="promo-banner" onclick="window.open('https://wa.me/201065759613?text=السلام%20عليكم،%20ممكن%20اعرف%20عرض%20اليوم؟', '_blank')">
+    <div class="promo-banner" onclick="window.open('https://wa.me/201065759613?text=السلام%20عليكم،%20ممكن%20اعرف%20عرض%20اليوم؟', '_blank', 'noopener,noreferrer')">
       <div class="promo-text-wrap">
         <div class="promo-top">
           <span class="promo-badge">عرض خاص</span>
@@ -779,7 +781,7 @@
       <span>🛒</span>
       <span id="bottomCartText">السلة: 0 صنف | 0 ج</span>
     </div>
-    <button class="review-order-btn" onclick="openCartModal()">
+    <button class="review-order-btn" type="button" onclick="openCartModal()">
       <span>مراجعة الطلب</span>
       <span>←</span>
     </button>
@@ -789,7 +791,7 @@
     <div class="modal-sheet">
       <div class="modal-header">
         <div class="modal-title">مراجعة الطلب وإرساله</div>
-        <button class="close-modal" onclick="closeCartModal()">✕</button>
+        <button class="close-modal" type="button" onclick="closeCartModal()">✕</button>
       </div>
 
       <div id="cartItemsContainer" class="cart-items-container"></div>
@@ -797,19 +799,19 @@
       <div class="customer-form">
         <div class="form-heading">بيانات العميل (تُحفظ تلقائياً للطلبات القادمة)</div>
         <div class="form-group">
-          <label>الاسم بالكامل *</label>
+          <label for="custName">الاسم بالكامل *</label>
           <input type="text" id="custName" placeholder="اكتب اسمك أو اسم المحل..." oninput="saveCustomerData()" />
         </div>
         <div class="form-group">
-          <label>رقم الموبايل / واتساب *</label>
+          <label for="custPhone">رقم الموبايل / واتساب *</label>
           <input type="tel" id="custPhone" placeholder="مثال: 010xxxxxxxx" oninput="saveCustomerData()" />
         </div>
         <div class="form-group">
-          <label>العنوان بالتفصيل *</label>
+          <label for="custAddress">العنوان بالتفصيل *</label>
           <input type="text" id="custAddress" placeholder="المدينة / القرية / أقرب علامة مميزة" oninput="saveCustomerData()" />
         </div>
         <div class="form-group" style="margin-bottom:0;">
-          <label>ملاحظات إضافية (اختياري)</label>
+          <label for="custNotes">ملاحظات إضافية (اختياري)</label>
           <input type="text" id="custNotes" placeholder="أي ملاحظات على الطلب..." oninput="saveCustomerData()" />
         </div>
       </div>
@@ -820,8 +822,8 @@
       </div>
 
       <div class="modal-actions">
-        <button class="clear-cart-btn" onclick="clearCart()">تفريغ السلة</button>
-        <button class="whatsapp-send-btn" onclick="sendOrderToWhatsApp()">
+        <button class="clear-cart-btn" type="button" onclick="clearCart()">تفريغ السلة</button>
+        <button class="whatsapp-send-btn" type="button" onclick="sendOrderToWhatsApp()">
           <span>إرسال الطلب واتساب</span>
           <span>📲</span>
         </button>
@@ -990,400 +992,426 @@
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
     let deferredInstallPrompt = null;
 
-    (function setupPWA() {
-      const iconPngUrl = "./icon-512.png";
-      const basePath = window.location.pathname.endsWith("/")
-        ? window.location.pathname
-        : window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
-
-      const manifest = {
-        name: "FROZEN SMILE | فروزن سمايل",
-        short_name: "FROZEN SMILE",
-        description: "قائمة الأسعار والطلبات للجملة والقطاعي - FROZEN SMILE",
-        start_url: basePath || "./",
-        scope: basePath || "./",
-        display: "standalone",
-        background_color: "#f2f5f9",
-        theme_color: "#023e8a",
-        dir: "rtl",
-        lang: "ar",
-        icons: [
-          {
-            src: iconPngUrl,
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "any"
-          },
-          {
-            src: iconPngUrl,
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "maskable"
-          }
-        ]
-      };
-
-      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-      document.getElementById("dynamic-manifest").setAttribute("href", URL.createObjectURL(manifestBlob));
-
-      if ("serviceWorker" in navigator) {
-        const swCode = `
-          const CACHE_NAME = "frozen-smile-v2";
-          self.addEventListener("install", event => {
-            self.skipWaiting();
-          });
-          self.addEventListener("activate", event => {
-            event.waitUntil(self.clients.claim());
-          });
-          self.addEventListener("fetch", event => {
-            if (event.request.method !== "GET") return;
-            event.respondWith(
-              fetch(event.request).catch(() => caches.match(event.request))
-            );
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: "application/javascript" });
-        navigator.serviceWorker.register(URL.createObjectURL(swBlob), { scope: basePath || "./" }).catch(() => {});
-      }
-    })();
+    // تسجيل Service Worker وتفعيل زر تثبيت التطبيق
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then((reg) => console.log("Service Worker registered:", reg.scope))
+          .catch((err) => console.error("Service Worker registration failed:", err));
+      });
+    }
 
     window.addEventListener("beforeinstallprompt", (e) => {
       e.preventDefault();
       deferredInstallPrompt = e;
+      const installBtn = document.getElementById("installAppBtn");
+      if (installBtn) installBtn.style.display = "inline-flex";
     });
 
-    window.addEventListener("appinstalled", () => {
-      deferredInstallPrompt = null;
-      const btn = document.getElementById("installAppBtn");
-      if (btn) btn.style.display = "none";
-    });
-
-    async function triggerInstallApp() {
+    function triggerInstallApp() {
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+        });
       } else {
-        const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        if (isIOS) {
-          alert("لتثبيت التطبيق على الآيفون:\nاضغط على زر المشاركة (Share) في الأسفل ثم اختر (إضافة إلى الشاشة الرئيسية - Add to Home Screen).");
-        } else {
-          alert("لتثبيت التطبيق:\nافتح قائمة المتصفح (⋮) في الأعلى واختر (تثبيت التطبيق - Install app) أو (إضافة إلى الشاشة الرئيسية).");
-        }
+        alert("لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر (الإضافة إلى الشاشة الرئيسية / Install App).");
       }
     }
 
-    const FALLBACK_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(`
-      <svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100">
-        <rect width="100" height="100" fill="#e0f2fe"/>
-        <text x="50" y="46" font-size="28" text-anchor="middle">❄️</text>
-        <text x="50" y="72" font-size="11" font-family="Arial" font-weight="bold" fill="#0369a1" text-anchor="middle">Frozen Smile</text>
-      </svg>
-    `);
-
-    function handleImageError(imgEl, productName) {
-      if (!imgEl.dataset.triedName) {
-        imgEl.dataset.triedName = "true";
-        imgEl.src = CONFIG.IMAGES_FOLDER + productName + CONFIG.DEFAULT_IMG_EXT;
-      } else {
-        imgEl.onerror = null;
-        imgEl.src = FALLBACK_IMAGE;
-      }
+    function formatPrice(val) {
+      const num = Number(val);
+      if (Number.isNaN(num)) return "0";
+      return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, "");
     }
 
-    function normalizeProducts(rawList) {
-      return rawList.map((item, idx) => {
-        const id = String(item.id || (idx + 1));
-        const piecePrice = Number(item.unitPrice) || 0;
-        const cartonPrice = Number(item.cartonPrice) || 0;
-        const countInCarton = Number(item.cartonQty) || 0;
-        selectedUnits[id] = piecePrice > 0 ? "piece" : "carton";
-        return {
-          id,
-          name: item.name,
-          category: item.category || "أصناف متنوعة",
-          piecePrice,
-          cartonPrice,
-          countInCarton,
-          imgSrc: CONFIG.IMAGES_FOLDER + id + CONFIG.DEFAULT_IMG_EXT
-        };
-      });
+    function getProductImageUrl(id) {
+      return `./${CONFIG.IMAGES_FOLDER}${id}${CONFIG.DEFAULT_IMG_EXT}`;
     }
 
-    function parseCSV(text) {
+    function parseCSV(csvText) {
       const rows = [];
       let row = [];
-      let current = "";
+      let cell = "";
       let inQuotes = false;
 
-      for (let i = 0; i < text.length; i++) {
-        const char = text[i];
-        const nextChar = text[i + 1];
-        if (char === '"') {
-          if (inQuotes && nextChar === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
+      for (let i = 0; i < csvText.length; i++) {
+        const ch = csvText[i];
+        const next = csvText[i + 1];
+
+        if (ch === '"' && inQuotes && next === '"') {
+          cell += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(cell.trim());
+          cell = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          if (row.length > 0 || cell.trim() !== "") {
+            row.push(cell.trim());
+            rows.push(row);
           }
-        } else if (char === ',' && !inQuotes) {
-          row.push(current.trim());
-          current = "";
-        } else if ((char === '\r' || char === '\n') && !inQuotes) {
-          if (char === '\r' && nextChar === '\n') i++;
-          row.push(current.trim());
-          if (row.some(cell => cell !== "")) rows.push(row);
           row = [];
-          current = "";
+          cell = "";
         } else {
-          current += char;
+          cell += ch;
         }
       }
-      if (current !== "" || row.length > 0) {
-        row.push(current.trim());
-        if (row.some(cell => cell !== "")) rows.push(row);
+      if (row.length > 0 || cell.trim() !== "") {
+        row.push(cell.trim());
+        rows.push(row);
       }
       return rows;
     }
 
-    function cleanNumber(val) {
-      if (!val) return 0;
-      const num = parseFloat(String(val).replace(/,/g, "").replace(/[^\d.]/g, ""));
-      return isNaN(num) ? 0 : num;
-    }
-
-    function mapSheetRows(rows) {
-      if (rows.length < 2) return [];
-      const headers = rows[0].map(h => h.trim().toLowerCase());
-      const findCol = (names) => headers.findIndex(h => names.includes(h));
-
-      const idxId = findCol(["id"]);
-      const idxName = findCol(["name", "اسم الصنف"]);
-      const idxCat = findCol(["category", "القسم"]);
-      const idxCartonQty = findCol(["cartonqty", "العدد بالكرتونة"]);
-      const idxCartonPrice = findCol(["cartonprice", "سعر الكرتونة"]);
-      const idxUnitPrice = findCol(["unitprice", "سعر القطعة"]);
-      const idxAvailable = findCol(["available", "متوفر"]);
-
-      const parsed = [];
-      for (let i = 1; i < rows.length; i++) {
-        const r = rows[i];
-        const name = (idxName >= 0 ? r[idxName] : r[1] || "").trim();
-        if (!name) continue;
-
-        if (idxAvailable >= 0 && r[idxAvailable]) {
-          const availVal = r[idxAvailable].trim().toUpperCase();
-          if (availVal === "FALSE" || availVal === "0" || availVal === "لا") continue;
-        }
-
-        parsed.push({
-          id: idxId >= 0 && r[idxId] ? r[idxId].trim() : String(i),
-          name,
-          category: (idxCat >= 0 && r[idxCat]) ? r[idxCat].trim() : "أصناف متنوعة",
-          cartonQty: idxCartonQty >= 0 ? cleanNumber(r[idxCartonQty]) : 0,
-          cartonPrice: idxCartonPrice >= 0 ? cleanNumber(r[idxCartonPrice]) : 0,
-          unitPrice: idxUnitPrice >= 0 ? cleanNumber(r[idxUnitPrice]) : 0
-        });
-      }
-      return parsed;
-    }
-
     async function loadProducts() {
-      let loadedFromSheet = false;
-
-      if (CONFIG.SHEET_CSV_URL && CONFIG.SHEET_CSV_URL.trim() !== "") {
-        try {
-          const res = await fetch(CONFIG.SHEET_CSV_URL.trim());
-          if (res.ok) {
-            const csvText = await res.text();
-            const rows = parseCSV(csvText);
-            const sheetProducts = mapSheetRows(rows);
-            if (sheetProducts.length > 0) {
-              allProducts = normalizeProducts(sheetProducts);
-              loadedFromSheet = true;
-            }
-          }
-        } catch (e) {}
-      }
-
-      if (!loadedFromSheet) {
-        allProducts = normalizeProducts(FALLBACK_PRODUCTS);
-      }
-
+      allProducts = [...FALLBACK_PRODUCTS];
       renderCategories();
       renderProducts();
       updateBottomCartBar();
+
+      if (!CONFIG.SHEET_CSV_URL) return;
+
+      try {
+        const res = await fetch(CONFIG.SHEET_CSV_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("Network response was not ok");
+        const text = await res.text();
+        const rows = parseCSV(text);
+        if (rows.length < 2) return;
+
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const idxId = headers.indexOf("id");
+        const idxName = headers.indexOf("name");
+        const idxCat = headers.indexOf("category");
+        const idxCartonQty = headers.indexOf("cartonqty");
+        const idxCartonPrice = headers.indexOf("cartonprice");
+        const idxUnitPrice = headers.indexOf("unitprice");
+        const idxAvail = headers.indexOf("available");
+
+        const parsed = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          const name = idxName >= 0 ? (r[idxName] || "").trim() : "";
+          if (!name) continue;
+
+          const availVal = idxAvail >= 0 ? (r[idxAvail] || "").trim().toLowerCase() : "true";
+          if (availVal === "false" || availVal === "0" || availVal === "لا") continue;
+
+          const id = idxId >= 0 && r[idxId] ? r[idxId].trim() : String(1000 + i);
+          const category = idxCat >= 0 && r[idxCat] ? r[idxCat].trim() : "المتنوعات";
+          const cartonQty = idxCartonQty >= 0 ? Number(r[idxCartonQty]) || 0 : 0;
+          const cartonPrice = idxCartonPrice >= 0 ? Number(r[idxCartonPrice]) || 0 : 0;
+          const unitPrice = idxUnitPrice >= 0 ? Number(r[idxUnitPrice]) || 0 : 0;
+
+          if (unitPrice <= 0 && cartonPrice <= 0) continue;
+
+          parsed.push({ id, name, category, cartonQty, cartonPrice, unitPrice });
+        }
+
+        if (parsed.length > 0) {
+          allProducts = parsed;
+          renderCategories();
+          renderProducts();
+          updateBottomCartBar();
+        }
+      } catch (err) {
+        console.warn("Using fallback products list:", err.message);
+      }
     }
 
     function renderCategories() {
-      const counts = { "الكل": allProducts.length };
-      allProducts.forEach(p => {
-        counts[p.category] = (counts[p.category] || 0) + 1;
-      });
-
       const bar = document.getElementById("categoriesBar");
-      bar.innerHTML = Object.keys(counts).map(cat => `
-        <button class="cat-pill ${selectedCategory === cat ? 'active' : ''}" onclick="selectCategory('${cat.replace(/'/g, "\\'")}')">
-          ${cat} (${counts[cat]})
-        </button>
-      `).join("");
+      const categories = ["الكل", ...new Set(allProducts.map((p) => p.category))];
+
+      if (!categories.includes(selectedCategory)) {
+        selectedCategory = "الكل";
+      }
+
+      bar.innerHTML = "";
+      categories.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-pill" + (cat === selectedCategory ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => {
+          selectedCategory = cat;
+          renderCategories();
+          renderProducts();
+        };
+        bar.appendChild(btn);
+      });
     }
 
-    function selectCategory(cat) {
-      selectedCategory = cat;
-      renderCategories();
-      renderProducts();
+    function getActiveUnit(product) {
+      const pref = selectedUnits[product.id];
+      if (pref === "carton" && product.cartonPrice > 0) return "carton";
+      if (pref === "unit" && product.unitPrice > 0) return "unit";
+      if (product.unitPrice > 0) return "unit";
+      return "carton";
     }
 
-    function switchProductUnit(productId, unit) {
+    function setUnit(productId, unit) {
       selectedUnits[productId] = unit;
       renderProducts();
     }
 
+    function getUnitPriceValue(product, unit) {
+      return unit === "carton" ? product.cartonPrice : product.unitPrice;
+    }
+
+    function getCartKey(productId, unit) {
+      return `${productId}__${unit}`;
+    }
+
     function renderProducts() {
-      const searchVal = document.getElementById("searchInput").value.trim().toLowerCase();
-      const filtered = allProducts.filter(p => {
+      const listEl = document.getElementById("productsList");
+      const titleEl = document.getElementById("currentCategoryTitle");
+      const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      const filtered = allProducts.filter((p) => {
         const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
-        const matchSearch = p.name.toLowerCase().includes(searchVal) || p.category.toLowerCase().includes(searchVal) || p.id.includes(searchVal);
+        const matchSearch = !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
         return matchCat && matchSearch;
       });
 
-      const titlePrefix = selectedCategory === "الكل" ? "جميع المنتجات" : selectedCategory;
-      document.getElementById("currentCategoryTitle").textContent = `${titlePrefix} (${filtered.length})`;
+      const labelCat = selectedCategory === "الكل" ? "جميع المنتجات" : selectedCategory;
+      titleEl.textContent = `${labelCat} (${filtered.length})`;
 
-      const list = document.getElementById("productsList");
       if (filtered.length === 0) {
-        list.innerHTML = `<div class="status-msg">لا توجد أصناف مطابقة لبحثك.</div>`;
+        listEl.innerHTML = '<div class="status-msg">لا توجد أصناف مطابقة لبحثك.</div>';
         return;
       }
 
-      list.innerHTML = filtered.map(p => {
-        const hasPiece = p.piecePrice > 0;
-        const hasCarton = p.cartonPrice > 0;
-        const activeUnit = selectedUnits[p.id] || (hasPiece ? "piece" : "carton");
-        const activePrice = activeUnit === "carton" ? p.cartonPrice : p.piecePrice;
+      listEl.innerHTML = "";
+      filtered.forEach((p) => {
+        const activeUnit = getActiveUnit(p);
+        const currentPrice = getUnitPriceValue(p, activeUnit);
+        const cartKey = getCartKey(p.id, activeUnit);
+        const qtyInCart = cart[cartKey]?.qty || 0;
 
-        const cartKey = `${p.id}_${activeUnit}`;
-        const inCartQty = cart[cartKey] ? cart[cartKey].qty : 0;
+        const card = document.createElement("div");
+        card.className = "product-card";
 
-        let subPriceText = "";
-        if (hasPiece && hasCarton) {
-          const countTxt = p.countInCarton > 0 ? ` (${p.countInCarton} ق)` : "";
-          subPriceText = `قطعة: ${p.piecePrice} ج • كرتونة${countTxt}: ${p.cartonPrice} ج`;
-        } else if (hasCarton) {
-          const countTxt = p.countInCarton > 0 ? ` (${p.countInCarton} ق)` : "";
-          subPriceText = `كرتونة${countTxt}: ${p.cartonPrice} ج`;
-        } else {
-          subPriceText = `قطعة: ${p.piecePrice} ج`;
+        const right = document.createElement("div");
+        right.className = "product-right";
+
+        const imgWrap = document.createElement("div");
+        imgWrap.className = "product-img-wrap";
+        const img = document.createElement("img");
+        img.src = getProductImageUrl(p.id);
+        img.alt = p.name;
+        img.onerror = function () {
+          this.onerror = null;
+          this.src = "./111.jpeg";
+        };
+        imgWrap.appendChild(img);
+
+        const info = document.createElement("div");
+        info.className = "product-info";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "product-name";
+        nameEl.textContent = p.name;
+
+        const catEl = document.createElement("div");
+        catEl.className = "product-cat";
+        catEl.textContent = p.category;
+
+        const switcher = document.createElement("div");
+        switcher.className = "unit-switcher";
+
+        if (p.unitPrice > 0) {
+          const uBtn = document.createElement("button");
+          uBtn.type = "button";
+          uBtn.className = "unit-btn" + (activeUnit === "unit" ? " active" : "");
+          uBtn.textContent = "قطعة";
+          uBtn.onclick = () => setUnit(p.id, "unit");
+          switcher.appendChild(uBtn);
         }
 
-        const safeName = p.name.replace(/'/g, "\\'");
+        if (p.cartonPrice > 0) {
+          const cBtn = document.createElement("button");
+          cBtn.type = "button";
+          cBtn.className = "unit-btn" + (activeUnit === "carton" ? " active" : "");
+          cBtn.textContent = p.cartonQty > 0 ? `كرتونة (${p.cartonQty})` : "كرتونة";
+          cBtn.onclick = () => setUnit(p.id, "carton");
+          switcher.appendChild(cBtn);
+        }
 
-        return `
-          <div class="product-card">
-            <div class="product-right">
-              <div class="product-img-wrap">
-                <img src="${p.imgSrc}" alt="${p.name}" onerror="handleImageError(this, '${safeName}')" loading="lazy" />
-              </div>
-              <div class="product-info">
-                <div class="product-name">${p.name}</div>
-                <div class="product-cat">${p.category}</div>
+        const subPrices = document.createElement("div");
+        subPrices.className = "prices-sub";
+        const parts = [];
+        if (p.unitPrice > 0) parts.push(`قطعة: ${formatPrice(p.unitPrice)} ج`);
+        if (p.cartonPrice > 0) {
+          parts.push(`كرتونة: ${formatPrice(p.cartonPrice)} ج${p.cartonQty > 0 ? ` (${p.cartonQty} ق)` : ""}`);
+        }
+        subPrices.textContent = parts.join(" • ");
 
-                ${(hasPiece && hasCarton) ? `
-                  <div class="unit-switcher">
-                    <button class="unit-btn ${activeUnit === 'piece' ? 'active' : ''}" onclick="switchProductUnit('${p.id}', 'piece')">قطعة</button>
-                    <button class="unit-btn ${activeUnit === 'carton' ? 'active' : ''}" onclick="switchProductUnit('${p.id}', 'carton')">كرتونة</button>
-                  </div>
-                ` : ''}
+        info.append(nameEl, catEl, switcher, subPrices);
+        right.append(imgWrap, info);
 
-                <div class="prices-sub">${subPriceText}</div>
-              </div>
-            </div>
+        const left = document.createElement("div");
+        left.className = "product-left";
 
-            <div class="product-left">
-              <div class="price-pill">السعر: ${activePrice} ج</div>
-              ${inCartQty === 0 ? `
-                <button class="add-btn" onclick="updateCart('${p.id}', '${activeUnit}', 1)" title="إضافة للسلة">+</button>
-              ` : `
-                <div class="qty-controls">
-                  <button class="qty-btn minus" onclick="updateCart('${p.id}', '${activeUnit}', -1)">-</button>
-                  <span class="qty-val">${inCartQty}</span>
-                  <button class="qty-btn" onclick="updateCart('${p.id}', '${activeUnit}', 1)">+</button>
-                </div>
-              `}
-            </div>
-          </div>
-        `;
-      }).join("");
+        const pill = document.createElement("div");
+        pill.className = "price-pill";
+        pill.textContent = `${formatPrice(currentPrice)} ج`;
+
+        left.appendChild(pill);
+
+        if (qtyInCart === 0) {
+          const addBtn = document.createElement("button");
+          addBtn.type = "button";
+          addBtn.className = "add-btn";
+          addBtn.textContent = "+";
+          addBtn.onclick = () => updateCartQty(p, activeUnit, 1);
+          left.appendChild(addBtn);
+        } else {
+          const qtyBox = document.createElement("div");
+          qtyBox.className = "qty-controls";
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "qty-btn";
+          plusBtn.textContent = "+";
+          plusBtn.onclick = () => updateCartQty(p, activeUnit, 1);
+
+          const valSpan = document.createElement("span");
+          valSpan.className = "qty-val";
+          valSpan.textContent = qtyInCart;
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "qty-btn minus";
+          minusBtn.textContent = "−";
+          minusBtn.onclick = () => updateCartQty(p, activeUnit, -1);
+
+          qtyBox.append(plusBtn, valSpan, minusBtn);
+          left.appendChild(qtyBox);
+        }
+
+        card.append(right, left);
+        listEl.appendChild(card);
+      });
     }
 
-    function saveCart() {
-      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
-      updateBottomCartBar();
-    }
+    function updateCartQty(product, unit, delta) {
+      const key = getCartKey(product.id, unit);
+      const price = getUnitPriceValue(product, unit);
+      if (price <= 0) return;
 
-    function updateCart(productId, unit, delta) {
-      const product = allProducts.find(p => p.id === productId);
-      if (!product) return;
+      const currentQty = cart[key]?.qty || 0;
+      const nextQty = currentQty + delta;
 
-      const key = `${productId}_${unit}`;
-      const price = unit === "carton" ? product.cartonPrice : product.piecePrice;
-      const unitLabel = unit === "carton"
-        ? (product.countInCarton > 0 ? `كرتونة (${product.countInCarton} ق)` : "كرتونة")
-        : "قطعة";
-
-      if (!cart[key] && delta > 0) {
+      if (nextQty <= 0) {
+        delete cart[key];
+      } else {
         cart[key] = {
+          key,
           id: product.id,
           name: product.name,
-          category: product.category,
           unit,
-          unitLabel,
+          unitLabel: unit === "carton" ? (product.cartonQty > 0 ? `كرتونة (${product.cartonQty})` : "كرتونة") : "قطعة",
           price,
-          qty: delta
+          qty: nextQty
         };
-      } else if (cart[key]) {
-        cart[key].qty += delta;
-        if (cart[key].qty <= 0) {
-          delete cart[key];
-        }
       }
 
-      saveCart();
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
       renderProducts();
+      updateBottomCartBar();
       if (document.getElementById("cartModal").classList.contains("open")) {
-        renderCartModalItems();
+        renderCartItems();
       }
+    }
+
+    function updateBottomCartBar() {
+      const items = Object.values(cart);
+      const count = items.reduce((acc, item) => acc + item.qty, 0);
+      const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+      document.getElementById("bottomCartText").textContent = `السلة: ${count} صنف | ${formatPrice(total)} ج`;
+      document.getElementById("modalTotalAmount").textContent = `${formatPrice(total)} ج`;
+    }
+
+    function openCartModal() {
+      loadCustomerData();
+      renderCartItems();
+      updateBottomCartBar();
+      document.getElementById("cartModal").classList.add("open");
+    }
+
+    function closeCartModal() {
+      document.getElementById("cartModal").classList.remove("open");
+    }
+
+    function closeModalOnBg(e) {
+      if (e.target.id === "cartModal") {
+        closeCartModal();
+      }
+    }
+
+    function renderCartItems() {
+      const container = document.getElementById("cartItemsContainer");
+      const items = Object.values(cart);
+
+      if (items.length === 0) {
+        container.innerHTML = '<div class="status-msg">السلة فارغة حالياً. أضف أصنافاً من القائمة.</div>';
+        return;
+      }
+
+      container.innerHTML = "";
+      items.forEach((item) => {
+        const row = document.createElement("div");
+        row.className = "cart-item-row";
+
+        const details = document.createElement("div");
+        details.className = "cart-item-details";
+
+        const title = document.createElement("div");
+        title.className = "cart-item-title";
+        title.textContent = `${item.name} (${item.unitLabel})`;
+
+        const meta = document.createElement("div");
+        meta.className = "cart-item-meta";
+        meta.textContent = `${formatPrice(item.price)} ج × ${item.qty} = ${formatPrice(item.price * item.qty)} ج`;
+
+        details.append(title, meta);
+
+        const qtyBox = document.createElement("div");
+        qtyBox.className = "qty-controls";
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "qty-btn";
+        plusBtn.textContent = "+";
+        plusBtn.onclick = () => updateCartQty({ id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price }, item.unit, 1);
+
+        const valSpan = document.createElement("span");
+        valSpan.className = "qty-val";
+        valSpan.textContent = item.qty;
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "qty-btn minus";
+        minusBtn.textContent = "−";
+        minusBtn.onclick = () => updateCartQty({ id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price }, item.unit, -1);
+
+        qtyBox.append(plusBtn, valSpan, minusBtn);
+        row.append(details, qtyBox);
+        container.appendChild(row);
+      });
     }
 
     function clearCart() {
       if (Object.keys(cart).length === 0) return;
-      if (confirm("هل تريد مسح جميع الأصناف من السلة؟")) {
-        cart = {};
-        saveCart();
-        renderProducts();
-        renderCartModalItems();
-      }
-    }
-
-    function getCartTotals() {
-      const items = Object.values(cart);
-      const totalAmount = items.reduce((sum, item) => sum + (item.price * item.qty), 0);
-      return { items, totalAmount };
-    }
-
-    function updateBottomCartBar() {
-      const { items, totalAmount } = getCartTotals();
-      document.getElementById("bottomCartText").textContent =
-        `السلة: ${items.length} صنف | ${totalAmount.toLocaleString('en-US')} ج`;
-    }
-
-    function loadCustomerData() {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER) || "{}");
-      if (saved.name) document.getElementById("custName").value = saved.name;
-      if (saved.phone) document.getElementById("custPhone").value = saved.phone;
-      if (saved.address) document.getElementById("custAddress").value = saved.address;
-      if (saved.notes) document.getElementById("custNotes").value = saved.notes;
+      if (!confirm("هل تريد تفريغ سلة الطلبات بالكامل؟")) return;
+      cart = {};
+      localStorage.removeItem(STORAGE_KEYS.CART);
+      renderProducts();
+      renderCartItems();
+      updateBottomCartBar();
     }
 
     function saveCustomerData() {
@@ -1396,48 +1424,20 @@
       localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(data));
     }
 
-    function openCartModal() {
-      renderCartModalItems();
-      document.getElementById("cartModal").classList.add("open");
-    }
-
-    function closeCartModal() {
-      document.getElementById("cartModal").classList.remove("open");
-    }
-
-    function closeModalOnBg(e) {
-      if (e.target.id === "cartModal") closeCartModal();
-    }
-
-    function renderCartModalItems() {
-      const { items, totalAmount } = getCartTotals();
-      const container = document.getElementById("cartItemsContainer");
-      document.getElementById("modalTotalAmount").textContent = `${totalAmount.toLocaleString('en-US')} ج`;
-
-      if (items.length === 0) {
-        container.innerHTML = `<div class="status-msg" style="padding: 20px;">السلة فارغة حالياً، أضف أصنافاً للطلب.</div>`;
-        return;
-      }
-
-      container.innerHTML = items.map(item => `
-        <div class="cart-item-row">
-          <div class="cart-item-details">
-            <div class="cart-item-title">${item.name}</div>
-            <div class="cart-item-meta">${item.unitLabel} × ${item.price} ج = <strong>${(item.price * item.qty).toLocaleString('en-US')} ج</strong></div>
-          </div>
-          <div class="qty-controls">
-            <button class="qty-btn minus" onclick="updateCart('${item.id}', '${item.unit}', -1)">-</button>
-            <span class="qty-val">${item.qty}</span>
-            <button class="qty-btn" onclick="updateCart('${item.id}', '${item.unit}', 1)">+</button>
-          </div>
-        </div>
-      `).join("");
+    function loadCustomerData() {
+      try {
+        const data = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER) || "{}");
+        if (data.name) document.getElementById("custName").value = data.name;
+        if (data.phone) document.getElementById("custPhone").value = data.phone;
+        if (data.address) document.getElementById("custAddress").value = data.address;
+        if (data.notes) document.getElementById("custNotes").value = data.notes;
+      } catch (_) {}
     }
 
     function sendOrderToWhatsApp() {
-      const { items, totalAmount } = getCartTotals();
+      const items = Object.values(cart);
       if (items.length === 0) {
-        alert("من فضلك أضف صنفاً واحداً على الأقل للسلة أولاً.");
+        alert("من فضلك أضف أصنافاً إلى السلة أولاً.");
         return;
       }
 
@@ -1447,32 +1447,37 @@
       const notes = document.getElementById("custNotes").value.trim();
 
       if (!name || !phone || !address) {
-        alert("من فضلك أكمل بيانات العميل (الاسم، رقم الموبايل، العنوان).");
+        alert("من فضلك أدخل الاسم ورقم الموبايل والعنوان بالتفصيل.");
         return;
       }
 
-      saveCustomerData();
+      const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
+      const lines = [
+        "*طلب جديد - FROZEN SMILE | فروزن سمايل*",
+        "────────────────────",
+        `👤 *الاسم:* ${name}`,
+        `📱 *الموبايل:* ${phone}`,
+        `📍 *العنوان:* ${address}`
+      ];
 
-      let msg = `*طلب جديد - Frozen Smile* ❄️\n`;
-      msg += `--------------------------\n`;
-      msg += `*بيانات العميل:*\n`;
-      msg += `• الاسم: ${name}\n`;
-      msg += `• الموبايل: ${phone}\n`;
-      msg += `• العنوان: ${address}\n`;
-      if (notes) msg += `• ملاحظات: ${notes}\n`;
-      msg += `--------------------------\n`;
-      msg += `*الأصناف المطلوبة:*\n`;
+      if (notes) {
+        lines.push(`📝 *ملاحظات:* ${notes}`);
+      }
 
-      items.forEach((item, index) => {
-        msg += `${index + 1}. *${item.name}*\n`;
-        msg += `   النوع: ${item.unitLabel} | الكمية: ${item.qty} | الإجمالي: ${item.price * item.qty} ج\n`;
+      lines.push("────────────────────");
+      lines.push("*الأصناف المطلوبة:*");
+
+      items.forEach((item, idx) => {
+        const lineTotal = item.price * item.qty;
+        lines.push(`${idx + 1}. ${item.name} [${item.unitLabel}] × ${item.qty} = ${formatPrice(lineTotal)} ج`);
       });
 
-      msg += `--------------------------\n`;
-      msg += `*الإجمالي النهائي: ${totalAmount.toLocaleString('en-US')} جنيه مصري*`;
+      lines.push("────────────────────");
+      lines.push(`💰 *الإجمالي النهائي:* ${formatPrice(total)} ج`);
 
-      const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
-      window.open(url, "_blank");
+      const encoded = encodeURIComponent(lines.join("\n"));
+      const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encoded}`;
+      window.open(url, "_blank", "noopener,noreferrer");
     }
 
     loadCustomerData();
