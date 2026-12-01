@@ -460,6 +460,24 @@
       box-shadow: 0 3px 8px rgba(0, 136, 204, 0.25);
     }
 
+    .out-of-stock-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .product-card.out-of-stock {
+      opacity: 0.78;
+      background: #f8fafc;
+    }
+
     .qty-controls {
       display: flex;
       align-items: center;
@@ -1097,7 +1115,7 @@
           if (!name) continue;
 
           const availVal = idxAvail >= 0 ? (r[idxAvail] || "").trim().toLowerCase() : "true";
-          if (availVal === "false" || availVal === "0" || availVal === "لا") continue;
+          const isAvailable = !(availVal === "false" || availVal === "0" || availVal === "لا" || availVal === "no" || availVal === "غير متاح" || availVal === "نفذ");
 
           const id = idxId >= 0 && r[idxId] ? r[idxId].trim() : String(1000 + i);
           const category = idxCat >= 0 && r[idxCat] ? r[idxCat].trim() : "المتنوعات";
@@ -1107,7 +1125,7 @@
 
           if (unitPrice <= 0 && cartonPrice <= 0) continue;
 
-          parsed.push({ id, name, category, cartonQty, cartonPrice, unitPrice });
+          parsed.push({ id, name, category, cartonQty, cartonPrice, unitPrice, available: isAvailable });
         }
 
         if (parsed.length > 0) {
@@ -1191,8 +1209,9 @@
         const cartKey = getCartKey(p.id, activeUnit);
         const qtyInCart = cart[cartKey]?.qty || 0;
 
+        const isAvail = p.available !== false;
         const card = document.createElement("div");
-        card.className = "product-card";
+        card.className = "product-card" + (isAvail ? "" : " out-of-stock");
 
         const right = document.createElement("div");
         right.className = "product-right";
@@ -1261,7 +1280,12 @@
 
         left.appendChild(pill);
 
-        if (qtyInCart === 0) {
+        if (!isAvail) {
+          const badge = document.createElement("div");
+          badge.className = "out-of-stock-badge";
+          badge.textContent = "نفذ من المخزون";
+          left.appendChild(badge);
+        } else if (qtyInCart === 0) {
           const addBtn = document.createElement("button");
           addBtn.type = "button";
           addBtn.className = "add-btn";
@@ -1298,6 +1322,7 @@
     }
 
     function updateCartQty(product, unit, delta) {
+      if (product.available === false && delta > 0) return;
       const key = getCartKey(product.id, unit);
       const price = getUnitPriceValue(product, unit);
       if (price <= 0) return;
