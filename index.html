@@ -1041,45 +1041,11 @@
         </div>
       </div>
 
-      <div class="settings-section">
-        <div class="settings-section-title">خيارات العرض داخل الصفحة</div>
-        <div class="toggle-row">
-          <div class="toggle-label-wrap">
-            <div class="toggle-title">حجم الكروت المدمج</div>
-            <div class="toggle-sub">تصغير ارتفاع الكارت لعرض أصناف أكثر في الشاشة</div>
-          </div>
-          <button type="button" class="switch-pill" id="toggleCompactBtn" onclick="toggleSiteSetting('compact')">إيقاف</button>
-        </div>
-        <div class="toggle-row">
-          <div class="toggle-label-wrap">
-            <div class="toggle-title">إظهار سطر الأسعار الفرعية</div>
-            <div class="toggle-sub">عرض تفاصيل سعر القطعة والكرتونة أسفل زر الاختيار</div>
-          </div>
-          <button type="button" class="switch-pill" id="toggleSubPricesBtn" onclick="toggleSiteSetting('showSubPrices')">تشغيل</button>
-        </div>
-        <div class="toggle-row">
-          <div class="toggle-label-wrap">
-            <div class="toggle-title">إظهار بانر عرض اليوم</div>
-            <div class="toggle-sub">عرض كارت عرض اليوم أعلى قائمة الأصناف</div>
-          </div>
-          <button type="button" class="switch-pill" id="togglePromoBtn" onclick="toggleSiteSetting('showPromo')">تشغيل</button>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-section-title">البيانات والذاكرة المؤقتة</div>
+      <div class="settings-section" style="margin-bottom:0;">
+        <div class="settings-section-title">تحديث السعر</div>
         <div class="toggle-sub" id="settingsCacheStatus">حالة الأسعار: يتم التحميل من الشيت مع حفظ نسخة محلية</div>
         <div class="settings-action-row">
           <button type="button" class="secondary-action-btn" onclick="refreshProductsNow()">🔄 تحديث الأسعار الآن</button>
-          <button type="button" class="secondary-action-btn" onclick="resetSiteSettings()">↺ استعادة الافتراضي</button>
-        </div>
-      </div>
-
-      <div class="settings-section" style="margin-bottom:0;">
-        <div class="settings-section-title">تعميم الإعدادات على كل الزوار</div>
-        <div class="toggle-sub">تغييرات المتصفح تحفظ على جهازك أولاً؛ لظهورها للجميع انسخ سطر الإعدادات وضعه في الكود أو اربط شيت إعدادات مشترك.</div>
-        <div class="settings-action-row">
-          <button type="button" class="secondary-action-btn" onclick="copyGlobalSettingsSnippet()">📋 نسخ كود الإعدادات للجميع</button>
         </div>
       </div>
     </div>
@@ -1297,31 +1263,9 @@
       root.style.setProperty("--header-grad", themeObj.headerGrad);
       root.style.setProperty("--footer-bg", themeObj.footerBg);
 
-      document.body.classList.toggle("compact-cards", Boolean(siteSettings.compact));
-      document.body.classList.toggle("hide-subprices", !siteSettings.showSubPrices);
-      document.body.classList.toggle("hide-promo", !siteSettings.showPromo);
-
       document.querySelectorAll(".theme-chip").forEach((chip) => {
         chip.classList.toggle("active", chip.dataset.theme === siteSettings.theme);
       });
-
-      const compactBtn = document.getElementById("toggleCompactBtn");
-      if (compactBtn) {
-        compactBtn.textContent = siteSettings.compact ? "تشغيل" : "إيقاف";
-        compactBtn.classList.toggle("on", Boolean(siteSettings.compact));
-      }
-
-      const subBtn = document.getElementById("toggleSubPricesBtn");
-      if (subBtn) {
-        subBtn.textContent = siteSettings.showSubPrices ? "تشغيل" : "إخفاء";
-        subBtn.classList.toggle("on", Boolean(siteSettings.showSubPrices));
-      }
-
-      const promoBtn = document.getElementById("togglePromoBtn");
-      if (promoBtn) {
-        promoBtn.textContent = siteSettings.showPromo ? "تشغيل" : "إخفاء";
-        promoBtn.classList.toggle("on", Boolean(siteSettings.showPromo));
-      }
     }
 
     function openSettingsModal() {
