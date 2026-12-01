@@ -1748,15 +1748,33 @@
       document.getElementById("modalTotalAmount").textContent = `${formatPrice(total)} ج`;
     }
 
+    function syncModalHistoryState(modalName, isOpen) {
+      try {
+        if (isOpen) {
+          if (!history.state || history.state.modal !== modalName) {
+            history.pushState({ modal: modalName }, "");
+          }
+        } else if (history.state && history.state.modal === modalName) {
+          history.back();
+        }
+      } catch (_) {}
+    }
+
     function openCartModal() {
       loadCustomerData();
       renderCartItems();
       updateBottomCartBar();
       document.getElementById("cartModal").classList.add("open");
+      syncModalHistoryState("cart", true);
     }
 
-    function closeCartModal() {
-      document.getElementById("cartModal").classList.remove("open");
+    function closeCartModal(fromPopState = false) {
+      const el = document.getElementById("cartModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
+      if (!fromPopState) {
+        syncModalHistoryState("cart", false);
+      }
     }
 
     function closeModalOnBg(e) {
@@ -1961,11 +1979,28 @@
     function openSettingsModal() {
       applyUiSettings();
       document.getElementById("settingsModal").classList.add("open");
+      syncModalHistoryState("settings", true);
     }
 
-    function closeSettingsModal() {
-      document.getElementById("settingsModal").classList.remove("open");
+    function closeSettingsModal(fromPopState = false) {
+      const el = document.getElementById("settingsModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
+      if (!fromPopState) {
+        syncModalHistoryState("settings", false);
+      }
     }
+
+    window.addEventListener("popstate", () => {
+      const cartOpen = document.getElementById("cartModal")?.classList.contains("open");
+      const settingsOpen = document.getElementById("settingsModal")?.classList.contains("open");
+      if (cartOpen) {
+        closeCartModal(true);
+      }
+      if (settingsOpen) {
+        closeSettingsModal(true);
+      }
+    });
 
     function closeSettingsModalOnBg(e) {
       if (e.target.id === "settingsModal") {
