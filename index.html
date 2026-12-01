@@ -1058,7 +1058,7 @@
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
       IMAGES_FOLDER: "images/",
-      DEFAULT_IMG_EXT: ".jpg"
+      DEFAULT_IMG_EXT: ".jpeg"
     };
 
     const FALLBACK_PRODUCTS = [
@@ -1406,8 +1406,18 @@
       return Number.isInteger(num) ? String(num) : num.toFixed(1).replace(/\.0$/, "");
     }
 
-    function getProductImageUrl(id) {
-      return `./${CONFIG.IMAGES_FOLDER}${id}${CONFIG.DEFAULT_IMG_EXT}`;
+    function getProductImageUrl(productOrId) {
+      if (productOrId && typeof productOrId === "object") {
+        const customImg = (productOrId.image || "").trim();
+        if (customImg) {
+          if (/^https?:\/\//i.test(customImg) || customImg.startsWith("./") || customImg.startsWith("/")) {
+            return customImg;
+          }
+          return `./${customImg}`;
+        }
+        return `./${productOrId.id}${CONFIG.DEFAULT_IMG_EXT}`;
+      }
+      return `./${productOrId}${CONFIG.DEFAULT_IMG_EXT}`;
     }
 
     function parseCSV(csvText) {
@@ -1491,6 +1501,7 @@
         const idxCartonPrice = headers.indexOf("cartonprice");
         const idxUnitPrice = headers.indexOf("unitprice");
         const idxAvail = headers.indexOf("available");
+        const idxImage = headers.indexOf("image") >= 0 ? headers.indexOf("image") : headers.indexOf("img");
 
         const parsed = [];
         for (let i = 1; i < rows.length; i++) {
@@ -1506,10 +1517,11 @@
           const cartonQty = idxCartonQty >= 0 ? Number(r[idxCartonQty]) || 0 : 0;
           const cartonPrice = idxCartonPrice >= 0 ? Number(r[idxCartonPrice]) || 0 : 0;
           const unitPrice = idxUnitPrice >= 0 ? Number(r[idxUnitPrice]) || 0 : 0;
+          const image = idxImage >= 0 ? (r[idxImage] || "").trim() : "";
 
           if (unitPrice <= 0 && cartonPrice <= 0) continue;
 
-          parsed.push({ id, name, category, cartonQty, cartonPrice, unitPrice, available: isAvailable });
+          parsed.push({ id, name, category, cartonQty, cartonPrice, unitPrice, available: isAvailable, image });
         }
 
         if (parsed.length > 0) {
@@ -1661,9 +1673,20 @@
         const imgWrap = document.createElement("div");
         imgWrap.className = "product-img-wrap";
         const img = document.createElement("img");
-        img.src = getProductImageUrl(p.id);
+        img.src = getProductImageUrl(p);
         img.alt = p.name;
         img.onerror = function () {
+          const idStr = String(p.id || "");
+          if (!this.dataset.triedJpg && idStr) {
+            this.dataset.triedJpg = "1";
+            this.src = `./${idStr}.jpg`;
+            return;
+          }
+          if (!this.dataset.triedSubfolder && idStr) {
+            this.dataset.triedSubfolder = "1";
+            this.src = `./${CONFIG.IMAGES_FOLDER}${idStr}${CONFIG.DEFAULT_IMG_EXT}`;
+            return;
+          }
           this.onerror = null;
           this.src = "./111.jpeg";
         };
