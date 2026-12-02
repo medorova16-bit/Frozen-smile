@@ -571,6 +571,83 @@
       font-weight: 800;
     }
 
+    .controls-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 2px 12px;
+      flex-wrap: wrap;
+    }
+
+    .sort-select {
+      background: #fff;
+      color: var(--text-main);
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .avail-only-chip {
+      background: #fff;
+      color: #334155;
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .avail-only-chip.active {
+      background: #ecfdf5;
+      border-color: #10b981;
+      color: #047857;
+    }
+
+    .product-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .product-card:active {
+      transform: scale(0.985);
+    }
+
+    .product-card.in-cart {
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(26, 103, 195, 0.12);
+    }
+
+    .copy-order-btn {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 13px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .order-meta-note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
     /* شريط السلة السفلي الداكن كالصورة */
     .bottom-cart-bar {
       position: fixed;
@@ -590,12 +667,25 @@
       box-shadow: 0 10px 26px rgba(15, 38, 71, 0.35);
     }
 
+    .bottom-cart-bar {
+      gap: 10px;
+      padding: 12px 14px;
+    }
+
     .cart-summary-info {
       display: flex;
       align-items: center;
-      gap: 10px;
-      font-size: 14px;
-      font-weight: 800;
+      gap: 9px;
+      font-size: 13px;
+      font-weight: 900;
+      min-width: 0;
+      flex: 1;
+    }
+
+    #bottomCartText {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .cart-big-icon {
@@ -1033,6 +1123,19 @@
 
     <div class="categories-bar" id="categoriesBar"></div>
 
+    <div class="controls-toolbar">
+      <button type="button" class="avail-only-chip" id="availOnlyBtn" onclick="toggleAvailableOnly()">
+        <span>✓</span>
+        <span>المتاح فقط</span>
+      </button>
+      <select class="sort-select" id="sortSelect" onchange="renderProducts()" aria-label="ترتيب المنتجات">
+        <option value="default">الترتيب: الأساسي</option>
+        <option value="price-asc">السعر: من الأقل للأعلى</option>
+        <option value="price-desc">السعر: من الأعلى للأقل</option>
+        <option value="name-asc">الاسم: أ - ي</option>
+      </select>
+    </div>
+
     <div class="section-header">
       <div class="section-title" id="currentCategoryTitle">جميع المنتجات (0)</div>
       <div class="currency-tag">الأسعار بالجنيه المصري</div>
@@ -1093,10 +1196,15 @@
         <span id="modalTotalAmount">0 ج</span>
       </div>
 
+      <div class="order-meta-note">
+        💡 يتم إرسال تفاصيل الطلب والكميات والأسعار مباشرة إلى واتساب **FROZEN SMILE** لتأكيد التوصيل والمواعيد.
+      </div>
+
       <div class="modal-actions">
-        <button class="clear-cart-btn" type="button" onclick="clearCart()">تفريغ السلة</button>
+        <button class="clear-cart-btn" type="button" onclick="clearCart()">تفريغ</button>
+        <button class="copy-order-btn" type="button" onclick="copyOrderText()">نسخ</button>
         <button class="whatsapp-send-btn" type="button" onclick="sendOrderToWhatsApp()">
-          <span>إرسال الطلب واتساب</span>
+          <span>إرسال واتساب</span>
           <span>📲</span>
         </button>
       </div>
@@ -1673,8 +1781,18 @@
       const filtered = allProducts.filter((p) => {
         const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
         const matchSearch = !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
-        return matchCat && matchSearch;
+        const matchAvail = !availableOnly || p.available !== false;
+        return matchCat && matchSearch && matchAvail;
       });
+
+      const sortMode = document.getElementById("sortSelect")?.value || "default";
+      if (sortMode === "price-asc") {
+        filtered.sort((a, b) => getUnitPriceValue(a, getActiveUnit(a)) - getUnitPriceValue(b, getActiveUnit(b)));
+      } else if (sortMode === "price-desc") {
+        filtered.sort((a, b) => getUnitPriceValue(b, getActiveUnit(b)) - getUnitPriceValue(a, getActiveUnit(a)));
+      } else if (sortMode === "name-asc") {
+        filtered.sort((a, b) => a.name.localeCompare(b.name, "ar"));
+      }
 
       const labelCat = selectedCategory === "الكل" ? "جميع المنتجات" : selectedCategory;
       titleEl.textContent = `${labelCat} (${filtered.length})`;
@@ -1692,8 +1810,9 @@
         const qtyInCart = cart[cartKey]?.qty || 0;
 
         const isAvail = p.available !== false;
+        const hasAnyCartQty = Object.values(cart).some((c) => String(c.id) === String(p.id) && c.qty > 0);
         const card = document.createElement("div");
-        card.className = "product-card" + (isAvail ? "" : " out-of-stock");
+        card.className = "product-card" + (isAvail ? "" : " out-of-stock") + (hasAnyCartQty ? " in-cart" : "");
         card.dataset.id = String(p.id);
 
         const right = document.createElement("div");
@@ -2122,11 +2241,20 @@
       } catch (_) {}
     }
 
-    function sendOrderToWhatsApp() {
+    let availableOnly = false;
+
+    function toggleAvailableOnly() {
+      availableOnly = !availableOnly;
+      const btn = document.getElementById("availOnlyBtn");
+      if (btn) btn.classList.toggle("active", availableOnly);
+      renderProducts();
+    }
+
+    function buildOrderMessage() {
       const items = Object.values(cart);
       if (items.length === 0) {
         alert("من فضلك أضف أصنافاً إلى السلة أولاً.");
-        return;
+        return null;
       }
 
       const name = document.getElementById("custName").value.trim();
@@ -2136,7 +2264,7 @@
 
       if (!name || !phone || !address) {
         alert("من فضلك أدخل الاسم ورقم الموبايل والعنوان بالتفصيل.");
-        return;
+        return null;
       }
 
       const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
@@ -2162,8 +2290,30 @@
 
       lines.push("────────────────────");
       lines.push(`💰 *الإجمالي النهائي:* ${formatPrice(total)} ج`);
+      return lines.join("\n");
+    }
 
-      const encoded = encodeURIComponent(lines.join("\n"));
+    async function copyOrderText() {
+      const msg = buildOrderMessage();
+      if (!msg) return;
+      try {
+        await navigator.clipboard.writeText(msg);
+        alert("تم نسخ تفاصيل الطلب بنجاح.");
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = msg;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        alert("تم نسخ تفاصيل الطلب بنجاح.");
+      }
+    }
+
+    function sendOrderToWhatsApp() {
+      const msg = buildOrderMessage();
+      if (!msg) return;
+      const encoded = encodeURIComponent(msg);
       const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encoded}`;
       window.open(url, "_blank", "noopener,noreferrer");
     }
