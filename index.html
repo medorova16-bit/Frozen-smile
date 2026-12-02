@@ -351,12 +351,17 @@
       justify-content: center;
       overflow: hidden;
       flex-shrink: 0;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
 
     .product-img-wrap img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
+      transform: translateZ(0);
+      backface-visibility: hidden;
     }
 
     .product-info {
@@ -430,6 +435,24 @@
       color: #64748b;
       line-height: 1.35;
       font-weight: 600;
+    }
+
+    .stock-info-line {
+      margin-top: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f766e;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stock-info-line.low {
+      color: #b45309;
+    }
+
+    .stock-info-line.empty {
+      color: #dc2626;
     }
 
     .product-left {
@@ -1415,6 +1438,15 @@
         const idxUnitPrice = headers.indexOf("unitprice");
         const idxAvail = headers.indexOf("available");
         const idxImage = headers.indexOf("image") >= 0 ? headers.indexOf("image") : headers.indexOf("img");
+        const stockColCandidates = ["stock", "stockqty", "stock_qty", "qty", "quantity", "inventory", "المخزن", "الكمية"];
+        let idxStock = -1;
+        for (const colName of stockColCandidates) {
+          const foundIdx = headers.indexOf(colName.toLowerCase());
+          if (foundIdx >= 0) {
+            idxStock = foundIdx;
+            break;
+          }
+        }
 
         const parsed = [];
         for (let i = 1; i < rows.length; i++) {
@@ -1422,8 +1454,12 @@
           const name = idxName >= 0 ? (r[idxName] || "").trim() : "";
           if (!name) continue;
 
+          const hasStockCol = idxStock >= 0 && String(r[idxStock] ?? "").trim() !== "";
+          const stockQty = hasStockCol ? Math.max(0, parseNumber(r[idxStock])) : null;
+
           const availVal = idxAvail >= 0 ? (r[idxAvail] || "").trim().toLowerCase() : "true";
-          const isAvailable = !(availVal === "false" || availVal === "0" || availVal === "لا" || availVal === "no" || availVal === "غير متاح" || availVal === "نفذ");
+          const flagAvailable = !(availVal === "false" || availVal === "0" || availVal === "لا" || availVal === "no" || availVal === "غير متاح" || availVal === "نفذ");
+          const isAvailable = hasStockCol ? (flagAvailable && stockQty > 0) : flagAvailable;
 
           const id = idxId >= 0 && r[idxId] ? r[idxId].trim() : String(1000 + i);
           const category = idxCat >= 0 && r[idxCat] ? r[idxCat].trim() : "المتنوعات";
@@ -1434,15 +1470,19 @@
 
           if (unitPrice <= 0 && cartonPrice <= 0) continue;
 
-          parsed.push({ id, name, category, cartonQty, cartonPrice, unitPrice, available: isAvailable, image });
+          parsed.push({ id, name, category, cartonQty, cartonPrice, unitPrice, available: isAvailable, stockQty, image });
         }
 
         if (parsed.length > 0) {
+          const prevSignature = JSON.stringify(allProducts);
+          const nextSignature = JSON.stringify(parsed);
           allProducts = parsed;
           saveCachedProducts(parsed);
-          renderCategories();
-          renderProducts();
-          updateBottomCartBar();
+          if (prevSignature !== nextSignature) {
+            renderCategories();
+            renderProducts();
+            updateBottomCartBar();
+          }
         }
       } catch (err) {
         console.warn("Using fallback products list:", err.message);
@@ -1549,6 +1589,51 @@
       return `${productId}__${unit}`;
     }
 
+    function getProductStockQty(product) {
+      if (!product || product.stockQty === null || product.stockQty === undefined) return null;
+      return Math.max(0, Number(product.stockQty) || 0);
+    }
+
+    function getUnitFactorInStock(product, unit) {
+      if (unit === "carton") {
+        return product.cartonQty && product.cartonQty > 0 ? product.cartonQty : 1;
+      }
+      return 1;
+    }
+
+    function getReservedStockInCart(productId, excludeKey = null) {
+      const prod = allProducts.find((p) => String(p.id) === String(productId));
+      return Object.values(cart).reduce((sum, item) => {
+        if (String(item.id) !== String(productId)) return sum;
+        if (excludeKey && item.key === excludeKey) return sum;
+        const factor = prod ? getUnitFactorInStock(prod, item.unit) : 1;
+        return sum + (item.qty || 0) * factor;
+      }, 0);
+    }
+
+    function getRemainingStockQty(product, excludeKey = null) {
+      const totalStock = getProductStockQty(product);
+      if (totalStock === null) return null;
+      const reserved = getReservedStockInCart(product.id, excludeKey);
+      return Math.max(0, totalStock - reserved);
+    }
+
+    function formatStockDisplay(product, sheetQty) {
+      if (sheetQty === null || sheetQty === undefined) return "";
+      const qtyText = formatPrice(sheetQty);
+      if (product.cartonQty > 0 && product.cartonPrice > 0) {
+        const fullCartons = Math.floor(sheetQty / product.cartonQty);
+        const looseUnits = Math.round((sheetQty - fullCartons * product.cartonQty) * 100) / 100;
+        if (fullCartons > 0 && looseUnits > 0) {
+          return `المتاح في المخزن: ${qtyText} (${fullCartons} كرتونة و ${formatPrice(looseUnits)} قطعة)`;
+        }
+        if (fullCartons > 0 && looseUnits === 0) {
+          return `المتاح في المخزن: ${qtyText} (${fullCartons} كرتونة)`;
+        }
+      }
+      return `المتاح في المخزن: ${qtyText}`;
+    }
+
     function renderProducts() {
       const listEl = document.getElementById("productsList");
       const titleEl = document.getElementById("currentCategoryTitle");
@@ -1586,13 +1671,41 @@
         const imgWrap = document.createElement("div");
         imgWrap.className = "product-img-wrap";
         const img = document.createElement("img");
-        img.src = getProductImageUrl(p);
         img.alt = p.name;
+
+        const candidateUrls = [];
+        const idStr = String(p.id || "").trim();
+        const customImg = (p.image || "").trim();
+
+        if (customImg) {
+          if (/^https?:\/\//i.test(customImg) || customImg.startsWith("./") || customImg.startsWith("/")) {
+            candidateUrls.push(customImg);
+          } else {
+            candidateUrls.push(`./${customImg}`);
+          }
+        }
+
+        if (idStr) {
+          const exts = [".jpeg", ".jpg", ".png", ".webp", ".JPG", ".JPEG", ".PNG", ".WEBP"];
+          exts.forEach((ext) => {
+            candidateUrls.push(`./${idStr}${ext}`);
+            candidateUrls.push(`./${CONFIG.IMAGES_FOLDER}${idStr}${ext}`);
+          });
+        }
+
+        const uniqueCandidates = [...new Set(candidateUrls)];
+        let fallbackIdx = 0;
+
+        if (uniqueCandidates.length > 0) {
+          img.src = uniqueCandidates[0];
+          fallbackIdx = 1;
+        } else {
+          img.src = "./111.jpeg";
+        }
+
         img.onerror = function () {
-          const idStr = String(p.id || "");
-          if (!this.dataset.triedSubfolder && idStr && !this.src.includes(`/${CONFIG.IMAGES_FOLDER}`)) {
-            this.dataset.triedSubfolder = "1";
-            this.src = `./${CONFIG.IMAGES_FOLDER}${idStr}${CONFIG.DEFAULT_IMG_EXT}`;
+          if (fallbackIdx < uniqueCandidates.length) {
+            this.src = uniqueCandidates[fallbackIdx++];
             return;
           }
           this.onerror = null;
@@ -1661,6 +1774,15 @@
         subPrices.textContent = parts.join(" • ");
 
         info.append(titleRow, unitPriceRow, subPrices);
+
+        const sheetStock = getProductStockQty(p);
+        if (sheetStock !== null) {
+          const stockLine = document.createElement("div");
+          stockLine.className = "stock-info-line" + (sheetStock <= 0 ? " empty" : sheetStock <= 5 ? " low" : "");
+          stockLine.dataset.stockId = String(p.id);
+          stockLine.textContent = sheetStock > 0 ? formatStockDisplay(p, sheetStock) : "المتاح في المخزن: 0 (نفذت الكمية)";
+          info.appendChild(stockLine);
+        }
         right.append(imgWrap, info);
 
         const left = document.createElement("div");
@@ -1709,6 +1831,52 @@
       });
     }
 
+    function buildLeftControlNode(product, activeUnit) {
+      const isAvail = product.available !== false;
+      const cartKey = getCartKey(product.id, activeUnit);
+      const qtyInCart = cart[cartKey]?.qty || 0;
+
+      if (!isAvail) {
+        const disabledAdd = document.createElement("button");
+        disabledAdd.type = "button";
+        disabledAdd.className = "add-btn";
+        disabledAdd.disabled = true;
+        disabledAdd.textContent = "+";
+        return disabledAdd;
+      }
+
+      if (qtyInCart === 0) {
+        const addBtn = document.createElement("button");
+        addBtn.type = "button";
+        addBtn.className = "add-btn";
+        addBtn.textContent = "+";
+        addBtn.onclick = () => updateCartQty(product, activeUnit, 1);
+        return addBtn;
+      }
+
+      const qtyBox = document.createElement("div");
+      qtyBox.className = "qty-controls";
+
+      const plusBtn = document.createElement("button");
+      plusBtn.type = "button";
+      plusBtn.className = "qty-btn";
+      plusBtn.textContent = "+";
+      plusBtn.onclick = () => updateCartQty(product, activeUnit, 1);
+
+      const valSpan = document.createElement("span");
+      valSpan.className = "qty-val";
+      valSpan.textContent = qtyInCart;
+
+      const minusBtn = document.createElement("button");
+      minusBtn.type = "button";
+      minusBtn.className = "qty-btn minus";
+      minusBtn.textContent = "−";
+      minusBtn.onclick = () => updateCartQty(product, activeUnit, -1);
+
+      qtyBox.append(plusBtn, valSpan, minusBtn);
+      return qtyBox;
+    }
+
     function renderSingleProductLeftControl(product, activeUnit) {
       const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(product.id))}"]`);
       if (!card) {
@@ -1721,44 +1889,26 @@
       const isAvail = product.available !== false;
       const cartKey = getCartKey(product.id, activeUnit);
       const qtyInCart = cart[cartKey]?.qty || 0;
+      const existingQtyVal = left.querySelector(".qty-controls .qty-val");
 
-      left.innerHTML = "";
-      if (!isAvail) {
-        const disabledAdd = document.createElement("button");
-        disabledAdd.type = "button";
-        disabledAdd.className = "add-btn";
-        disabledAdd.disabled = true;
-        disabledAdd.textContent = "+";
-        left.appendChild(disabledAdd);
-      } else if (qtyInCart === 0) {
-        const addBtn = document.createElement("button");
-        addBtn.type = "button";
-        addBtn.className = "add-btn";
-        addBtn.textContent = "+";
-        addBtn.onclick = () => updateCartQty(product, activeUnit, 1);
-        left.appendChild(addBtn);
-      } else {
-        const qtyBox = document.createElement("div");
-        qtyBox.className = "qty-controls";
+      if (isAvail && qtyInCart > 0 && existingQtyVal) {
+        existingQtyVal.textContent = qtyInCart;
+        return;
+      }
 
-        const plusBtn = document.createElement("button");
-        plusBtn.type = "button";
-        plusBtn.className = "qty-btn";
-        plusBtn.textContent = "+";
-        plusBtn.onclick = () => updateCartQty(product, activeUnit, 1);
+      left.replaceChildren(buildLeftControlNode(product, activeUnit));
+    }
 
-        const valSpan = document.createElement("span");
-        valSpan.className = "qty-val";
-        valSpan.textContent = qtyInCart;
-
-        const minusBtn = document.createElement("button");
-        minusBtn.type = "button";
-        minusBtn.className = "qty-btn minus";
-        minusBtn.textContent = "−";
-        minusBtn.onclick = () => updateCartQty(product, activeUnit, -1);
-
-        qtyBox.append(plusBtn, valSpan, minusBtn);
-        left.appendChild(qtyBox);
+    function refreshStockDisplayForProduct(product) {
+      if (!product) return;
+      const remStock = getRemainingStockQty(product);
+      if (remStock === null) return;
+      const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(product.id))}"]`);
+      if (!card) return;
+      const stockLine = card.querySelector(".stock-info-line");
+      if (stockLine) {
+        stockLine.className = "stock-info-line" + (remStock <= 0 ? " empty" : remStock <= 5 ? " low" : "");
+        stockLine.textContent = remStock > 0 ? formatStockDisplay(product, remStock) : "المتاح في المخزن: 0 (نفذت الكمية)";
       }
     }
 
@@ -1769,7 +1919,23 @@
       if (price <= 0) return;
 
       const currentQty = cart[key]?.qty || 0;
-      const nextQty = currentQty + delta;
+      let nextQty = currentQty + delta;
+
+      if (delta > 0) {
+        const remStock = getRemainingStockQty(product, key);
+        if (remStock !== null) {
+          const factor = getUnitFactorInStock(product, unit);
+          const maxUnitsForThisItem = Math.floor(remStock / factor);
+          if (maxUnitsForThisItem <= 0) {
+            alert("الكمية المطلوبة غير متوفرة في المخزن حالياً.");
+            return;
+          }
+          if (nextQty > maxUnitsForThisItem) {
+            nextQty = maxUnitsForThisItem;
+            alert(`أقصى كمية متاحة في المخزن لهذا الصنف هي ${maxUnitsForThisItem}.`);
+          }
+        }
+      }
 
       if (nextQty <= 0) {
         delete cart[key];
