@@ -1173,113 +1173,6 @@
     }
 
 
-    .categories-grid-section {
-      margin: 10px 0 14px;
-    }
-
-    .categories-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 9px;
-    }
-
-    @media (min-width: 560px) {
-      .categories-grid {
-        gap: 12px;
-      }
-    }
-
-    .category-tile {
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 16px;
-      padding: 7px 7px 9px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 7px;
-      cursor: pointer;
-      box-shadow: 0 5px 14px rgba(15, 23, 42, 0.05);
-      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-      text-align: center;
-    }
-
-    .category-tile:active {
-      transform: scale(0.98);
-    }
-
-    .category-tile.active {
-      border-color: var(--primary);
-      background: #eff6ff;
-      box-shadow: 0 7px 18px rgba(26, 103, 195, 0.14);
-    }
-
-    .category-tile-img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid #eef2f7;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .category-tile-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .category-tile-name {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: var(--text-main);
-      line-height: 1.35;
-      min-height: 31px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      word-break: break-word;
-    }
-
-    .category-tile-count {
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-muted);
-      line-height: 1.2;
-    }
-
-    .back-to-cats-btn {
-      background: #ffffff;
-      color: var(--primary-dark);
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      padding: 5px 10px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    .cart-item-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: #f8fafc;
-      padding: 9px 11px;
-      border-radius: 12px;
-      border: 1px solid var(--border-light);
-    }
-
     .cart-item-thumb {
       width: 48px;
       height: 48px;
@@ -1344,9 +1237,6 @@
     </div>
 
     <div class="categories-bar" id="categoriesBar"></div>
-    <div class="categories-grid-section" id="categoriesGridSection">
-      <div class="categories-grid" id="categoriesGrid"></div>
-    </div>
 
     <div class="controls-toolbar">
       <button type="button" class="avail-only-chip" id="availOnlyBtn" onclick="toggleAvailableOnly()">
@@ -2015,109 +1905,10 @@
       return `المتاح في المخزن: ${qtyText}`;
     }
 
-
-    function getFirstAvailableImgCandidates(product) {
-      const candidates = [];
-      const idStr = String(product?.id || "").trim();
-      const customImg = String(product?.image || "").trim();
-      if (customImg) {
-        candidates.push(/^https?:\/\//i.test(customImg) || customImg.startsWith("./") ? customImg : `./${customImg}`);
-      }
-      if (idStr) {
-        [".jpeg", ".jpg", ".png", ".webp", ".JPG", ".JPEG", ".PNG", ".WEBP"].forEach((ext) => {
-          candidates.push(`./${idStr}${ext}`);
-          candidates.push(`./${CONFIG.IMAGES_FOLDER}${idStr}${ext}`);
-        });
-      }
-      candidates.push("./111.jpeg");
-      return [...new Set(candidates)];
-    }
-
-    function attachFallbackImage(imgEl, candidates) {
-      let idx = 0;
-      imgEl.src = candidates[idx++] || "./111.jpeg";
-      imgEl.onerror = function () {
-        if (idx < candidates.length) {
-          this.src = candidates[idx++];
-        } else {
-          this.onerror = null;
-          this.src = "./111.jpeg";
-        }
-      };
-    }
-
-    function renderCategoriesGrid() {
-      const gridSection = document.getElementById("categoriesGridSection");
-      const gridEl = document.getElementById("categoriesGrid");
-      const query = (document.getElementById("searchInput")?.value || "").trim();
-      if (!gridSection || !gridEl) return;
-
-      if (selectedCategory !== "الكل" || query) {
-        gridSection.style.display = "none";
-        return;
-      }
-
-      gridSection.style.display = "block";
-      const catMap = new Map();
-      allProducts.forEach((p) => {
-        const catName = p.category || "المتنوعات";
-        if (!catMap.has(catName)) {
-          catMap.set(catName, { name: catName, count: 0, sampleProduct: p });
-        }
-        const entry = catMap.get(catName);
-        entry.count += 1;
-        if (entry.sampleProduct.available === false && p.available !== false) {
-          entry.sampleProduct = p;
-        }
-      });
-
-      gridEl.innerHTML = "";
-      catMap.forEach((entry) => {
-        const tile = document.createElement("button");
-        tile.type = "button";
-        tile.className = "category-tile";
-        tile.onclick = () => {
-          selectedCategory = entry.name;
-          renderCategories();
-          renderProducts();
-          const sectionHeader = document.querySelector(".section-header");
-          if (sectionHeader) {
-            sectionHeader.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
-        };
-
-        const imgBox = document.createElement("div");
-        imgBox.className = "category-tile-img";
-        const img = document.createElement("img");
-        img.alt = entry.name;
-        attachFallbackImage(img, getFirstAvailableImgCandidates(entry.sampleProduct));
-        imgBox.appendChild(img);
-
-        const nameEl = document.createElement("div");
-        nameEl.className = "category-tile-name";
-        nameEl.textContent = entry.name;
-
-        const countEl = document.createElement("div");
-        countEl.className = "category-tile-count";
-        countEl.textContent = `${entry.count} صنف`;
-
-        tile.append(imgBox, nameEl, countEl);
-        gridEl.appendChild(tile);
-      });
-    }
-
     function renderProducts() {
       const listEl = document.getElementById("productsList");
       const titleEl = document.getElementById("currentCategoryTitle");
       const query = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-
-      renderCategoriesGrid();
-
-      if (selectedCategory === "الكل" && !query) {
-        titleEl.innerHTML = `الأقسام (${new Set(allProducts.map((p) => p.category)).size})`;
-        listEl.innerHTML = '<div class="status-msg">اختر قسماً من الأعلى لعرض الأصناف، أو ابحث باسم الصنف مباشرة.</div>';
-        return;
-      }
 
       const filtered = allProducts.filter((p) => {
         const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
@@ -2136,11 +1927,7 @@
       }
 
       const labelCat = selectedCategory === "الكل" ? "جميع المنتجات" : selectedCategory;
-      if (selectedCategory !== "الكل") {
-        titleEl.innerHTML = `<button type="button" class="back-to-cats-btn" onclick="selectedCategory='الكل';renderCategories();renderProducts();">← كل الأقسام</button> <span>${labelCat} (${filtered.length})</span>`;
-      } else {
-        titleEl.textContent = `نتائج البحث (${filtered.length})`;
-      }
+      titleEl.textContent = `${labelCat} (${filtered.length})`;
 
       if (filtered.length === 0) {
         listEl.innerHTML = '<div class="status-msg">لا توجد أصناف مطابقة لبحثك.</div>';
@@ -2434,6 +2221,7 @@
           key,
           id: product.id,
           name: product.name,
+          image: product.image || "",
           unit,
           unitLabel: unit === "carton" ? (product.cartonQty > 0 ? `كرتونة (${product.cartonQty})` : "كرتونة") : "قطعة",
           price,
@@ -2492,6 +2280,19 @@
       }
     }
 
+
+    function resolveCartItemImageUrl(item) {
+      const prod = allProducts.find((p) => String(p.id) === String(item.id));
+      const candidate = (prod && prod.image) || item.image || "";
+      if (candidate) {
+        if (/^https?:\/\//i.test(candidate) || candidate.startsWith("./") || candidate.startsWith("/")) {
+          return candidate;
+        }
+        return `./${candidate}`;
+      }
+      return `./${String(item.id || "").trim()}${CONFIG.DEFAULT_IMG_EXT}`;
+    }
+
     function renderCartItems() {
       const container = document.getElementById("cartItemsContainer");
       const items = Object.values(cart);
@@ -2518,6 +2319,31 @@
       items.forEach((item) => {
         const row = document.createElement("div");
         row.className = "cart-item-row";
+
+        const thumb = document.createElement("img");
+        thumb.className = "cart-item-thumb";
+        thumb.alt = item.name;
+        const idStr = String(item.id || "").trim();
+        const customImg = resolveCartItemImageUrl(item);
+        const candidates = [customImg];
+        if (idStr) {
+          [".jpeg", ".jpg", ".png", ".webp", ".JPG", ".JPEG", ".PNG", ".WEBP"].forEach((ext) => {
+            candidates.push(`./${idStr}${ext}`);
+            candidates.push(`./${CONFIG.IMAGES_FOLDER}${idStr}${ext}`);
+          });
+        }
+        candidates.push("./111.jpeg");
+        const uniqueCandidates = [...new Set(candidates)];
+        let cIdx = 0;
+        thumb.src = uniqueCandidates[cIdx++];
+        thumb.onerror = function () {
+          if (cIdx < uniqueCandidates.length) {
+            this.src = uniqueCandidates[cIdx++];
+          } else {
+            this.onerror = null;
+            this.src = "./111.jpeg";
+          }
+        };
 
         const details = document.createElement("div");
         details.className = "cart-item-details";
@@ -2562,7 +2388,7 @@
         };
 
         qtyBox.append(plusBtn, valSpan, minusBtn);
-        row.append(details, qtyBox);
+        row.append(thumb, details, qtyBox);
         container.appendChild(row);
       });
     }
