@@ -605,6 +605,24 @@
       cursor: not-allowed;
     }
 
+    .cart-item-row .qty-controls {
+      width: 84px;
+      padding: 2px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .cart-item-row .qty-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 14px;
+    }
+
+    .cart-item-row .qty-val {
+      font-size: 12px;
+    }
+
     .qty-controls {
       display: flex;
       align-items: center;
@@ -949,10 +967,10 @@
       background: #fff;
       width: 100%;
       max-width: 600px;
-      max-height: 90vh;
+      max-height: 92vh;
       border-top-left-radius: 24px;
       border-top-right-radius: 24px;
-      padding: 18px 16px 24px;
+      padding: 14px 14px 20px;
       overflow-y: auto;
       animation: slideUp 0.25s ease-out;
     }
@@ -989,52 +1007,95 @@
     .cart-items-container {
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      margin-bottom: 16px;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     .cart-item-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border-light);
+      gap: 10px;
+      background: #ffffff;
+      padding: 8px 10px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .cart-item-side-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .cart-remove-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: #ef4444;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.25);
     }
 
     .cart-item-details {
       flex: 1;
-      padding-left: 8px;
+      min-width: 0;
+      text-align: right;
     }
 
     .cart-item-title {
-      font-size: 13px;
-      font-weight: 800;
+      font-size: 12.5px;
+      font-weight: 900;
+      line-height: 1.3;
+      color: #0f172a;
+      word-break: break-word;
+    }
+
+    .cart-item-unit-sub {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      line-height: 1.25;
+      margin-top: 1px;
     }
 
     .cart-item-meta {
-      font-size: 12px;
-      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.35;
+      margin-top: 2px;
+      white-space: nowrap;
     }
 
     .customer-form {
       background: #f8fafc;
-      padding: 14px;
-      border-radius: 16px;
+      padding: 10px 12px;
+      border-radius: 14px;
       border: 1px solid var(--border-light);
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
 
     .form-heading {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 800;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       color: var(--primary-dark);
     }
 
     .form-group {
-      margin-bottom: 10px;
+      margin-bottom: 7px;
     }
 
     .form-group label {
@@ -1046,10 +1107,10 @@
 
     .form-group input {
       width: 100%;
-      padding: 10px 12px;
+      padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       outline: none;
       background: #fff;
     }
@@ -1246,18 +1307,16 @@
       cursor: pointer;
     }
 
-
     .cart-item-thumb {
-      width: 48px;
-      height: 48px;
+      width: 68px;
+      height: 54px;
       border-radius: 10px;
       object-fit: cover;
-      background: #fff;
+      background: #f8fafc;
       border: 1px solid #e2e8f0;
       flex-shrink: 0;
       display: block;
     }
-
   </style>
 </head>
 <body>
@@ -1643,7 +1702,6 @@
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
     let deferredInstallPrompt = null;
 
-    // تسجيل Service Worker وتفعيل زر تثبيت التطبيق
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js?v=2")
@@ -2268,7 +2326,6 @@
       }
     }
 
-
     function resolveCartItemImageUrl(item) {
       const prod = allProducts.find((p) => String(p.id) === String(item.id));
       const candidate = (prod && prod.image) || item.image || "";
@@ -2333,18 +2390,20 @@
           }
         };
 
-        const details = document.createElement("div");
-        details.className = "cart-item-details";
+        const sideActions = document.createElement("div");
+        sideActions.className = "cart-item-side-actions";
 
-        const title = document.createElement("div");
-        title.className = "cart-item-title";
-        title.textContent = `${item.name} (${item.unitLabel})`;
-
-        const meta = document.createElement("div");
-        meta.className = "cart-item-meta";
-        meta.textContent = `${formatPrice(item.price)} ج × ${item.qty} = ${formatPrice(item.price * item.qty)} ج`;
-
-        details.append(title, meta);
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "cart-remove-btn";
+        removeBtn.textContent = "✕";
+        removeBtn.title = "حذف الصنف";
+        removeBtn.onclick = () => {
+          const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
+            id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price, available: true
+          };
+          updateCartQty(prod, item.unit, -item.qty);
+        };
 
         const qtyBox = document.createElement("div");
         qtyBox.className = "qty-controls";
@@ -2376,7 +2435,26 @@
         };
 
         qtyBox.append(plusBtn, valSpan, minusBtn);
-        row.append(thumb, details, qtyBox);
+        sideActions.append(removeBtn, qtyBox);
+
+        const details = document.createElement("div");
+        details.className = "cart-item-details";
+
+        const title = document.createElement("div");
+        title.className = "cart-item-title";
+        title.textContent = item.name;
+
+        const unitSub = document.createElement("div");
+        unitSub.className = "cart-item-unit-sub";
+        unitSub.textContent = item.unitLabel;
+
+        const meta = document.createElement("div");
+        meta.className = "cart-item-meta";
+        meta.textContent = `${formatPrice(item.price)} ج × ${item.qty} = ${formatPrice(item.price * item.qty)} ج`;
+        meta.dir = "rtl";
+
+        details.append(title, unitSub, meta);
+        row.append(sideActions, details, thumb);
         container.appendChild(row);
       });
     }
