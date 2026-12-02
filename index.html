@@ -42,7 +42,6 @@
       padding-bottom: 100px;
     }
 
-    /* شريط علوي أزرق نظيف مع البحث كالصورة */
     .top-header {
       background: var(--header-grad);
       color: #fff;
@@ -313,24 +312,24 @@
       white-space: nowrap;
     }
 
+    /* 3 مربعات جنب بعض على كل الشاشات */
     .products-list {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 11px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
     }
 
     @media (min-width: 560px) {
       .products-list {
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 13px;
+        gap: 12px;
       }
     }
 
-    /* كروت المنتجات بنظام الشبكة (مربعات جنب بعض) */
     .product-card {
       background: var(--card-bg);
-      border-radius: 20px;
-      padding: 10px 10px 12px;
+      border-radius: 16px;
+      padding: 7px 7px 9px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
@@ -340,6 +339,16 @@
       border: 1px solid #eef2f7;
       position: relative;
       text-align: center;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .product-card:active {
+      transform: scale(0.985);
+    }
+
+    .product-card.in-cart {
+      border-color: var(--primary);
+      box-shadow: 0 8px 20px rgba(26, 103, 195, 0.12);
     }
 
     .product-right {
@@ -354,7 +363,7 @@
     .product-img-wrap {
       width: 100%;
       aspect-ratio: 1 / 1;
-      max-height: 145px;
+      max-height: 112px;
       border-radius: 15px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
@@ -396,7 +405,7 @@
     }
 
     .product-name {
-      font-size: 13.5px;
+      font-size: 11.5px;
       font-weight: 900;
       color: #111827;
       line-height: 1.3;
@@ -445,20 +454,13 @@
       background: var(--primary);
       color: #ffffff;
       border: none;
-      padding: 3px 12px;
+      padding: 2px 9px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       white-space: nowrap;
       line-height: 1.3;
       box-shadow: 0 2px 6px rgba(26, 103, 195, 0.22);
-    }
-
-    .prices-sub {
-      font-size: 10.5px;
-      color: #64748b;
-      line-height: 1.35;
-      font-weight: 600;
     }
 
     .stock-info-line {
@@ -491,7 +493,7 @@
 
     .add-btn {
       width: 100%;
-      height: 36px;
+      height: 32px;
       border-radius: 11px;
       border: none;
       background: var(--primary);
@@ -612,19 +614,6 @@
       color: #047857;
     }
 
-    .product-card {
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-
-    .product-card:active {
-      transform: scale(0.985);
-    }
-
-    .product-card.in-cart {
-      border-color: var(--primary);
-      box-shadow: 0 8px 20px rgba(26, 103, 195, 0.12);
-    }
-
     .loc-btn {
       width: 100%;
       background: #eff6ff;
@@ -655,6 +644,76 @@
       color: #dc2626;
     }
 
+    .clear-search-btn {
+      position: absolute;
+      left: 38px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #e2e8f0;
+      color: #334155;
+      border: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zones-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .zone-chip {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .zone-chip.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .repeat-order-banner {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .repeat-order-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .copy-order-btn {
       background: #f1f5f9;
       color: #0f172a;
@@ -678,7 +737,6 @@
       line-height: 1.5;
     }
 
-    /* شريط السلة السفلي الداكن كالصورة */
     .bottom-cart-bar {
       position: fixed;
       bottom: 12px;
@@ -688,18 +746,14 @@
       margin: 0 auto;
       background: var(--footer-bg);
       color: #fff;
-      padding: 15px 18px;
+      padding: 12px 14px;
       border-radius: 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       z-index: 90;
       box-shadow: 0 10px 26px rgba(15, 38, 71, 0.35);
-    }
-
-    .bottom-cart-bar {
-      gap: 10px;
-      padding: 12px 14px;
     }
 
     .cart-summary-info {
@@ -746,11 +800,6 @@
       cursor: pointer;
       box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
       flex-shrink: 0;
-      transition: transform 0.15s ease, filter 0.15s ease;
-    }
-
-    .cart-wa-quick-btn:active {
-      transform: scale(0.96);
     }
 
     .review-order-btn {
@@ -767,11 +816,6 @@
       gap: 7px;
       white-space: nowrap;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .review-order-btn:active {
-      transform: scale(0.97);
     }
 
     .review-order-arrow {
@@ -1033,53 +1077,6 @@
       flex-shrink: 0;
     }
 
-    .toggle-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 8px 0;
-      border-bottom: 1px solid #e2e8f0;
-    }
-
-    .toggle-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-    }
-
-    .toggle-label-wrap {
-      flex: 1;
-    }
-
-    .toggle-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .toggle-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .switch-pill {
-      padding: 5px 12px;
-      border-radius: 999px;
-      border: none;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-      background: #e2e8f0;
-      color: #334155;
-    }
-
-    .switch-pill.on {
-      background: var(--primary);
-      color: #fff;
-    }
-
     .settings-action-row {
       display: flex;
       gap: 8px;
@@ -1099,7 +1096,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-
   </style>
 </head>
 <body>
@@ -1133,7 +1129,8 @@
       </div>
 
       <div class="search-box">
-        <input type="text" id="searchInput" placeholder="ابحث عن منتجاتنا..." oninput="renderProducts()" />
+        <input type="text" id="searchInput" placeholder="ابحث عن منتجاتنا..." oninput="handleSearchInput()" />
+        <button type="button" class="clear-search-btn" id="clearSearchBtn" onclick="clearSearch()" title="مسح البحث">✕</button>
         <span class="search-icon">🔍</span>
       </div>
     </div>
@@ -1214,6 +1211,13 @@
         <div class="form-group">
           <label for="custAddress">العنوان بالتفصيل *</label>
           <input type="text" id="custAddress" placeholder="المدينة / القرية / أقرب علامة مميزة" oninput="saveCustomerData()" />
+          <div class="zones-row" id="deliveryZonesRow">
+            <button type="button" class="zone-chip" onclick="selectDeliveryZone('الكشح', this)">الكشح</button>
+            <button type="button" class="zone-chip" onclick="selectDeliveryZone('دير النغاميش', this)">دير النغاميش</button>
+            <button type="button" class="zone-chip" onclick="selectDeliveryZone('الخيام', this)">الخيام</button>
+            <button type="button" class="zone-chip" onclick="selectDeliveryZone('دار السلام', this)">دار السلام</button>
+            <button type="button" class="zone-chip" onclick="selectDeliveryZone('النغاميش', this)">النغاميش</button>
+          </div>
         </div>
         <div class="form-group">
           <label for="custNotes">ملاحظات إضافية (اختياري)</label>
@@ -1275,9 +1279,10 @@
       </div>
 
       <div class="settings-section" style="margin-bottom:0;">
-        <div class="settings-section-title">تحديث الأسعار</div>
+        <div class="settings-section-title">تحديث ومشاركة القائمة</div>
         <div class="settings-action-row">
-          <button type="button" class="secondary-action-btn" onclick="forceRefreshSheet()">🔄 تحديث الأسعار من الشيت الآن</button>
+          <button type="button" class="secondary-action-btn" onclick="forceRefreshSheet()">🔄 تحديث الأسعار من الشيت</button>
+          <button type="button" class="secondary-action-btn" onclick="shareCatalogLink()">🔗 مشاركة رابط القائمة</button>
         </div>
       </div>
     </div>
@@ -1438,7 +1443,8 @@
       CART: "frozen_smile_cart_v1",
       CUSTOMER: "frozen_smile_customer_v1",
       PRODUCTS_CACHE: "frozen_smile_products_cache_v1",
-      UI_SETTINGS: "frozen_smile_ui_settings_v1"
+      UI_SETTINGS: "frozen_smile_ui_settings_v1",
+      LAST_ORDER: "frozen_smile_last_order_v1"
     };
 
     const THEMES = {
@@ -1474,8 +1480,9 @@
     let selectedUnits = {};
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
     let deferredInstallPrompt = null;
+    let customerLocationUrl = "";
+    let availableOnly = false;
 
-    // تسجيل Service Worker وتفعيل زر تثبيت التطبيق
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js?v=2")
@@ -1517,20 +1524,6 @@
       if (Number.isNaN(num)) return "0";
       if (Number.isInteger(num)) return String(num);
       return String(Math.round(num * 100) / 100);
-    }
-
-    function getProductImageUrl(productOrId) {
-      if (productOrId && typeof productOrId === "object") {
-        const customImg = (productOrId.image || "").trim();
-        if (customImg) {
-          if (/^https?:\/\//i.test(customImg) || customImg.startsWith("./") || customImg.startsWith("/")) {
-            return customImg;
-          }
-          return `./${customImg}`;
-        }
-        return `./${productOrId.id}${CONFIG.DEFAULT_IMG_EXT}`;
-      }
-      return `./${productOrId}${CONFIG.DEFAULT_IMG_EXT}`;
     }
 
     function parseCSV(csvText) {
@@ -1951,7 +1944,6 @@
         pill.textContent = `${formatPrice(currentPrice)} ج`;
 
         unitPriceRow.append(switcher, pill);
-
         info.append(titleRow, unitPriceRow);
 
         const sheetStock = getProductStockQty(p);
@@ -2078,19 +2070,6 @@
       left.replaceChildren(buildLeftControlNode(product, activeUnit));
     }
 
-    function refreshStockDisplayForProduct(product) {
-      if (!product) return;
-      const remStock = getRemainingStockQty(product);
-      if (remStock === null) return;
-      const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(product.id))}"]`);
-      if (!card) return;
-      const stockLine = card.querySelector(".stock-info-line");
-      if (stockLine) {
-        stockLine.className = "stock-info-line" + (remStock <= 0 ? " empty" : remStock <= 5 ? " low" : "");
-        stockLine.textContent = remStock > 0 ? formatStockDisplay(product, remStock) : "المتاح في المخزن: 0 (نفذت الكمية)";
-      }
-    }
-
     function updateCartQty(product, unit, delta) {
       if (product.available === false && delta > 0) return;
       const key = getCartKey(product.id, unit);
@@ -2186,7 +2165,20 @@
       const items = Object.values(cart);
 
       if (items.length === 0) {
-        container.innerHTML = '<div class="status-msg">السلة فارغة حالياً. أضف أصنافاً من القائمة.</div>';
+        let lastOrderHtml = "";
+        try {
+          const lastRaw = localStorage.getItem(STORAGE_KEYS.LAST_ORDER);
+          const lastItems = lastRaw ? JSON.parse(lastRaw) : [];
+          if (Array.isArray(lastItems) && lastItems.length > 0) {
+            lastOrderHtml = `
+              <div class="repeat-order-banner">
+                <span>🔁 لديك طلب سابق (${lastItems.length} بند)</span>
+                <button type="button" class="repeat-order-btn" onclick="restoreLastOrder()">استعادة الطلب السابق</button>
+              </div>
+            `;
+          }
+        } catch (_) {}
+        container.innerHTML = lastOrderHtml + '<div class="status-msg">السلة فارغة حالياً. أضف أصنافاً من القائمة.</div>';
         return;
       }
 
@@ -2258,8 +2250,6 @@
       renderCartItems();
       updateBottomCartBar();
     }
-
-    let customerLocationUrl = "";
 
     function updateLocationStatusUI(text, isError = false, linkUrl = "") {
       const el = document.getElementById("locationStatusText");
@@ -2340,13 +2330,88 @@
       } catch (_) {}
     }
 
-    let availableOnly = false;
-
     function toggleAvailableOnly() {
       availableOnly = !availableOnly;
       const btn = document.getElementById("availOnlyBtn");
       if (btn) btn.classList.toggle("active", availableOnly);
       renderProducts();
+    }
+
+    function handleSearchInput() {
+      const input = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      if (clearBtn && input) {
+        clearBtn.style.display = input.value.trim() ? "inline-flex" : "none";
+      }
+      renderProducts();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById("searchInput");
+      if (input) {
+        input.value = "";
+        handleSearchInput();
+        input.focus();
+      }
+    }
+
+    function selectDeliveryZone(zoneName, btnEl) {
+      const addrInput = document.getElementById("custAddress");
+      if (!addrInput) return;
+      const current = addrInput.value.trim();
+      if (!current) {
+        addrInput.value = `${zoneName} - `;
+      } else if (!current.includes(zoneName)) {
+        addrInput.value = `${zoneName}، ${current}`;
+      }
+      document.querySelectorAll(".zone-chip").forEach((c) => c.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      saveCustomerData();
+      addrInput.focus();
+    }
+
+    function saveLastOrderSnapshot() {
+      try {
+        const items = Object.values(cart);
+        if (items.length > 0) {
+          localStorage.setItem(STORAGE_KEYS.LAST_ORDER, JSON.stringify(items));
+        }
+      } catch (_) {}
+    }
+
+    function restoreLastOrder() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.LAST_ORDER);
+        if (!raw) return;
+        const items = JSON.parse(raw);
+        if (!Array.isArray(items) || items.length === 0) return;
+        items.forEach((item) => {
+          if (item && item.key && item.qty > 0) {
+            cart[item.key] = { ...item };
+          }
+        });
+        localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+        renderProducts();
+        updateBottomCartBar();
+        renderCartItems();
+      } catch (_) {}
+    }
+
+    async function shareCatalogLink() {
+      const url = window.location.href;
+      const text = "قائمة أسعار ومنتجات FROZEN SMILE | فروزن سمايل:";
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "FROZEN SMILE", text, url });
+          return;
+        } catch (_) {}
+      }
+      try {
+        await navigator.clipboard.writeText(url);
+        alert("تم نسخ رابط القائمة بنجاح.");
+      } catch (_) {
+        alert(url);
+      }
     }
 
     function buildOrderMessage() {
@@ -2414,6 +2479,7 @@
 
     function sendOrderToWhatsApp() {
       const msg = buildOrderMessage();
+      if (msg) saveLastOrderSnapshot();
       if (!msg) return;
       const encoded = encodeURIComponent(msg);
       const url = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encoded}`;
