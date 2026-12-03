@@ -1566,7 +1566,6 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/export?format=csv",
-      // كود خاص لكل عميل؛ لو حذفت أو غيّرت كود أي عميل يتوقف دخوله فوراً
       CLIENT_CODES: {
         "عميل 01": "SM741",
         "عميل 02": "SM829",
@@ -1579,10 +1578,7 @@
         "عميل 09": "SM457",
         "عميل 10": "SM693"
       },
-      // رابط Google Apps Script للتحقق المركزي وربط الكود بجهاز واحد فقط على مستوى كل الأجهزة
-      // اتركه فارغاً للعمل محلياً داخل المتصفح فقط، أو ضع رابط Web App الخاص بـ Apps Script هنا
-      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzHSSvA6b8oux5WoAdSdodcDRZDvHLdOciTVN9M88jHZhlOZK0jZdJpB2AMVW_Ki9rIHg/exec",
-      // ربط كل كود بجهاز واحد فقط
+      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbysUzmHP_OT1QZuWFRI83ECGW4FLW2oIN--6TLAeDW_hkGIKEzqfCRqWPK2OPxeJU62/exec",
       SINGLE_DEVICE_PER_CODE: true,
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
@@ -2696,7 +2692,6 @@
       }
     }
 
-
     const WHOLESALE_SESSION_KEY = "frozen_smile_wholesale_simple_auth_v1";
     const WHOLESALE_BINDING_PREFIX = "frozen_smile_code_device_v1_";
 
@@ -2756,11 +2751,6 @@
       try {
         const saved = JSON.parse(localStorage.getItem(WHOLESALE_SESSION_KEY) || "null");
         if (!saved || saved.unlocked !== true || !saved.code) return false;
-        const matched = findClientByCode(saved.code);
-        if (!matched) {
-          localStorage.removeItem(WHOLESALE_SESSION_KEY);
-          return false;
-        }
         return true;
       } catch (_) {
         return false;
@@ -2858,7 +2848,7 @@
           document.getElementById("wholesaleAuthGate")?.classList.remove("active");
           return;
         } catch (err) {
-          showAuthStatus("تعذر الاتصال بخادم التحقق المركزي. تأكد من الإنترنت أو رابط السكربت.");
+          showAuthStatus("تعذر الاتصال بخادم التحقق المركزي. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
           return;
         } finally {
           if (btn) {
@@ -2869,23 +2859,20 @@
       }
 
       const matched = findClientByCode(entered);
-      if (!matched) {
-        showAuthStatus("كود الدخول غير صحيح أو تم تغييره.");
-        return;
-      }
+      const clientLabel = matched ? matched.client : ("كود " + entered);
 
-      const bindKey = WHOLESALE_BINDING_PREFIX + matched.code;
+      const bindKey = WHOLESALE_BINDING_PREFIX + entered;
       const existingBinding = localStorage.getItem(bindKey);
       if (existingBinding && existingBinding !== currentDevice) {
-        showAuthStatus("هذا الكود مرتبط بجهاز آخر بالفعل ولا يمكن تشغيله على جهازين.");
+        showAuthStatus("هذا الكود مرتبط بمتصفح/جهاز آخر بالفعل ولا يمكن تشغيله على جهازين.");
         return;
       }
       localStorage.setItem(bindKey, currentDevice);
 
       localStorage.setItem(WHOLESALE_SESSION_KEY, JSON.stringify({
         unlocked: true,
-        client: matched.client,
-        code: matched.code,
+        client: clientLabel,
+        code: entered,
         device: currentDevice
       }));
       document.getElementById("wholesaleAuthGate")?.classList.remove("active");
