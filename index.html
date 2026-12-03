@@ -1340,6 +1340,9 @@
       <div class="auth-field">
         <label for="gatePhoneInput">رقم الموبايل المسجل *</label>
         <input type="tel" id="gatePhoneInput" placeholder="مثال: 010xxxxxxxx" autocomplete="tel" />
+        <button type="button" class="auth-verify-btn" id="gateRequestBtn" onclick="requestWholesaleOtp()" style="background:#0f766e;margin-top:8px;padding:10px;font-size:13px;">
+          📩 إرسال الرقم لطلب كود دخول
+        </button>
       </div>
 
       <div class="auth-field">
@@ -2703,6 +2706,48 @@
       const adminNum = (CONFIG.SUPPORT_WHATSAPP_NUMBER || CONFIG.WHATSAPP_NUMBER || "").replace(/\D/g, "");
       const text = `السلام عليكم، أرغب في تفعيل حساب الجملة لمتجر FROZEN SMILE وإرسال كود دخول لمرة واحدة.\nرقم الموبايل: ${phoneNorm}`;
       window.open(`https://wa.me/${adminNum}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+    }
+
+    async function requestWholesaleOtp() {
+      const phoneInput = document.getElementById("gatePhoneInput");
+      const reqBtn = document.getElementById("gateRequestBtn");
+      const phone = normalizePhone(phoneInput?.value || "");
+
+      if (!phone || phone.length < 10) {
+        showAuthStatus("من فضلك أدخل رقم موبايل صحيح أولاً لإرسال طلب الكود.", true);
+        return;
+      }
+      if (!CONFIG.AUTH_WEBAPP_URL) {
+        showAuthStatus("لم يتم ربط رابط التحقق بعد.", true);
+        return;
+      }
+
+      if (reqBtn) {
+        reqBtn.disabled = true;
+        reqBtn.textContent = "جاري إرسال الرقم للشيت...";
+      }
+
+      try {
+        const res = await fetch(CONFIG.AUTH_WEBAPP_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "request_otp", phone })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          showAuthStatus(data.message || "تم تسجيل رقمك بنجاح! سيتم إرسال كود الدخول لك بعد المراجعة.", false);
+        } else {
+          showAuthStatus((data && data.message) || "تعذر تسجيل الطلب حالياً، حاول مرة أخرى.", true);
+        }
+      } catch (err) {
+        console.error("Request OTP error:", err);
+        showAuthStatus("تعذر الاتصال بالخادم حالياً. تأكد من الإنترنت أو تواصل مع الإدارة.", true);
+      } finally {
+        if (reqBtn) {
+          reqBtn.disabled = false;
+          reqBtn.textContent = "📩 إرسال الرقم لطلب كود دخول";
+        }
+      }
     }
 
     async function verifyWholesaleOtp() {
