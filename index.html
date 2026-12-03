@@ -1262,7 +1262,7 @@
     }
     .auth-request-btn {
       width: 100%;
-      background: #25D366;
+      background: #10b981;
       color: #fff;
       border: none;
       padding: 10px 12px;
@@ -1271,7 +1271,7 @@
       font-weight: 900;
       cursor: pointer;
       margin-top: 4px;
-      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.25);
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
     }
     .auth-divider {
       border: none;
@@ -1324,6 +1324,11 @@
       background: #fee2e2;
       color: #b91c1c;
     }
+    .auth-status-box.ok {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+    }
   </style>
 </head>
 <body>
@@ -1332,34 +1337,41 @@
     <div class="auth-gate-card">
       <img src="./icon-512.png" alt="FROZEN SMILE" class="auth-gate-logo" onerror="this.src='./111.jpeg';this.onerror=null;" />
       <div class="auth-gate-title">FROZEN SMILE — قسم الجملة</div>
-      <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;">سجّل بياناتك لطلب كود أو فعّل كودك مباشرة</div>
+      <div style="font-size:12px;font-weight:700;color:#64748b;margin-bottom:8px;">سجّل رقم هاتفك لإرسال الكود أو فعّل كودك مباشرة</div>
 
-      <div class="auth-sub-heading">1. بيانات طلب الكود</div>
+      <div class="auth-sub-heading">1. تسجيل رقم الهاتف لإرسال الكود</div>
       <div class="auth-field">
         <label for="gateNameInput">الاسم</label>
         <input type="text" id="gateNameInput" placeholder="اكتب اسمك..." autocomplete="off" />
       </div>
       <div class="auth-field">
-        <label for="gatePhoneInput">رقم الموبايل</label>
+        <label for="gatePhoneInput">رقم الهاتف *</label>
         <input type="tel" id="gatePhoneInput" placeholder="مثال: 010xxxxxxxx" autocomplete="off" />
       </div>
       <div class="auth-field">
         <label for="gatePlaceInput">المكان</label>
         <input type="text" id="gatePlaceInput" placeholder="القرية / المدينة / المنطقة..." autocomplete="off" />
       </div>
-      <button type="button" class="auth-request-btn" onclick="requestCodeOnWhatsApp()">
-        إرسال البيانات لطلب الكود (واتساب)
+      <button type="button" class="auth-request-btn" id="gateRegisterPhoneBtn" onclick="submitPhoneToSheet()">
+        تسجيل رقم الهاتف وإرساله للشيت
       </button>
+      <div style="font-size:11px;font-weight:700;color:#475569;text-align:right;margin-top:6px;">
+        يتم إرسال رقم الهاتف إلى الشيت لتحديد الكود الخاص بك وتفعيله أدناه.
+      </div>
 
       <hr class="auth-divider" />
 
-      <div class="auth-sub-heading">2. تفعيل الكود</div>
+      <div class="auth-sub-heading">2. إدخال رقم الهاتف والكود للتفعيل</div>
       <div class="auth-field">
-        <label for="gateOtpInput">كود الدخول</label>
+        <label for="gateVerifyPhoneInput">رقم الهاتف المسجل *</label>
+        <input type="tel" id="gateVerifyPhoneInput" placeholder="اكتب رقم الهاتف المرتبط بالكود..." autocomplete="off" />
+      </div>
+      <div class="auth-field">
+        <label for="gateOtpInput">كود الدخول *</label>
         <input type="text" id="gateOtpInput" placeholder="اكتب الكود الذي استلمته..." autocomplete="off" onkeydown="if(event.key==='Enter') verifyWholesaleOtp()" />
       </div>
       <div style="font-size:11px;font-weight:700;color:#64748b;text-align:right;margin:-2px 0 8px;">
-        ⚠️ ملاحظة: يجب إدخال رقم الموبايل المرتبط بالكود، ويُفعَّل الكود على متصفح/جهاز واحد فقط.
+        ⚠️ ملاحظة: يجب مطابقة رقم الهاتف مع الكود، ويُفعَّل الكود على جهاز واحد فقط.
       </div>
 
       <button type="button" class="auth-verify-btn" id="gateVerifyBtn" onclick="verifyWholesaleOtp()">
@@ -1566,19 +1578,7 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/export?format=csv",
-      CLIENT_CODES: {
-        "عميل 01": "SM741",
-        "عميل 02": "SM829",
-        "عميل 03": "SM395",
-        "عميل 04": "SM618",
-        "عميل 05": "SM904",
-        "عميل 06": "SM276",
-        "عميل 07": "SM532",
-        "عميل 08": "SM861",
-        "عميل 09": "SM457",
-        "عميل 10": "SM693"
-      },
-      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxj4XfKjUK-HIxqBChH6nHcsbp0aXVSpHkKELkBGtmmD1bAkeoCZRhGXgSD2cdIxGA/exec",
+      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwaNw3Cwzw-Gb_x3MYSgIqg3EaIQNwAfu2eM3oBpSWKI5FVQKXn48c4G7UVG7z8Txc0DQ/exec",
       SINGLE_DEVICE_PER_CODE: true,
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
@@ -1632,7 +1632,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=2")
+        navigator.serviceWorker.register("./sw.js?v=3")
           .then((reg) => console.log("Service Worker registered:", reg.scope))
           .catch((err) => console.error("Service Worker registration failed:", err));
       });
@@ -1672,20 +1672,6 @@
       if (Number.isNaN(num)) return "0";
       if (Number.isInteger(num)) return String(num);
       return String(Math.round(num * 100) / 100);
-    }
-
-    function getProductImageUrl(productOrId) {
-      if (productOrId && typeof productOrId === "object") {
-        const customImg = (productOrId.image || "").trim();
-        if (customImg) {
-          if (/^https?:\/\//i.test(customImg) || customImg.startsWith("./") || customImg.startsWith("/")) {
-            return customImg;
-          }
-          return `./${customImg}`;
-        }
-        return `./${productOrId.id}${CONFIG.DEFAULT_IMG_EXT}`;
-      }
-      return `./${productOrId}${CONFIG.DEFAULT_IMG_EXT}`;
     }
 
     function parseCSV(csvText) {
@@ -2692,8 +2678,22 @@
       }
     }
 
-    const WHOLESALE_SESSION_KEY = "frozen_smile_wholesale_simple_auth_v1";
-    const WHOLESALE_BINDING_PREFIX = "frozen_smile_code_device_v1_";
+    const WHOLESALE_SESSION_KEY = "frozen_smile_wholesale_auth_v2";
+    const LEGACY_WHOLESALE_KEYS = [
+      "frozen_smile_wholesale_simple_auth_v1",
+      "frozen_smile_wholesale_auth_v1"
+    ];
+
+    function revokeLegacyRegistrations() {
+      try {
+        LEGACY_WHOLESALE_KEYS.forEach((k) => localStorage.removeItem(k));
+        Object.keys(localStorage).forEach((k) => {
+          if (k.startsWith("frozen_smile_code_device_v1_")) {
+            localStorage.removeItem(k);
+          }
+        });
+      } catch (_) {}
+    }
 
     function getBrowserFingerprint() {
       const nav = navigator || {};
@@ -2723,7 +2723,7 @@
     }
 
     function getDeviceId() {
-      const key = "frozen_smile_device_id_v1";
+      const key = "frozen_smile_device_id_v2";
       const fp = getBrowserFingerprint();
       let id = localStorage.getItem(key);
       if (!id) {
@@ -2733,164 +2733,169 @@
       return id;
     }
 
-    function findClientByCode(codeValue) {
-      const target = String(codeValue || "").trim();
-      if (!target) return null;
-      const mapObj = CONFIG.CLIENT_CODES && typeof CONFIG.CLIENT_CODES === "object"
-        ? CONFIG.CLIENT_CODES
-        : {};
-      for (const [clientLabel, assignedCode] of Object.entries(mapObj)) {
-        if (String(assignedCode || "").trim() === target) {
-          return { client: clientLabel, code: target };
-        }
-      }
-      return null;
-    }
-
     function isWholesaleUnlocked() {
       try {
         const saved = JSON.parse(localStorage.getItem(WHOLESALE_SESSION_KEY) || "null");
-        if (!saved || saved.unlocked !== true || !saved.code) return false;
+        if (!saved || saved.unlocked !== true || !saved.code || !saved.phone) return false;
         return true;
       } catch (_) {
         return false;
       }
     }
 
-    function showAuthStatus(msg) {
+    function showAuthStatus(msg, isSuccess = false) {
       const box = document.getElementById("gateStatusBox");
       if (!box) return;
       box.textContent = msg;
-      box.className = "auth-status-box err";
+      box.className = isSuccess ? "auth-status-box ok" : "auth-status-box err";
     }
 
-    function requestCodeOnWhatsApp() {
+    async function submitPhoneToSheet() {
       const name = (document.getElementById("gateNameInput")?.value || "").trim();
       const phone = (document.getElementById("gatePhoneInput")?.value || "").trim();
       const place = (document.getElementById("gatePlaceInput")?.value || "").trim();
+      const btn = document.getElementById("gateRegisterPhoneBtn");
 
-      if (!name || !phone || !place) {
-        showAuthStatus("من فضلك اكتب الاسم ورقم الموبايل والمكان أولاً.");
+      if (!phone) {
+        showAuthStatus("من فضلك اكتب رقم الهاتف أولاً.");
+        document.getElementById("gatePhoneInput")?.focus();
         return;
+      }
+
+      const verifyPhoneEl = document.getElementById("gateVerifyPhoneInput");
+      if (verifyPhoneEl && !verifyPhoneEl.value.trim()) {
+        verifyPhoneEl.value = phone;
       }
 
       try {
         const prev = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMER) || "{}");
         localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify({
           ...prev,
-          name,
+          name: name || prev.name || "",
           phone,
-          address: prev.address || place
+          address: prev.address || place || ""
         }));
       } catch (_) {}
 
-      const msg = [
-        "*طلب كود دخول - قسم الجملة (FROZEN SMILE)*",
-        "────────────────────",
-        `👤 *الاسم:* ${name}`,
-        `📱 *رقم الموبايل:* ${phone}`,
-        `📍 *المكان:* ${place}`,
-        "────────────────────",
-        "يرجى إرسال كود الدخول الخاص بي."
-      ].join("\n");
-
-      const targetNum = (CONFIG.WHATSAPP_NUMBER || CONFIG.SUPPORT_WHATSAPP_NUMBER || "").replace(/\D/g, "");
-      if (!targetNum) return;
-      window.open(`https://wa.me/${targetNum}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
-    }
-
-    async function verifyWholesaleOtp() {
-      const input = document.getElementById("gateOtpInput");
-      const phoneInput = document.getElementById("gatePhoneInput");
-      const btn = document.getElementById("gateVerifyBtn");
-      const entered = (input?.value || "").trim();
-      const enteredPhone = (phoneInput?.value || "").trim();
-
-      if (!enteredPhone) {
-        showAuthStatus("من فضلك اكتب رقم الموبايل المرتبط بالكود أولاً.");
-        phoneInput?.focus();
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      if (!scriptUrl) {
+        showAuthStatus("رابط السكربت غير مضبوط.");
         return;
       }
 
-      if (!entered) {
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "جاري إرسال رقم الهاتف للشيت...";
+      }
+
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "register_phone",
+            name,
+            phone,
+            place,
+            browserInfo: navigator.userAgent || ""
+          })
+        });
+        const data = await res.json();
+        if (!data || data.ok !== true) {
+          showAuthStatus((data && data.message) || "تعذر تسجيل رقم الهاتف في الشيت.");
+          return;
+        }
+        showAuthStatus(data.message || "تم تسجيل رقم الهاتف في الشيت بنجاح. اكتب الكود أمامه في الشيت ثم فعّله.", true);
+      } catch (err) {
+        showAuthStatus("تعذر الاتصال بالسكربت. تأكد من نشر السكربت وصلاحية الوصول للجميع (Anyone).");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "تسجيل رقم الهاتف وإرساله للشيت";
+        }
+      }
+    }
+
+    async function verifyWholesaleOtp() {
+      const codeInput = document.getElementById("gateOtpInput");
+      const verifyPhoneInput = document.getElementById("gateVerifyPhoneInput");
+      const regPhoneInput = document.getElementById("gatePhoneInput");
+      const btn = document.getElementById("gateVerifyBtn");
+
+      const enteredCode = (codeInput?.value || "").trim();
+      const enteredPhone = ((verifyPhoneInput?.value || regPhoneInput?.value) || "").trim();
+
+      if (!enteredPhone) {
+        showAuthStatus("من فضلك اكتب رقم الهاتف المرتبط بالكود.");
+        verifyPhoneInput?.focus();
+        return;
+      }
+
+      if (!enteredCode) {
         showAuthStatus("من فضلك اكتب كود الدخول الخاص بك.");
-        input?.focus();
+        codeInput?.focus();
         return;
       }
 
       const currentDevice = getDeviceId();
       const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
 
-      if (scriptUrl) {
-        if (btn) {
-          btn.disabled = true;
-          btn.textContent = "جاري التحقق...";
-        }
-        try {
-          const payload = {
-            action: "verify_and_bind",
-            code: entered,
-            deviceId: currentDevice,
-            browserFingerprint: getBrowserFingerprint(),
-            browserInfo: navigator.userAgent || "",
-            name: (document.getElementById("gateNameInput")?.value || "").trim(),
-            phone: enteredPhone,
-            place: (document.getElementById("gatePlaceInput")?.value || "").trim()
-          };
-          const res = await fetch(scriptUrl, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload)
-          });
-          const data = await res.json();
-          if (!data || data.ok !== true) {
-            showAuthStatus((data && data.message) || "هذا الكود غير صحيح أو مستخدم على جهاز آخر.");
-            return;
-          }
-
-          localStorage.setItem(WHOLESALE_SESSION_KEY, JSON.stringify({
-            unlocked: true,
-            client: data.client || entered,
-            code: entered,
-            phone: enteredPhone,
-            device: currentDevice,
-            central: true
-          }));
-          document.getElementById("wholesaleAuthGate")?.classList.remove("active");
-          return;
-        } catch (err) {
-          showAuthStatus("تعذر الاتصال بخادم التحقق المركزي. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
-          return;
-        } finally {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = "تفعيل الكود";
-          }
-        }
-      }
-
-      const matched = findClientByCode(entered);
-      const clientLabel = matched ? matched.client : ("كود " + entered);
-
-      const bindKey = WHOLESALE_BINDING_PREFIX + entered;
-      const existingBinding = localStorage.getItem(bindKey);
-      if (existingBinding && existingBinding !== currentDevice) {
-        showAuthStatus("هذا الكود مرتبط بمتصفح/جهاز آخر بالفعل ولا يمكن تشغيله على جهازين.");
+      if (!scriptUrl) {
+        showAuthStatus("رابط السكربت غير مضبوط.");
         return;
       }
-      localStorage.setItem(bindKey, currentDevice);
 
-      localStorage.setItem(WHOLESALE_SESSION_KEY, JSON.stringify({
-        unlocked: true,
-        client: clientLabel,
-        code: entered,
-        phone: enteredPhone,
-        device: currentDevice
-      }));
-      document.getElementById("wholesaleAuthGate")?.classList.remove("active");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "جاري التحقق...";
+      }
+
+      try {
+        const payload = {
+          action: "verify_and_bind",
+          code: enteredCode,
+          deviceId: currentDevice,
+          browserFingerprint: getBrowserFingerprint(),
+          browserInfo: navigator.userAgent || "",
+          name: (document.getElementById("gateNameInput")?.value || "").trim(),
+          phone: enteredPhone,
+          place: (document.getElementById("gatePlaceInput")?.value || "").trim()
+        };
+
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (!data || data.ok !== true) {
+          showAuthStatus((data && data.message) || "الكود غير صحيح أو غير مطابق لرقم الهاتف.");
+          return;
+        }
+
+        localStorage.setItem(WHOLESALE_SESSION_KEY, JSON.stringify({
+          unlocked: true,
+          client: data.client || enteredCode,
+          code: enteredCode,
+          phone: enteredPhone,
+          device: currentDevice,
+          central: true
+        }));
+
+        document.getElementById("wholesaleAuthGate")?.classList.remove("active");
+      } catch (err) {
+        showAuthStatus("تعذر الاتصال بخادم التحقق. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "تفعيل الكود";
+        }
+      }
     }
 
     function lockWholesaleSession() {
+      revokeLegacyRegistrations();
       localStorage.removeItem(WHOLESALE_SESSION_KEY);
       closeSettingsModal();
       const gate = document.getElementById("wholesaleAuthGate");
@@ -2901,6 +2906,7 @@
 
     function bootApp() {
       try {
+        revokeLegacyRegistrations();
         applySupportWhatsappNumber();
         applyUiSettings();
         loadCustomerData();
