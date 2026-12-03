@@ -1359,7 +1359,7 @@
         <input type="text" id="gateOtpInput" placeholder="اكتب الكود الذي استلمته..." autocomplete="off" onkeydown="if(event.key==='Enter') verifyWholesaleOtp()" />
       </div>
       <div style="font-size:11px;font-weight:700;color:#64748b;text-align:right;margin:-2px 0 8px;">
-        ⚠️ ملاحظة: كل كود يُفعَّل على متصفح/جهاز واحد فقط ولا يعمل على متصفح أو جهاز آخر.
+        ⚠️ ملاحظة: يجب إدخال رقم الموبايل المرتبط بالكود، ويُفعَّل الكود على متصفح/جهاز واحد فقط.
       </div>
 
       <button type="button" class="auth-verify-btn" id="gateVerifyBtn" onclick="verifyWholesaleOtp()">
@@ -1578,7 +1578,7 @@
         "عميل 09": "SM457",
         "عميل 10": "SM693"
       },
-      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxY_oia-UaDFdytOY5MesFnVjP78RVjbvipd8_1jEFdgj-o7JY-jmqC9tKrd3RLKobX/exec",
+      AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbz38iL2GWu7mRhd6ffKY1oJmjqqlAvZEILuJV1-beK06OjcGqjF_l1r-WDUTc8rxO2p/exec",
       SINGLE_DEVICE_PER_CODE: true,
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
@@ -2801,10 +2801,20 @@
 
     async function verifyWholesaleOtp() {
       const input = document.getElementById("gateOtpInput");
+      const phoneInput = document.getElementById("gatePhoneInput");
       const btn = document.getElementById("gateVerifyBtn");
       const entered = (input?.value || "").trim();
+      const enteredPhone = (phoneInput?.value || "").trim();
+
+      if (!enteredPhone) {
+        showAuthStatus("من فضلك اكتب رقم الموبايل المرتبط بالكود أولاً.");
+        phoneInput?.focus();
+        return;
+      }
+
       if (!entered) {
         showAuthStatus("من فضلك اكتب كود الدخول الخاص بك.");
+        input?.focus();
         return;
       }
 
@@ -2824,7 +2834,7 @@
             browserFingerprint: getBrowserFingerprint(),
             browserInfo: navigator.userAgent || "",
             name: (document.getElementById("gateNameInput")?.value || "").trim(),
-            phone: (document.getElementById("gatePhoneInput")?.value || "").trim(),
+            phone: enteredPhone,
             place: (document.getElementById("gatePlaceInput")?.value || "").trim()
           };
           const res = await fetch(scriptUrl, {
@@ -2842,6 +2852,7 @@
             unlocked: true,
             client: data.client || entered,
             code: entered,
+            phone: enteredPhone,
             device: currentDevice,
             central: true
           }));
@@ -2873,6 +2884,7 @@
         unlocked: true,
         client: clientLabel,
         code: entered,
+        phone: enteredPhone,
         device: currentDevice
       }));
       document.getElementById("wholesaleAuthGate")?.classList.remove("active");
