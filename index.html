@@ -46,7 +46,7 @@
       min-height: 100vh;
     }
 
-    /* هيدر كبير يعرض الصورة كاملة بدون قص مع التلات شرطات وشريط البحث */
+    /* هيدر كبير يعرض 3 صور متبدلة بدون قص مع التلات شرطات وشريط البحث */
     .top-header {
       background: var(--header-grad);
       color: #fff;
@@ -116,6 +116,24 @@
       display: block;
     }
 
+    .header-slides-viewport {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 16px;
+      position: relative;
+    }
+
+    .header-slides-track {
+      display: flex;
+      width: 100%;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .header-slide-item {
+      min-width: 100%;
+      flex-shrink: 0;
+    }
+
     .header-custom-img {
       width: 100%;
       height: auto;
@@ -127,6 +145,35 @@
       position: relative;
       z-index: 1;
       pointer-events: none;
+    }
+
+    .header-dots {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      z-index: 3;
+      background: rgba(4, 29, 41, 0.55);
+      padding: 4px 8px;
+      border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+
+    .header-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .header-dot.active {
+      width: 18px;
+      background: #34d399;
     }
 
     .banner-search-wrap {
@@ -241,113 +288,8 @@
       background: linear-gradient(180deg, #10b981 0%, #047857 100%);
     }
 
-    .hero-slider-wrap {
-      margin-top: 8px;
-      position: relative;
-      border-radius: 18px;
-      overflow: hidden;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
-      border: 1.5px solid rgba(165, 243, 252, 0.35);
-      background: #093a4d;
-    }
-
-    .hero-slides-track {
-      display: flex;
-      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-      width: 100%;
-    }
-
-    .hero-slide {
-      min-width: 100%;
-      padding: 13px 14px 22px;
-      background: linear-gradient(135deg, #0b4f6c 0%, #0f766e 100%);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .hero-slide.slide-blue {
-      background: linear-gradient(135deg, #073b4c 0%, #0284c7 100%);
-    }
-
-    .hero-slide.slide-emerald {
-      background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
-    }
-
-    .hero-slide-content {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .hero-slide-top {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin-bottom: 4px;
-      flex-wrap: wrap;
-    }
-
-    .hero-slide-badge {
-      background: #10b981;
-      color: #ffffff;
-      font-size: 10px;
-      font-weight: 900;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .hero-slide-title {
-      font-size: 13.5px;
-      font-weight: 900;
-      color: #ffffff;
-    }
-
-    .hero-slide-desc {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #e0f2fe;
-    }
-
-    .hero-slide-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-
-    .hero-dots {
-      position: absolute;
-      bottom: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      gap: 5px;
-      z-index: 3;
-    }
-
-    .hero-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 999px;
-      border: none;
-      background: rgba(255, 255, 255, 0.35);
-      cursor: pointer;
-    }
-
-    .hero-dot.active {
-      width: 16px;
-      background: #34d399;
-    }
-
     .marquee-strip {
-      margin-top: 10px;
+      margin-top: 8px;
       background: linear-gradient(135deg, #041d29 0%, #0b525b 100%);
       color: #ffffff;
       border-radius: 13px;
@@ -359,7 +301,7 @@
     .marquee-track {
       display: flex;
       width: max-content;
-      animation: marqueeScroll 18s linear infinite;
+      animation: marqueeScroll 22s linear infinite;
     }
 
     .marquee-strip:hover .marquee-track {
@@ -1518,7 +1460,7 @@
     </div>
   </div>
 
-  <!-- الهيدر الكبير -->
+  <!-- الهيدر الكبير بـ 3 صور متبدلة -->
   <header class="top-header">
     <div class="header-inner">
       <div class="snow-hero-banner">
@@ -1530,12 +1472,40 @@
           </button>
         </div>
 
-        <img
-          src="./header logo.png"
-          alt="Frozen Smile"
-          class="header-custom-img"
-          onerror="this.src='./header-logo.png'; this.onerror=function(){this.src='./icon-512.png'; this.onerror=null;};"
-        />
+        <div class="header-slides-viewport">
+          <div class="header-slides-track" id="headerSlidesTrack">
+            <div class="header-slide-item">
+              <img
+                src="./header logo.png"
+                alt="Frozen Smile 1"
+                class="header-custom-img"
+                onerror="this.src='./header-logo.png'; this.onerror=function(){this.src='./icon-512.png'; this.onerror=null;};"
+              />
+            </div>
+            <div class="header-slide-item">
+              <img
+                src="./header-logo2.png"
+                alt="Frozen Smile 2"
+                class="header-custom-img"
+                onerror="this.src='./header logo.png'; this.onerror=function(){this.src='./icon-512.png'; this.onerror=null;};"
+              />
+            </div>
+            <div class="header-slide-item">
+              <img
+                src="./header-logo3.png"
+                alt="Frozen Smile 3"
+                class="header-custom-img"
+                onerror="this.src='./header logo.png'; this.onerror=function(){this.src='./icon-512.png'; this.onerror=null;};"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="header-dots" id="headerDots">
+          <button type="button" class="header-dot active" onclick="goToHeaderSlide(0)" aria-label="صورة الهيدر 1"></button>
+          <button type="button" class="header-dot" onclick="goToHeaderSlide(1)" aria-label="صورة الهيدر 2"></button>
+          <button type="button" class="header-dot" onclick="goToHeaderSlide(2)" aria-label="صورة الهيدر 3"></button>
+        </div>
       </div>
 
       <div class="banner-search-wrap">
@@ -1551,55 +1521,12 @@
   <div class="container">
     <div class="categories-bar" id="categoriesBar"></div>
 
-    <div class="hero-slider-wrap" id="heroSliderWrap">
-      <div class="hero-slides-track" id="heroSlidesTrack">
-        <div class="hero-slide" onclick="window.open('https://wa.me/201065759613?text=السلام%20عليكم،%20ممكن%20اعرف%20عرض%20اليوم؟', '_blank', 'noopener,noreferrer')">
-          <div class="hero-slide-content">
-            <div class="hero-slide-top">
-              <span class="hero-slide-badge">عرض خاص</span>
-              <span class="hero-slide-title">اسألونا على عرض اليوم</span>
-            </div>
-            <div class="hero-slide-desc">أقوى عروض الجملة والتوريد اليومي بأسعار تنافسية</div>
-          </div>
-          <div class="hero-slide-icon">❄️</div>
-        </div>
-
-        <div class="hero-slide slide-blue" onclick="selectCategoryFromBanner('الاستربس والبانيه')">
-          <div class="hero-slide-content">
-            <div class="hero-slide-top">
-              <span class="hero-slide-badge">مجمدات</span>
-              <span class="hero-slide-title">تشكيلة واسعة من المجمدات</span>
-            </div>
-            <div class="hero-slide-desc">ستربس، بانيه، برجر، كفتة ومصنعات بجودة ممتازة</div>
-          </div>
-          <div class="hero-slide-icon">🧊</div>
-        </div>
-
-        <div class="hero-slide slide-emerald" onclick="window.open('https://wa.me/201065759613?text=السلام%20عليكم،%20ممكن%20تفاصيل%20التوصيل%20والحجز؟', '_blank', 'noopener,noreferrer')">
-          <div class="hero-slide-content">
-            <div class="hero-slide-top">
-              <span class="hero-slide-badge">توصيل سريع</span>
-              <span class="hero-slide-title">احجز طلبك بسهولة وسرعة</span>
-            </div>
-            <div class="hero-slide-desc">تجهيز فوري وتوصيل منتظم للتجار والمحلات</div>
-          </div>
-          <div class="hero-slide-icon">🚚</div>
-        </div>
-      </div>
-
-      <div class="hero-dots" id="heroDots">
-        <button type="button" class="hero-dot active" onclick="goToSlide(0)" aria-label="شريحة 1"></button>
-        <button type="button" class="hero-dot" onclick="goToSlide(1)" aria-label="شريحة 2"></button>
-        <button type="button" class="hero-dot" onclick="goToSlide(2)" aria-label="شريحة 3"></button>
-      </div>
-    </div>
-
     <div class="marquee-strip" aria-label="شريط الإعلانات المتحرك">
       <div class="marquee-track">
-        <span class="marquee-text">كل احتياجاتك في مكان واحد — مجمدات • صوصات • جميع انواع العيش</span>
-        <span class="marquee-text">كل احتياجاتك في مكان واحد — مجمدات • صوصات • جميع انواع العيش</span>
-        <span class="marquee-text">كل احتياجاتك في مكان واحد — مجمدات • صوصات • جميع انواع العيش</span>
-        <span class="marquee-text">كل احتياجاتك في مكان واحد — مجمدات • صوصات • جميع انواع العيش</span>
+        <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
+        <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
+        <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
+        <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
       </div>
     </div>
 
@@ -1765,8 +1692,8 @@
     let selectedUnits = {};
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
     let deferredInstallPrompt = null;
-    let currentSlideIdx = 0;
-    let heroTimer = null;
+    let currentHeaderSlideIdx = 0;
+    let headerSliderTimer = null;
     let drawerToastTimer = null;
 
     function getCategoryIcon(catName) {
@@ -1780,29 +1707,21 @@
       return "🧊";
     }
 
-    function goToSlide(idx) {
-      const track = document.getElementById("heroSlidesTrack");
-      const dots = document.querySelectorAll("#heroDots .hero-dot");
+    function goToHeaderSlide(idx) {
+      const track = document.getElementById("headerSlidesTrack");
+      const dots = document.querySelectorAll("#headerDots .header-dot");
       if (!track || dots.length === 0) return;
       const total = dots.length;
-      currentSlideIdx = ((idx % total) + total) % total;
-      track.style.transform = `translateX(${currentSlideIdx * 100}%)`;
-      dots.forEach((d, i) => d.classList.toggle("active", i === currentSlideIdx));
+      currentHeaderSlideIdx = ((idx % total) + total) % total;
+      track.style.transform = `translateX(${currentHeaderSlideIdx * 100}%)`;
+      dots.forEach((d, i) => d.classList.toggle("active", i === currentHeaderSlideIdx));
     }
 
-    function startHeroSlider() {
-      if (heroTimer) clearInterval(heroTimer);
-      heroTimer = setInterval(() => {
-        goToSlide(currentSlideIdx + 1);
+    function startHeaderSlider() {
+      if (headerSliderTimer) clearInterval(headerSliderTimer);
+      headerSliderTimer = setInterval(() => {
+        goToHeaderSlide(currentHeaderSlideIdx + 1);
       }, 3600);
-    }
-
-    function selectCategoryFromBanner(catName) {
-      const exists = allProducts.some((p) => p.category === catName);
-      selectedCategory = exists ? catName : "الكل";
-      renderCategories();
-      renderProducts();
-      document.getElementById("categoriesBar")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     function openSideDrawer() {
@@ -2949,7 +2868,7 @@
         applyUiSettings();
         loadCustomerData();
         loadProducts();
-        startHeroSlider();
+        startHeaderSlider();
         if (!isWholesaleUnlocked()) {
           document.getElementById("wholesaleAuthGate")?.classList.add("active");
         }
