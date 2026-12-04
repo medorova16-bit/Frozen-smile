@@ -1082,6 +1082,23 @@
       font-weight: 900;
     }
 
+    .drawer-inline-toast {
+      display: none;
+      width: 100%;
+      background: #eff6ff;
+      border: 1px solid var(--primary);
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .drawer-inline-toast.show {
+      display: block;
+    }
+
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1607,13 +1624,15 @@
           <span class="drawer-item-chevron">←</span>
         </button>
 
-        <button type="button" class="drawer-menu-item" onclick="closeSideDrawer(); forceRefreshSheet();">
+        <button type="button" class="drawer-menu-item" onclick="forceRefreshSheet()">
           <span class="drawer-item-left">
             <span>🔄</span>
             <span>تحديث الأسعار</span>
           </span>
           <span class="drawer-item-chevron">←</span>
         </button>
+
+        <div class="drawer-inline-toast" id="drawerPriceUpdatedMsg">تم تحديث السعر</div>
 
         <a class="drawer-menu-item" id="supportWhatsappBtn" href="https://wa.me/201288336007?text=السلام%20عليكم،%20لدي%20استفسار%20بخصوص%20المنتجات" target="_blank" rel="noopener noreferrer" onclick="closeSideDrawer();">
           <span class="drawer-item-left">
@@ -1955,7 +1974,7 @@
     let deferredInstallPrompt = null;
     let currentSlideIdx = 0;
     let heroTimer = null;
-    let ignoreNextPopState = false;
+    let drawerToastTimer = null;
 
     function goToSlide(idx) {
       const track = document.getElementById("heroSlidesTrack");
@@ -1992,6 +2011,8 @@
       const overlay = document.getElementById("sideDrawerOverlay");
       if (!overlay) return;
       overlay.classList.remove("open");
+      const toast = document.getElementById("drawerPriceUpdatedMsg");
+      if (toast) toast.classList.remove("show");
     }
 
     function closeSideDrawerOnBg(e) {
@@ -3013,9 +3034,20 @@
       applyUiSettings();
     }
 
+    function showDrawerPriceToast(text = "تم تحديث السعر") {
+      const toast = document.getElementById("drawerPriceUpdatedMsg");
+      if (!toast) return;
+      toast.textContent = text;
+      toast.classList.add("show");
+      if (drawerToastTimer) clearTimeout(drawerToastTimer);
+      drawerToastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 2400);
+    }
+
     async function forceRefreshSheet() {
       await loadProducts();
-      alert("تم تحديث قائمة الأسعار والأصناف من الشيت.");
+      showDrawerPriceToast("تم تحديث السعر");
     }
 
     function openSettingsModal() {
