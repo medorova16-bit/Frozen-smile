@@ -46,7 +46,6 @@
       min-height: 100vh;
     }
 
-    /* هيدر مستوحى من الشاشة الأولى في الصورة */
     .top-header {
       background:
         radial-gradient(circle at 85% 25%, rgba(125, 211, 252, 0.28), transparent 45%),
@@ -72,16 +71,9 @@
     .top-nav-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: 10px;
       margin-bottom: 10px;
-    }
-
-    .top-nav-start {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
     }
 
     .hamburger-btn {
@@ -116,7 +108,7 @@
       background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(125, 211, 252, 0.12) 100%);
       border: 1px solid rgba(186, 230, 253, 0.32);
       border-radius: 18px;
-      padding: 8px 12px;
+      padding: 9px 14px;
       margin-bottom: 11px;
       backdrop-filter: blur(6px);
     }
@@ -149,7 +141,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #e0f2fe;
     }
@@ -162,27 +154,6 @@
       padding: 1px 8px;
       border-radius: 999px;
       border: 1px solid rgba(255, 255, 255, 0.65);
-    }
-
-    .snowman-badge-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      padding: 4px 8px;
-      border-radius: 14px;
-      flex-shrink: 0;
-    }
-
-    .snowman-avatar-img {
-      width: 44px;
-      height: 44px;
-      border-radius: 11px;
-      object-fit: cover;
-      background: #ffffff;
-      border: 1.5px solid #bae6fd;
-      display: block;
     }
 
     .search-box {
@@ -222,7 +193,6 @@
       padding: 0 12px;
     }
 
-    /* شريط الأقسام بالأيقونات الثلجية الدائرية كما في الشاشة الأولى */
     .categories-bar {
       display: flex;
       gap: 10px;
@@ -292,7 +262,6 @@
       background: linear-gradient(180deg, #10b981 0%, #047857 100%);
     }
 
-    /* بانر متحرك */
     .hero-slider-wrap {
       margin-top: 8px;
       position: relative;
@@ -398,7 +367,6 @@
       background: #34d399;
     }
 
-    /* شريط متحرك */
     .marquee-strip {
       margin-top: 10px;
       background: linear-gradient(135deg, #041d29 0%, #0b525b 100%);
@@ -498,7 +466,6 @@
       white-space: nowrap;
     }
 
-    /* كروت الأصناف بأسلوب الشاشة الأولى */
     .products-list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -740,7 +707,6 @@
       opacity: 0.92;
     }
 
-    /* الشريط السفلي الثلجي المشابه للشاشة الأولى */
     .bottom-cart-bar {
       position: fixed;
       bottom: 10px;
@@ -816,7 +782,6 @@
       box-shadow: 0 4px 12px rgba(21, 128, 61, 0.4);
     }
 
-    /* القائمة الجانبية */
     .side-drawer-overlay {
       position: fixed;
       inset: 0;
@@ -916,7 +881,6 @@
       display: block;
     }
 
-    /* المودالات والسلة */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -1327,7 +1291,6 @@
       cursor: pointer;
     }
 
-    /* بوابة التفعيل */
     .auth-gate-overlay {
       position: fixed;
       inset: 0;
@@ -1576,19 +1539,15 @@
     </div>
   </div>
 
-  <!-- 1. الهيدر العلوي: تلات شرطات + لوجو Frozen Smile الثلجي + البحث -->
+  <!-- الهيدر العلوي -->
   <header class="top-header">
     <div class="header-inner">
       <div class="top-nav-row">
-        <div class="top-nav-start">
-          <button type="button" class="hamburger-btn" id="openDrawerBtn" onclick="openSideDrawer()" aria-label="فتح القائمة" title="القائمة">
-            <span class="hamburger-line"></span>
-            <span class="hamburger-line"></span>
-            <span class="hamburger-line"></span>
-          </button>
-          <span style="font-size:12px;font-weight:900;color:#bae6fd;">❄️ متجر الجملة الثلجي</span>
-        </div>
-        <span style="font-size:11px;font-weight:800;color:#a7f3d0;">توريد يومي</span>
+        <button type="button" class="hamburger-btn" id="openDrawerBtn" onclick="openSideDrawer()" aria-label="فتح القائمة" title="القائمة">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </button>
       </div>
 
       <div class="snow-hero-banner">
@@ -1598,10 +1557,6 @@
             <span>فروزن سمايل</span>
             <span class="snow-wholesale-pill">للجملة</span>
           </div>
-        </div>
-        <div class="snowman-badge-wrap">
-          <img src="./icon-512.png" alt="Frozen Smile" class="snowman-avatar-img" onerror="this.src='./111.jpeg'; this.onerror=null;" />
-          <span style="font-size:22px;">⛄</span>
         </div>
       </div>
 
@@ -1614,10 +1569,8 @@
   </header>
 
   <div class="container">
-    <!-- 2. أيقونات الأقسام الثلجية الدائرية -->
     <div class="categories-bar" id="categoriesBar"></div>
 
-    <!-- 3. بانر متحرك -->
     <div class="hero-slider-wrap" id="heroSliderWrap">
       <div class="hero-slides-track" id="heroSlidesTrack">
         <div class="hero-slide" onclick="window.open('https://wa.me/201065759613?text=السلام%20عليكم،%20ممكن%20اعرف%20عرض%20اليوم؟', '_blank', 'noopener,noreferrer')">
@@ -1661,7 +1614,6 @@
       </div>
     </div>
 
-    <!-- 4. الشريط المتحرك -->
     <div class="marquee-strip" aria-label="شريط الإعلانات المتحرك">
       <div class="marquee-track">
         <span class="marquee-text">كل احتياجاتك في مكان واحد — مجمدات • صوصات • جميع انواع العيش</span>
@@ -1689,13 +1641,11 @@
       <div class="currency-tag">الأسعار بالجنيه المصري</div>
     </div>
 
-    <!-- 5. الأصناف -->
     <div class="products-list" id="productsList">
       <div class="status-msg">جاري تحميل الأصناف...</div>
     </div>
   </div>
 
-  <!-- الشريط السفلي -->
   <div class="bottom-cart-bar">
     <div class="cart-summary-info">
       <span class="cart-big-icon">🛒</span>
@@ -2300,7 +2250,7 @@
         }
 
         right.append(imgWrap, info);
-        card.appendChild(right);
+        card.append(right);
         listEl.appendChild(card);
       });
     }
