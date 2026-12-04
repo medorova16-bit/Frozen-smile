@@ -223,10 +223,45 @@
       padding: 0 12px;
     }
 
-    /* شريط الأقسام بأيقونات أصغر ومتناسقة */
+    /* شريط الإعلانات المتحرك تحت الهيدر الكبير */
+    .marquee-strip {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #041d29 0%, #0b525b 100%);
+      color: #ffffff;
+      border-radius: 13px;
+      padding: 8px 12px;
+      overflow: hidden;
+      border: 1px solid rgba(165, 243, 252, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 38s linear infinite;
+    }
+
+    .marquee-strip:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-text {
+      font-size: 12px;
+      font-weight: 800;
+      color: #a7f3d0;
+      white-space: nowrap;
+      padding-left: 44px;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+
+    /* شريط الأقسام موسّع قليلاً وواضح على سطرين */
     .categories-bar {
       display: flex;
-      gap: 8px;
+      gap: 9px;
       overflow-x: auto;
       padding: 10px 2px 6px;
       scrollbar-width: none;
@@ -237,17 +272,18 @@
     }
 
     .cat-icon-card {
-      min-width: 60px;
+      min-width: 82px;
+      min-height: 70px;
       background: linear-gradient(180deg, #ffffff 0%, #dff4f7 100%);
       color: #082534;
       border: 1.5px solid #8ad4de;
-      border-radius: 14px;
-      padding: 6px 5px;
+      border-radius: 15px;
+      padding: 7px 6px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
+      gap: 4px;
       cursor: pointer;
       flex-shrink: 0;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
@@ -259,28 +295,31 @@
     }
 
     .cat-icon-bubble {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
       color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 15px;
       box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.6), 0 2px 5px rgba(2, 132, 199, 0.35);
       border: 1.5px solid #e0f2fe;
+      flex-shrink: 0;
     }
 
     .cat-icon-label {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 900;
-      line-height: 1.15;
+      line-height: 1.2;
       text-align: center;
-      max-width: 58px;
-      white-space: nowrap;
+      max-width: 76px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
       overflow: hidden;
-      text-overflow: ellipsis;
+      word-break: break-word;
     }
 
     .cat-icon-card.active {
@@ -291,39 +330,6 @@
 
     .cat-icon-card.active .cat-icon-bubble {
       background: linear-gradient(180deg, #10b981 0%, #047857 100%);
-    }
-
-    .marquee-strip {
-      margin-top: 8px;
-      background: linear-gradient(135deg, #041d29 0%, #0b525b 100%);
-      color: #ffffff;
-      border-radius: 13px;
-      padding: 7px 12px;
-      overflow: hidden;
-      border: 1px solid rgba(165, 243, 252, 0.25);
-    }
-
-    .marquee-track {
-      display: flex;
-      width: max-content;
-      animation: marqueeScroll 22s linear infinite;
-    }
-
-    .marquee-strip:hover .marquee-track {
-      animation-play-state: paused;
-    }
-
-    .marquee-text {
-      font-size: 11.5px;
-      font-weight: 800;
-      color: #a7f3d0;
-      white-space: nowrap;
-      padding-left: 36px;
-    }
-
-    @keyframes marqueeScroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(50%); }
     }
 
     .controls-toolbar {
@@ -1524,8 +1530,6 @@
   </header>
 
   <div class="container">
-    <div class="categories-bar" id="categoriesBar"></div>
-
     <div class="marquee-strip" aria-label="شريط الإعلانات المتحرك">
       <div class="marquee-track">
         <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
@@ -1534,6 +1538,8 @@
         <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
       </div>
     </div>
+
+    <div class="categories-bar" id="categoriesBar"></div>
 
     <div class="controls-toolbar">
       <button type="button" class="avail-only-chip" id="availOnlyBtn" onclick="toggleAvailableOnly()">
