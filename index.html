@@ -752,30 +752,6 @@
       justify-content: center;
     }
 
-    .zones-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
-    .zone-chip {
-      background: #fff;
-      color: #334155;
-      border: 1px solid #cbd5e1;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .zone-chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
     .repeat-order-banner {
       background: #eff6ff;
       border: 1px solid #bfdbfe;
@@ -1548,13 +1524,6 @@
         <div class="form-group">
           <label for="custAddress">العنوان بالتفصيل *</label>
           <input type="text" id="custAddress" placeholder="المدينة / القرية / أقرب علامة مميزة" oninput="saveCustomerData()" />
-          <div class="zones-row" id="deliveryZonesRow">
-            <button type="button" class="zone-chip" onclick="selectDeliveryZone('الكشح', this)">الكشح</button>
-            <button type="button" class="zone-chip" onclick="selectDeliveryZone('دير النغاميش', this)">دير النغاميش</button>
-            <button type="button" class="zone-chip" onclick="selectDeliveryZone('الخيام', this)">الخيام</button>
-            <button type="button" class="zone-chip" onclick="selectDeliveryZone('دار السلام', this)">دار السلام</button>
-            <button type="button" class="zone-chip" onclick="selectDeliveryZone('النغاميش', this)">النغاميش</button>
-          </div>
         </div>
         <div class="form-group">
           <label for="custNotes">ملاحظات إضافية (اختياري)</label>
@@ -1571,7 +1540,7 @@
       </div>
 
       <div class="total-box">
-        <span>الإجمالي النهائي:</span>
+        <span>إجمالي الطلب:</span>
         <span id="modalTotalAmount">0 ج</span>
       </div>
 
@@ -1583,7 +1552,7 @@
         <button class="clear-cart-btn" type="button" onclick="clearCart()">تفريغ</button>
         <button class="copy-order-btn" type="button" onclick="copyOrderText()">نسخ</button>
         <button class="whatsapp-send-btn" type="button" onclick="sendOrderToWhatsApp()">
-          <span>إرسال واتساب</span>
+          <span>تأكيد الطلب</span>
           <span>📲</span>
         </button>
       </div>
@@ -2549,21 +2518,6 @@
       }
     }
 
-    function selectDeliveryZone(zoneName, btnEl) {
-      const addrInput = document.getElementById("custAddress");
-      if (!addrInput) return;
-      const current = addrInput.value.trim();
-      if (!current) {
-        addrInput.value = `${zoneName} - `;
-      } else if (!current.includes(zoneName)) {
-        addrInput.value = `${zoneName}، ${current}`;
-      }
-      document.querySelectorAll(".zone-chip").forEach((c) => c.classList.remove("active"));
-      if (btnEl) btnEl.classList.add("active");
-      saveCustomerData();
-      addrInput.focus();
-    }
-
     function saveLastOrderSnapshot() {
       try {
         const items = Object.values(cart);
@@ -2651,7 +2605,7 @@
       });
 
       lines.push("────────────────────");
-      lines.push(`💰 *الإجمالي النهائي:* ${formatPrice(total)} ج`);
+      lines.push(`💰 *إجمالي الطلب:* ${formatPrice(total)} ج`);
       return lines.join("\n");
     }
 
