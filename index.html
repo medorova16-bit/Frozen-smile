@@ -46,31 +46,6 @@
       min-height: 100vh;
     }
 
-    .quick-add-toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-14px);
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
-      color: #ffffff;
-      border: 1.5px solid #a7f3d0;
-      border-radius: 999px;
-      padding: 6px 18px;
-      font-size: 12.5px;
-      font-weight: 900;
-      z-index: 200;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      white-space: nowrap;
-    }
-
-    .quick-add-toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
     .top-header {
       background: var(--header-grad);
       color: #fff;
@@ -440,7 +415,7 @@
       border: 2px solid #8ad4de;
       color: var(--text-main);
       text-align: center;
-      transition: transform 0.14s ease;
+      transition: transform 0.14s ease, border-color 0.2s ease;
     }
 
     .product-card:active {
@@ -529,6 +504,7 @@
     }
 
     .unit-option-box {
+      position: relative;
       border-radius: 12px;
       padding: 5.5px 6px;
       display: flex;
@@ -536,11 +512,7 @@
       justify-content: space-between;
       gap: 4px;
       width: 100%;
-      transition: transform 0.12s ease;
-    }
-
-    .unit-option-box.added-flash {
-      transform: scale(0.97);
+      transition: transform 0.14s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
     .unit-option-box.unit-piece {
@@ -551,6 +523,12 @@
     .unit-option-box.unit-carton {
       background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
       border: 1.5px solid #fcd34d;
+    }
+
+    .unit-option-box.just-added-row {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+      border-color: #10b981 !important;
+      transform: scale(0.985);
     }
 
     .unit-option-price {
@@ -589,6 +567,24 @@
       color: #92400e;
     }
 
+    .card-added-badge {
+      background: #059669;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 900;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+      line-height: 1.25;
+      box-shadow: 0 2px 5px rgba(5, 150, 105, 0.35);
+      animation: badgePop 0.16s ease-out;
+    }
+
+    @keyframes badgePop {
+      from { transform: scale(0.82); opacity: 0.4; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
     .unit-add-btn {
       width: 25px;
       height: 25px;
@@ -603,6 +599,7 @@
       cursor: pointer;
       line-height: 1;
       flex-shrink: 0;
+      transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
     }
 
     .unit-option-box.unit-piece .unit-add-btn {
@@ -613,6 +610,13 @@
     .unit-option-box.unit-carton .unit-add-btn {
       background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
       box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
+    }
+
+    .unit-add-btn.added-state {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%) !important;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32), 0 3px 8px rgba(4, 120, 87, 0.45) !important;
+      font-size: 13px;
+      transform: scale(1.08);
     }
 
     .unit-add-btn:disabled {
@@ -1369,8 +1373,6 @@
 </head>
 <body>
 
-  <div class="quick-add-toast" id="quickAddToast" aria-live="polite">تم الإضافة</div>
-
   <div class="auth-gate-overlay" id="wholesaleAuthGate" aria-modal="true" role="dialog">
     <div class="auth-gate-card">
       <img src="./icon-512.png" alt="FROZEN SMILE" class="auth-gate-logo" onerror="this.src='./111.jpeg';this.onerror=null;" />
@@ -1458,14 +1460,6 @@
           <span class="drawer-item-left">
             <span>📤</span>
             <span>مشاركة التطبيق</span>
-          </span>
-          <span>←</span>
-        </button>
-
-        <button type="button" class="drawer-menu-item" onclick="closeSideDrawer(); shareCatalogLink();">
-          <span class="drawer-item-left">
-            <span>🔗</span>
-            <span>مشاركة رابط التطبيق</span>
           </span>
           <span>←</span>
         </button>
@@ -1715,16 +1709,44 @@
     let currentHeaderSlideIdx = 0;
     let headerSliderTimer = null;
     let drawerToastTimer = null;
-    let quickAddToastTimer = null;
+    const cardAddedTimers = new Map();
 
-    function showQuickAddedToast() {
-      const toast = document.getElementById("quickAddToast");
-      if (!toast) return;
-      toast.classList.add("show");
-      if (quickAddToastTimer) clearTimeout(quickAddToastTimer);
-      quickAddToastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 750);
+    function triggerCardAddedFeedback(btnEl, boxEl) {
+      if (!btnEl) return;
+      const key = `${btnEl.dataset.prodId || ""}__${btnEl.dataset.unitType || ""}`;
+      if (cardAddedTimers.has(key)) {
+        clearTimeout(cardAddedTimers.get(key));
+      }
+
+      btnEl.classList.add("added-state");
+      btnEl.textContent = "✓";
+      if (boxEl) {
+        boxEl.classList.add("just-added-row");
+        let badge = boxEl.querySelector(".card-added-badge");
+        if (!badge) {
+          badge = document.createElement("span");
+          badge.className = "card-added-badge";
+          badge.textContent = "تم الإضافة";
+          const labelEl = boxEl.querySelector(".unit-option-label");
+          if (labelEl) labelEl.after(badge);
+          else boxEl.appendChild(badge);
+        } else {
+          badge.textContent = "تم الإضافة";
+        }
+      }
+
+      const timer = setTimeout(() => {
+        btnEl.classList.remove("added-state");
+        btnEl.textContent = "+";
+        if (boxEl) {
+          boxEl.classList.remove("just-added-row");
+          const existingBadge = boxEl.querySelector(".card-added-badge");
+          if (existingBadge) existingBadge.remove();
+        }
+        cardAddedTimers.delete(key);
+      }, 950);
+
+      cardAddedTimers.set(key, timer);
     }
 
     function getCategoryIcon(catName) {
@@ -2208,17 +2230,15 @@
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "unit-add-btn";
+      addBtn.dataset.prodId = String(product.id);
+      addBtn.dataset.unitType = String(unit);
       addBtn.disabled = !isAvail;
       addBtn.textContent = "+";
       addBtn.onclick = () => {
         if (!isAvail) return;
         const added = updateCartQty(product, unit, 1);
         if (added) {
-          showQuickAddedToast();
-          if (parentBox) {
-            parentBox.classList.add("added-flash");
-            setTimeout(() => parentBox.classList.remove("added-flash"), 140);
-          }
+          triggerCardAddedFeedback(addBtn, parentBox);
         }
       };
       return addBtn;
