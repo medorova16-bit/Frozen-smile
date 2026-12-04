@@ -833,47 +833,57 @@
       right: 12px;
       max-width: 656px;
       margin: 0 auto;
-      background: var(--footer-bg);
+      background: linear-gradient(135deg, var(--footer-bg) 0%, var(--primary-dark) 100%);
       color: #fff;
-      border-radius: 18px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       z-index: 90;
-      box-shadow: 0 10px 26px rgba(15, 38, 71, 0.35);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.34), 0 2px 6px rgba(15, 23, 42, 0.18);
     }
 
     .cart-summary-info {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 12px;
+      gap: 9px;
+      font-size: 13px;
       font-weight: 900;
       min-width: 0;
       flex: 1;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 11px;
+      border-radius: 14px;
     }
 
     #bottomCartText {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      color: #ffd166;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: 0.1px;
     }
 
     .cart-big-icon {
-      font-size: 24px;
+      font-size: 21px;
       line-height: 1;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transform: scale(1.15);
+      flex-shrink: 0;
     }
 
     .bottom-cart-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .cart-wa-quick-btn {
@@ -882,7 +892,7 @@
       border-radius: 13px;
       background: #25D366;
       color: #fff;
-      border: none;
+      border: 1.5px solid rgba(255, 255, 255, 0.55);
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -897,11 +907,11 @@
     }
 
     .review-order-btn {
-      background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+      background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
       color: var(--primary-dark);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      padding: 9px 15px;
-      border-radius: 13px;
+      border: 1.5px solid rgba(255, 255, 255, 0.9);
+      padding: 9px 16px;
+      border-radius: 14px;
       font-size: 13.5px;
       font-weight: 900;
       cursor: pointer;
@@ -909,8 +919,8 @@
       align-items: center;
       gap: 7px;
       white-space: nowrap;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-      transition: transform 0.15s ease;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
     .review-order-btn:active {
@@ -921,9 +931,9 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 20px;
-      height: 20px;
-      border-radius: 6px;
+      width: 21px;
+      height: 21px;
+      border-radius: 7px;
       background: rgba(16, 75, 148, 0.12);
       color: var(--primary-dark);
       font-size: 13px;
@@ -949,11 +959,12 @@
       width: 100%;
       max-width: 600px;
       max-height: 92vh;
-      border-top-left-radius: 24px;
-      border-top-right-radius: 24px;
-      padding: 14px 14px 20px;
+      border-top-left-radius: 26px;
+      border-top-right-radius: 26px;
+      padding: 16px 15px 22px;
       overflow-y: auto;
       animation: slideUp 0.25s ease-out;
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.22);
     }
 
     @keyframes slideUp {
@@ -972,7 +983,8 @@
 
     .modal-title {
       font-size: 17px;
-      font-weight: 800;
+      font-weight: 900;
+      color: var(--primary-dark);
     }
 
     .close-modal {
@@ -997,11 +1009,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: #ffffff;
-      padding: 8px 10px;
-      border-radius: 14px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      padding: 9px 11px;
+      border-radius: 16px;
       border: 1px solid #e2e8f0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
 
     .cart-item-side-actions {
@@ -1036,28 +1048,28 @@
     }
 
     .cart-item-title {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 900;
-      line-height: 1.3;
+      line-height: 1.32;
       color: #0f172a;
       word-break: break-word;
     }
 
     .cart-item-meta {
-      font-size: 11.5px;
-      font-weight: 800;
+      font-size: 12px;
+      font-weight: 900;
       color: var(--primary-dark);
       line-height: 1.35;
-      margin-top: 3px;
+      margin-top: 4px;
       white-space: nowrap;
     }
 
     .customer-form {
       background: #f8fafc;
-      padding: 10px 12px;
-      border-radius: 14px;
+      padding: 12px 13px;
+      border-radius: 16px;
       border: 1px solid var(--border-light);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .form-heading {
@@ -1096,12 +1108,13 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 14px;
-      background: #eff6ff;
-      border-radius: 12px;
-      margin-bottom: 14px;
-      font-weight: 800;
-      font-size: 16px;
+      padding: 13px 15px;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      font-weight: 900;
+      font-size: 16.5px;
       color: var(--primary-dark);
     }
 
@@ -1507,7 +1520,7 @@
         <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true" style="display:block;flex-shrink:0;"><path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.96L0 24l6.3-1.65a11.84 11.84 0 0 0 5.76 1.47h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.44zm-8.46 18.33h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.83 9.83 0 0 1-1.51-5.25c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.99c0 5.45-4.43 9.88-9.87 9.88zm5.42-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35z"/></svg>
       </button>
       <button class="review-order-btn" type="button" onclick="openCartModal()">
-        <span>مراجعة الطلب</span>
+        <span>سلتي</span>
         <span class="review-order-arrow">←</span>
       </button>
     </div>
@@ -1516,7 +1529,7 @@
   <div class="modal-overlay" id="cartModal" onclick="closeModalOnBg(event)">
     <div class="modal-sheet">
       <div class="modal-header">
-        <div class="modal-title">مراجعة الطلب وإرساله</div>
+        <div class="modal-title">سلتي</div>
         <button class="close-modal" type="button" onclick="closeCartModal()">✕</button>
       </div>
 
