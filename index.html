@@ -406,16 +406,16 @@
     }
 
     .product-card {
-      background: linear-gradient(180deg, #f3fbfc 0%, #dcf2f5 100%);
+      background: linear-gradient(180deg, #ffffff 0%, #e7f6f8 100%);
       border-radius: 20px;
       padding: 9px;
       height: 100%;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 8px;
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-      border: 2px solid #7ecbd6;
+      gap: 7px;
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      border: 2px solid #8ad4de;
       color: var(--text-main);
       text-align: center;
       transition: transform 0.14s ease, border-color 0.15s ease;
@@ -426,8 +426,8 @@
     }
 
     .product-card.in-cart {
-      border-color: #34d399;
-      box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45), 0 12px 24px rgba(0, 0, 0, 0.35);
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35), 0 12px 24px rgba(0, 0, 0, 0.35);
     }
 
     .product-right {
@@ -442,13 +442,13 @@
     .product-img-wrap {
       width: 100%;
       aspect-ratio: 4 / 3;
-      max-height: 126px;
+      max-height: 122px;
       border-radius: 14px;
       background: #ffffff;
-      border: 1.5px solid #9ad8df;
+      border: 1.5px solid #bae6fd;
       overflow: hidden;
       flex-shrink: 0;
-      box-shadow: 0 3px 8px rgba(8, 37, 52, 0.12);
+      box-shadow: 0 3px 8px rgba(8, 37, 52, 0.1);
     }
 
     .product-img-wrap img {
@@ -474,17 +474,19 @@
       align-items: center;
       gap: 4px;
       width: 100%;
+      padding: 2px 2px 0;
     }
 
     .product-name {
-      font-size: 13px;
+      font-size: 13.5px;
       font-weight: 900;
-      color: #072535;
-      line-height: 1.3;
+      color: #052333;
+      line-height: 1.32;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      word-break: break-word;
     }
 
     .out-of-stock-badge {
@@ -501,49 +503,79 @@
       line-height: 1.3;
     }
 
+    /* خيار القطعة والكرتونة بألوان مختلفة وواضحة لكل نوع */
     .unit-options-grid {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
       width: 100%;
       margin-top: auto;
     }
 
     .unit-option-box {
-      background: rgba(255, 255, 255, 0.85);
-      border: 1px solid #9ad8df;
       border-radius: 12px;
-      padding: 5px 6px;
+      padding: 5.5px 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 4px;
       width: 100%;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    /* لون مختلف لصف القطعة (أزرق سماوي هادئ) */
+    .unit-option-box.unit-piece {
+      background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+      border: 1.5px solid #7dd3fc;
+    }
+
+    /* لون مختلف لصف الكرتونة (ذهبي/كهرماني دافئ لتمييز الجملة) */
+    .unit-option-box.unit-carton {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #fcd34d;
     }
 
     .unit-option-box.active-unit {
-      background: #ecfdf5;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
       border-color: #10b981;
     }
 
     .unit-option-price {
-      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
       color: #ffffff;
       padding: 2.5px 7px;
       border-radius: 9px;
       font-size: 10.5px;
       font-weight: 900;
       white-space: nowrap;
+    }
+
+    /* شارة سعر القطعة (أزرق/تيل) */
+    .unit-option-box.unit-piece .unit-option-price {
+      background: linear-gradient(180deg, #0ea5e9 0%, #0369a1 100%);
+      box-shadow: 0 2px 5px rgba(3, 105, 161, 0.28);
+    }
+
+    /* شارة سعر الكرتونة (أخضر زمردي غامق) */
+    .unit-option-box.unit-carton .unit-option-price {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
       box-shadow: 0 2px 5px rgba(4, 120, 87, 0.28);
     }
 
     .unit-option-label {
-      font-size: 10px;
-      font-weight: 800;
-      color: #1e3a5f;
+      font-size: 10.5px;
+      font-weight: 900;
       white-space: nowrap;
       flex: 1;
       text-align: center;
+      line-height: 1.15;
+    }
+
+    .unit-option-box.unit-piece .unit-option-label {
+      color: #075985;
+    }
+
+    .unit-option-box.unit-carton .unit-option-label {
+      color: #92400e;
     }
 
     .unit-add-btn {
@@ -551,7 +583,6 @@
       height: 25px;
       border-radius: 50%;
       border: 1.5px solid #ffffff;
-      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
       color: #fff;
       font-size: 16px;
       font-weight: 900;
@@ -561,11 +592,21 @@
       cursor: pointer;
       line-height: 1;
       flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.35);
+    }
+
+    .unit-option-box.unit-piece .unit-add-btn {
+      background: linear-gradient(180deg, #0284c7 0%, #075985 100%);
+      box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+    }
+
+    .unit-option-box.unit-carton .unit-add-btn {
+      background: linear-gradient(180deg, #d97706 0%, #92400e 100%);
+      box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
     }
 
     .unit-add-btn:disabled {
       background: #cbd5e1;
+      box-shadow: none;
       cursor: not-allowed;
     }
 
@@ -576,7 +617,7 @@
       width: 64px;
       gap: 2px;
       background: #ffffff;
-      border: 1px solid #0284c7;
+      border: 1.5px solid #10b981;
       padding: 1.5px;
       border-radius: 999px;
       flex-shrink: 0;
@@ -587,7 +628,7 @@
       height: 20px;
       border-radius: 50%;
       border: none;
-      background: #0284c7;
+      background: #10b981;
       color: #fff;
       font-size: 13px;
       font-weight: 900;
@@ -2134,7 +2175,8 @@
           const optBox = document.createElement("div");
           const optKey = getCartKey(p.id, opt.unit);
           const optQty = cart[optKey]?.qty || 0;
-          optBox.className = "unit-option-box" + (optQty > 0 ? " active-unit" : "");
+          const unitToneClass = opt.unit === "carton" ? "unit-carton" : "unit-piece";
+          optBox.className = `unit-option-box ${unitToneClass}` + (optQty > 0 ? " active-unit" : "");
           optBox.dataset.unitBox = opt.unit;
 
           const optPrice = document.createElement("div");
