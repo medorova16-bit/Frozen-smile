@@ -438,12 +438,12 @@
       background: #f8fafc;
       border: 1px solid #e2e8f0;
       border-radius: 11px;
-      padding: 6px 8px;
+      padding: 5px 6px;
       display: flex;
       flex-direction: row;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       width: 100%;
       min-width: 0;
     }
@@ -456,23 +456,36 @@
     .unit-option-price {
       background: var(--primary);
       color: #ffffff;
-      padding: 3px 10px;
+      padding: 2px 7px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 900;
       line-height: 1.3;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
+    .unit-option-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #334155;
+      line-height: 1.25;
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .unit-add-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       border: none;
       background: var(--primary);
       color: #fff;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
@@ -493,23 +506,23 @@
       display: inline-flex;
       align-items: center;
       justify-content: space-between;
-      width: 78px;
+      width: 68px;
       gap: 2px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       padding: 2px;
-      border-radius: 9px;
+      border-radius: 8px;
       flex-shrink: 0;
     }
 
     .unit-qty-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 7px;
+      width: 21px;
+      height: 22px;
+      border-radius: 6px;
       border: none;
       background: var(--primary);
       color: #fff;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
       display: inline-flex;
@@ -527,11 +540,11 @@
     .unit-qty-val {
       flex: 1;
       text-align: center;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 900;
       color: #0f172a;
       line-height: 1;
-      min-width: 16px;
+      min-width: 14px;
     }
 
     .stock-info-line {
@@ -1985,12 +1998,14 @@
         if (p.unitPrice > 0) {
           optionsList.push({
             unit: "unit",
+            label: "قطعة",
             price: p.unitPrice
           });
         }
         if (p.cartonPrice > 0) {
           optionsList.push({
             unit: "carton",
+            label: p.cartonQty > 0 ? `كرتونة (${p.cartonQty})` : "كرتونة",
             price: p.cartonPrice
           });
         }
@@ -2009,7 +2024,11 @@
           optPrice.className = "unit-option-price";
           optPrice.textContent = `${formatPrice(opt.price)} ج`;
 
-          optBox.append(optPrice, buildUnitActionNode(p, opt.unit));
+          const optLabel = document.createElement("div");
+          optLabel.className = "unit-option-label";
+          optLabel.textContent = opt.label;
+
+          optBox.append(optPrice, optLabel, buildUnitActionNode(p, opt.unit));
           unitGrid.appendChild(optBox);
         });
 
@@ -2144,7 +2163,7 @@
           name: product.name,
           image: product.image || "",
           unit,
-          unitLabel: unit === "carton" ? (product.cartonQty > 0 ? `كرتونة (${product.cartonQty})` : "كرتونة") : "",
+          unitLabel: unit === "carton" ? (product.cartonQty > 0 ? `كرتونة (${product.cartonQty})` : "كرتونة") : "قطعة",
           price,
           qty: nextQty
         };
