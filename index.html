@@ -525,12 +525,6 @@
       border: 1.5px solid #fcd34d;
     }
 
-    .unit-option-box.just-added-row {
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
-      border-color: #10b981 !important;
-      transform: scale(0.985);
-    }
-
     .unit-option-price {
       color: #ffffff;
       padding: 2.5px 7px;
@@ -567,24 +561,6 @@
       color: #92400e;
     }
 
-    .card-added-badge {
-      background: #059669;
-      color: #ffffff;
-      font-size: 9.5px;
-      font-weight: 900;
-      padding: 1.5px 6px;
-      border-radius: 999px;
-      white-space: nowrap;
-      line-height: 1.25;
-      box-shadow: 0 2px 5px rgba(5, 150, 105, 0.35);
-      animation: badgePop 0.16s ease-out;
-    }
-
-    @keyframes badgePop {
-      from { transform: scale(0.82); opacity: 0.4; }
-      to { transform: scale(1); opacity: 1; }
-    }
-
     .unit-add-btn {
       width: 25px;
       height: 25px;
@@ -599,7 +575,7 @@
       cursor: pointer;
       line-height: 1;
       flex-shrink: 0;
-      transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+      transition: transform 0.14s ease, box-shadow 0.18s ease;
     }
 
     .unit-option-box.unit-piece .unit-add-btn {
@@ -612,17 +588,50 @@
       box-shadow: 0 2px 6px rgba(217, 119, 6, 0.35);
     }
 
-    .unit-add-btn.added-state {
-      background: linear-gradient(180deg, #10b981 0%, #047857 100%) !important;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.32), 0 3px 8px rgba(4, 120, 87, 0.45) !important;
-      font-size: 13px;
-      transform: scale(1.08);
-    }
-
     .unit-add-btn:disabled {
       background: #cbd5e1;
       box-shadow: none;
       cursor: not-allowed;
+    }
+
+    .unit-qty-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #ffffff;
+      border: 1px solid #bae6fd;
+      border-radius: 9px;
+      padding: 1.5px;
+      flex-shrink: 0;
+    }
+
+    .unit-qty-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: none;
+      background: #0284c7;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    .unit-qty-btn.minus {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .unit-qty-val {
+      min-width: 17px;
+      text-align: center;
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--text-main);
     }
 
     .stock-info-line {
@@ -1709,45 +1718,6 @@
     let currentHeaderSlideIdx = 0;
     let headerSliderTimer = null;
     let drawerToastTimer = null;
-    const cardAddedTimers = new Map();
-
-    function triggerCardAddedFeedback(btnEl, boxEl) {
-      if (!btnEl) return;
-      const key = `${btnEl.dataset.prodId || ""}__${btnEl.dataset.unitType || ""}`;
-      if (cardAddedTimers.has(key)) {
-        clearTimeout(cardAddedTimers.get(key));
-      }
-
-      btnEl.classList.add("added-state");
-      btnEl.textContent = "✓";
-      if (boxEl) {
-        boxEl.classList.add("just-added-row");
-        let badge = boxEl.querySelector(".card-added-badge");
-        if (!badge) {
-          badge = document.createElement("span");
-          badge.className = "card-added-badge";
-          badge.textContent = "تم الإضافة";
-          const labelEl = boxEl.querySelector(".unit-option-label");
-          if (labelEl) labelEl.after(badge);
-          else boxEl.appendChild(badge);
-        } else {
-          badge.textContent = "تم الإضافة";
-        }
-      }
-
-      const timer = setTimeout(() => {
-        btnEl.classList.remove("added-state");
-        btnEl.textContent = "+";
-        if (boxEl) {
-          boxEl.classList.remove("just-added-row");
-          const existingBadge = boxEl.querySelector(".card-added-badge");
-          if (existingBadge) existingBadge.remove();
-        }
-        cardAddedTimers.delete(key);
-      }, 950);
-
-      cardAddedTimers.set(key, timer);
-    }
 
     function getCategoryIcon(catName) {
       const s = String(catName || "").toLowerCase();
@@ -2205,7 +2175,7 @@
           optLabel.className = "unit-option-label";
           optLabel.textContent = opt.label;
 
-          optBox.append(optPrice, optLabel, buildUnitActionNode(p, opt.unit, optBox));
+          optBox.append(optPrice, optLabel, buildUnitActionNode(p, opt.unit));
           unitGrid.appendChild(optBox);
         });
 
@@ -2225,21 +2195,43 @@
       });
     }
 
-    function buildUnitActionNode(product, unit, parentBox = null) {
+    function buildUnitActionNode(product, unit) {
       const isAvail = product.available !== false;
+      const key = getCartKey(product.id, unit);
+      const qtyInCart = cart[key]?.qty || 0;
+
+      if (qtyInCart > 0 && isAvail) {
+        const ctrls = document.createElement("div");
+        ctrls.className = "unit-qty-controls";
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "unit-qty-btn";
+        plusBtn.textContent = "+";
+        plusBtn.onclick = () => updateCartQty(product, unit, 1);
+
+        const qtySpan = document.createElement("span");
+        qtySpan.className = "unit-qty-val";
+        qtySpan.textContent = qtyInCart;
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "unit-qty-btn minus";
+        minusBtn.textContent = "−";
+        minusBtn.onclick = () => updateCartQty(product, unit, -1);
+
+        ctrls.append(plusBtn, qtySpan, minusBtn);
+        return ctrls;
+      }
+
       const addBtn = document.createElement("button");
       addBtn.type = "button";
       addBtn.className = "unit-add-btn";
-      addBtn.dataset.prodId = String(product.id);
-      addBtn.dataset.unitType = String(unit);
       addBtn.disabled = !isAvail;
       addBtn.textContent = "+";
       addBtn.onclick = () => {
         if (!isAvail) return;
-        const added = updateCartQty(product, unit, 1);
-        if (added) {
-          triggerCardAddedFeedback(addBtn, parentBox);
-        }
+        updateCartQty(product, unit, 1);
       };
       return addBtn;
     }
@@ -2256,7 +2248,7 @@
         return;
       }
       const currentAction = box.querySelector(".unit-add-btn, .unit-qty-controls");
-      const nextNode = buildUnitActionNode(product, unit, box);
+      const nextNode = buildUnitActionNode(product, unit);
       if (currentAction) currentAction.replaceWith(nextNode);
       else box.appendChild(nextNode);
     }
