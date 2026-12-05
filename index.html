@@ -1805,6 +1805,51 @@
       color: #475569;
       text-align: right;
     }
+    .auth-relogin-badge-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 15px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: right;
+    }
+    .auth-relogin-user-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .auth-relogin-user-name {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .auth-relogin-user-phone {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .auth-switch-reg-btn {
+      background: var(--card-bg);
+      color: var(--primary-dark);
+      border: 1px solid var(--border-light);
+      border-radius: 11px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .auth-registration-block.hidden-for-relogin {
+      display: none;
+    }
     .auth-field {
       text-align: right;
     }
@@ -1909,44 +1954,54 @@
     <div class="auth-gate-card">
       <img src="./icon-512.png" alt="FROZEN SMILE" class="auth-gate-logo" onerror="this.src='./111.jpeg';this.onerror=null;" />
       <div class="auth-gate-title">FROZEN SMILE للجملة</div>
-      <div class="auth-sub-heading">سجل بياناتك مرة واحدة لاستلام كود التفعيل</div>
+      <div class="auth-sub-heading" id="gateSubHeading">سجل بياناتك مرة واحدة لاستلام كود التفعيل</div>
 
-      <div class="auth-field">
-        <label for="gateNameInput">الاسم بالكامل *</label>
-        <input type="text" id="gateNameInput" placeholder="اكتب اسمك..." autocomplete="off" oninput="syncProfileFromGate()" />
-      </div>
-
-      <div class="auth-field">
-        <label for="gatePhoneInput">رقم الهاتف / واتساب *</label>
-        <input type="tel" id="gatePhoneInput" placeholder="مثال: 010xxxxxxxx" autocomplete="off" oninput="syncProfileFromGate()" />
-      </div>
-
-      <div class="auth-field">
-        <label for="gateAddressInput">العنوان بالتفصيل *</label>
-        <input type="text" id="gateAddressInput" placeholder="المدينة / القرية / أقرب علامة مميزة" autocomplete="off" oninput="syncProfileFromGate()" />
-        <div class="zones-row" id="gateZonesRow">
-          <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'الكشح', this)">الكشح</button>
-          <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'دير النغاميش', this)">دير النغاميش</button>
-          <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'الخيام', this)">الخيام</button>
-          <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'دار السلام', this)">دار السلام</button>
-          <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'النغاميش', this)">النغاميش</button>
+      <div class="auth-relogin-badge-card" id="gateReloginSummaryCard" style="display:none;">
+        <div class="auth-relogin-user-info">
+          <div class="auth-relogin-user-name" id="gateReloginNameText">عميل جملة</div>
+          <div class="auth-relogin-user-phone" id="gateReloginPhoneText"></div>
         </div>
+        <button type="button" class="auth-switch-reg-btn" onclick="expandFullRegistrationInGate()">✏️ تعديل البيانات</button>
       </div>
 
-      <div class="auth-field">
-        <button type="button" class="loc-btn" id="gateLocationBtn" onclick="captureCustomerLocation('gate')">
-          <span>📍</span>
-          <span>إرفاق موقعي الحالي (GPS)</span>
+      <div class="auth-registration-block" id="gateRegistrationBlock">
+        <div class="auth-field">
+          <label for="gateNameInput">الاسم بالكامل *</label>
+          <input type="text" id="gateNameInput" placeholder="اكتب اسمك..." autocomplete="off" oninput="syncProfileFromGate()" />
+        </div>
+
+        <div class="auth-field">
+          <label for="gatePhoneInput">رقم الهاتف / واتساب *</label>
+          <input type="tel" id="gatePhoneInput" placeholder="مثال: 010xxxxxxxx" autocomplete="off" oninput="syncProfileFromGate()" />
+        </div>
+
+        <div class="auth-field">
+          <label for="gateAddressInput">العنوان بالتفصيل *</label>
+          <input type="text" id="gateAddressInput" placeholder="المدينة / القرية / أقرب علامة مميزة" autocomplete="off" oninput="syncProfileFromGate()" />
+          <div class="zones-row" id="gateZonesRow">
+            <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'الكشح', this)">الكشح</button>
+            <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'دير النغاميش', this)">دير النغاميش</button>
+            <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'الخيام', this)">الخيام</button>
+            <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'دار السلام', this)">دار السلام</button>
+            <button type="button" class="zone-chip" onclick="selectZoneForInput('gateAddressInput', 'gateZonesRow', 'النغاميش', this)">النغاميش</button>
+          </div>
+        </div>
+
+        <div class="auth-field" style="margin-bottom:8px;">
+          <button type="button" class="loc-btn" id="gateLocationBtn" onclick="captureCustomerLocation('gate')">
+            <span>📍</span>
+            <span>إرفاق موقعي الحالي (GPS)</span>
+          </button>
+          <div class="loc-status" id="gateLocationStatusText" style="display:none;"></div>
+        </div>
+
+        <button type="button" class="auth-request-btn" id="gateRegisterPhoneBtn" onclick="submitPhoneToSheet()">
+          التسجيل
         </button>
-        <div class="loc-status" id="gateLocationStatusText" style="display:none;"></div>
-      </div>
 
-      <button type="button" class="auth-request-btn" id="gateRegisterPhoneBtn" onclick="submitPhoneToSheet()">
-        التسجيل
-      </button>
-
-      <div class="auth-registered-banner" id="gateRegisteredSuccessMsg">
-        تم التسجيل وحفظ بياناتك بنجاح، سيصلك كود التفعيل قريباً
+        <div class="auth-registered-banner" id="gateRegisteredSuccessMsg">
+          تم التسجيل وحفظ بياناتك بنجاح، سيصلك كود التفعيل قريباً
+        </div>
       </div>
 
       <div class="auth-field">
@@ -3697,6 +3752,7 @@
       localStorage.setItem(STORAGE_KEYS.CUSTOMER, JSON.stringify(next));
       updateDrawerCustomerCard();
       refreshCartDeliveryInfoBox();
+      refreshGateReloginView();
       return next;
     }
 
@@ -3790,6 +3846,46 @@
       }
       updateDrawerCustomerCard();
       refreshCartDeliveryInfoBox();
+      refreshGateReloginView();
+    }
+
+    function refreshGateReloginView() {
+      const card = document.getElementById("gateReloginSummaryCard");
+      const nameEl = document.getElementById("gateReloginNameText");
+      const phoneEl = document.getElementById("gateReloginPhoneText");
+      if (!card || !nameEl || !phoneEl) return;
+
+      const profile = getCustomerProfile();
+      const name = (profile.name || "").trim();
+      const phone = (profile.phone || "").trim();
+
+      if (name || phone) {
+        card.style.display = "flex";
+        nameEl.textContent = name || "عميل جملة";
+        phoneEl.textContent = phone ? `رقم الهاتف: ${phone}` : "بيانات محفوظة على الجهاز";
+      } else {
+        card.style.display = "none";
+      }
+    }
+
+    function setGateReloginMode(isRelogin) {
+      const regBlock = document.getElementById("gateRegistrationBlock");
+      const subHeading = document.getElementById("gateSubHeading");
+      if (regBlock) {
+        regBlock.classList.toggle("hidden-for-relogin", Boolean(isRelogin));
+      }
+      if (subHeading) {
+        subHeading.textContent = isRelogin
+          ? "أدخل كود التفعيل لتسجيل الدخول إلى حسابك"
+          : "سجل بياناتك مرة واحدة لاستلام كود التفعيل";
+      }
+      refreshGateReloginView();
+    }
+
+    function expandFullRegistrationInGate() {
+      setGateReloginMode(false);
+      hideAuthStatus();
+      document.getElementById("gateNameInput")?.focus();
     }
 
     function selectZoneForInput(inputId, rowId, zoneName, btnEl) {
@@ -4154,16 +4250,29 @@
       const codeInput = document.getElementById("gateOtpInput");
       const phoneInput = document.getElementById("gatePhoneInput");
       const btn = document.getElementById("gateVerifyBtn");
-      const enteredCode = (codeInput?.value || "").trim();
-      const enteredPhone = (phoneInput?.value || "").trim();
+      const profile = getCustomerProfile();
 
-      if (!enteredPhone) { showAuthStatus("من فضلك اكتب رقم الهاتف المرتبط بالكود."); phoneInput?.focus(); return; }
-      if (!enteredCode) { showAuthStatus("من فضلك اكتب كود التفعيل."); codeInput?.focus(); return; }
+      const enteredCode = (codeInput?.value || "").trim();
+      const enteredPhone = ((phoneInput?.value || "").trim()) || ((profile.phone || "").trim());
+      const enteredName = ((document.getElementById("gateNameInput")?.value || "").trim()) || ((profile.name || "").trim());
+      const enteredAddress = ((document.getElementById("gateAddressInput")?.value || "").trim()) || ((profile.address || profile.place || "").trim());
+
+      if (!enteredPhone) {
+        setGateReloginMode(false);
+        showAuthStatus("من فضلك اكتب رقم الهاتف المرتبط بالكود.");
+        phoneInput?.focus();
+        return;
+      }
+      if (!enteredCode) {
+        showAuthStatus("من فضلك اكتب كود التفعيل.");
+        codeInput?.focus();
+        return;
+      }
 
       saveCustomerProfile({
-        name: (document.getElementById("gateNameInput")?.value || "").trim(),
+        name: enteredName,
         phone: enteredPhone,
-        address: (document.getElementById("gateAddressInput")?.value || "").trim(),
+        address: enteredAddress,
         code: enteredCode
       });
 
@@ -4171,7 +4280,7 @@
       const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
       if (!scriptUrl) { showAuthStatus("رابط السكربت غير مضبوط."); return; }
 
-      if (btn) { btn.disabled = true; btn.textContent = "جاري التفعيل..."; }
+      if (btn) { btn.disabled = true; btn.textContent = "جاري تسجيل الدخول..."; }
       try {
         const res = await fetch(scriptUrl, {
           method: "POST",
@@ -4182,7 +4291,7 @@
             deviceId: currentDevice,
             browserFingerprint: getBrowserFingerprint(),
             browserInfo: navigator.userAgent || "",
-            name: (document.getElementById("gateNameInput")?.value || "").trim(),
+            name: enteredName,
             phone: enteredPhone
           })
         });
@@ -4200,6 +4309,7 @@
           central: true
         }));
         saveCustomerProfile({ code: enteredCode });
+        setGateReloginMode(false);
         document.getElementById("wholesaleAuthGate")?.classList.remove("active");
         syncBodyScrollLock();
       } catch (_) {
@@ -4218,10 +4328,18 @@
       closeProfileModal(false);
       closePastOrdersModal(false);
       closeCartModal(false);
+
+      const profile = getCustomerProfile();
+      const hasSavedAccount = Boolean((profile.phone || "").trim() || (profile.name || "").trim());
+      setGateReloginMode(hasSavedAccount);
+
       document.getElementById("wholesaleAuthGate")?.classList.add("active");
       syncBodyScrollLock();
       const input = document.getElementById("gateOtpInput");
-      if (input) input.value = "";
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
     }
 
     function bootApp() {
@@ -4236,6 +4354,8 @@
         loadProducts();
         startHeaderSlider();
         if (!isWholesaleUnlocked()) {
+          const profile = getCustomerProfile();
+          setGateReloginMode(Boolean((profile.phone || "").trim() || (profile.name || "").trim()));
           document.getElementById("wholesaleAuthGate")?.classList.add("active");
         }
         syncBodyScrollLock();
