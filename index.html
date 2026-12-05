@@ -2755,7 +2755,13 @@
     function isWholesaleUnlocked() {
       try {
         const saved = JSON.parse(localStorage.getItem(WHOLESALE_SESSION_KEY) || "null");
-        return Boolean(saved && saved.unlocked === true && saved.code && saved.phone);
+        if (!saved || saved.unlocked !== true || !saved.code || !saved.phone) {
+          return false;
+        }
+        if (CONFIG.SINGLE_DEVICE_PER_CODE && saved.device && saved.device !== getDeviceId()) {
+          return false;
+        }
+        return true;
       } catch (_) {
         return false;
       }
