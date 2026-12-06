@@ -2818,6 +2818,59 @@
     let ignoringPopState = false;
     let pendingOrderPayload = null;
     let currentAuthGateMode = "login";
+    let audioCtx = null;
+
+    function getAudioContext() {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return null;
+      if (!audioCtx) {
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.11, type = "sine", gainVal = 0.08, delay = 0) {
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const startTime = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.exponentialRampToValueAtTime(gainVal, startTime + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.02);
+      } catch (_) {}
+    }
+
+    function playAddSound() {
+      playTone(620, 0.08, "sine", 0.08, 0);
+      playTone(820, 0.09, "sine", 0.07, 0.065);
+    }
+
+    function playRemoveSound() {
+      playTone(460, 0.08, "sine", 0.06, 0);
+      playTone(340, 0.09, "sine", 0.05, 0.06);
+    }
+
+    function playAlertSound() {
+      playTone(330, 0.12, "triangle", 0.08, 0);
+      playTone(260, 0.14, "triangle", 0.08, 0.11);
+    }
+
+    function playSuccessSound() {
+      playTone(587.33, 0.1, "sine", 0.08, 0);
+      playTone(783.99, 0.12, "sine", 0.08, 0.09);
+      playTone(1046.5, 0.16, "sine", 0.09, 0.18);
+    }
 
     function showAppToast(message, type = "warn", duration = 2200) {
       const toast = document.getElementById("appToast");
@@ -2831,6 +2884,9 @@
       if (iconEl) {
         iconEl.textContent = type === "success" ? "✓" : type === "error" ? "✕" : "⚠️";
       }
+
+      if (type === "success") playSuccessSound();
+      else playAlertSound();
 
       textEl.textContent = message;
       toast.classList.add("show");
@@ -2858,6 +2914,8 @@
 
       alertBox.className = "card-inline-alert" + (type === "error" ? " error" : type === "success" ? " success" : "");
       alertBox.textContent = `⚠️ ${message}`;
+      if (type === "success") playSuccessSound();
+      else playAlertSound();
 
       const timerKey = String(productId);
       if (cardAlertTimers[timerKey]) clearTimeout(cardAlertTimers[timerKey]);
@@ -2989,6 +3047,7 @@
         setTimeout(() => { ignoringPopState = false; }, 120);
       }
 
+      playSuccessSound();
       recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes);
       clearCartAndSelectionsAfterOrder();
       closeCartModal(false);
@@ -3298,6 +3357,7 @@
         }
       });
       localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      playAddSound();
       renderProducts();
       updateBottomCartBar();
       closePastOrdersModal(false);
@@ -3307,6 +3367,7 @@
     function deletePastOrder(orderId) {
       const next = getPastOrders().filter((o) => String(o.id) !== String(orderId));
       savePastOrders(next);
+      playRemoveSound();
       renderPastOrdersModal();
     }
 
@@ -3314,6 +3375,7 @@
       if (getPastOrders().length === 0) return;
       if (!confirm("هل تريد مسح سجل الطلبات السابقة بالكامل؟")) return;
       savePastOrders([]);
+      playRemoveSound();
       renderPastOrdersModal();
     }
 
@@ -3878,6 +3940,7 @@
 
       if (nextQty <= 0) {
         delete cart[key];
+        playRemoveSound();
       } else {
         cart[key] = {
           key,
@@ -3889,6 +3952,8 @@
           price,
           qty: nextQty
         };
+        if (delta > 0) playAddSound();
+        else playRemoveSound();
       }
 
       localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
@@ -4087,6 +4152,7 @@
       cart = {};
       selectedUnits = {};
       localStorage.removeItem(STORAGE_KEYS.CART);
+      playRemoveSound();
       renderProducts();
       renderCartItems();
       updateBottomCartBar();
@@ -4509,6 +4575,7 @@
       if (!toast) return;
       toast.textContent = text;
       toast.classList.add("show");
+      playAddSound();
       if (drawerToastTimer) clearTimeout(drawerToastTimer);
       drawerToastTimer = setTimeout(() => { toast.classList.remove("show"); }, 2400);
     }
@@ -4604,6 +4671,7 @@
       document.getElementById("settingsModal")?.classList.remove("open");
       document.getElementById("orderPrepareConfirmModal")?.classList.remove("open");
 
+      playAlertSound();
       const titleEl = document.getElementById("banGateTitleText");
       if (titleEl) titleEl.textContent = msg;
       document.getElementById("wholesaleBanGate")?.classList.add("active");
@@ -4663,6 +4731,8 @@
       if (!box) return;
       box.textContent = msg;
       box.className = isSuccess ? "auth-status-box ok" : "auth-status-box err";
+      if (isSuccess) playSuccessSound();
+      else playAlertSound();
     }
 
     function setRegisteredBannerVisible(visible) {
@@ -4720,6 +4790,7 @@
           showAuthStatus((data && data.message) || "تعذر تسجيل البيانات في الشيت.");
           return;
         }
+        playSuccessSound();
         setRegisteredBannerVisible(true);
       } catch (_) {
         showAuthStatus("تعذر الاتصال بالسكربت. تأكد من نشر السكربت وصلاحية الوصول للجميع (Anyone).");
@@ -4790,6 +4861,7 @@
           showAuthStatus((data && data.message) || "الكود غير صحيح أو غير مطابق لرقم الهاتف.");
           return;
         }
+        playSuccessSound();
         localStorage.setItem(WHOLESALE_SESSION_KEY, JSON.stringify({
           unlocked: true,
           client: data.client || enteredCode,
