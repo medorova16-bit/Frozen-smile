@@ -62,51 +62,87 @@
       overflow: hidden !important;
     }
 
+    /* إشعار داخلي عصري وأنيق أعلى الشاشة */
     .app-toast {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
-      transform: translateX(-50%) translateY(-16px);
+      transform: translateX(-50%) translateY(-18px) scale(0.97);
       width: calc(100% - 28px);
-      max-width: 500px;
-      background: #062838;
-      color: #ffffff;
-      border: 1.5px solid #9ad8df;
-      border-radius: 16px;
-      padding: 11px 14px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      max-width: 470px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-light);
+      border-radius: 20px;
+      padding: 10px 14px;
+      box-shadow: 0 14px 32px rgba(4, 29, 41, 0.28), 0 2px 6px rgba(255, 255, 255, 0.6) inset;
       z-index: 350;
       display: none;
       align-items: center;
-      gap: 9px;
+      gap: 10px;
       font-size: 12.5px;
       font-weight: 800;
+      line-height: 1.4;
       opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .app-toast.show {
       display: flex;
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+
+    .app-toast-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
     }
 
     .app-toast.warn {
-      background: #78350f;
-      border-color: #fde68a;
-      color: #fffbeb;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #f59e0b;
+      color: #78350f;
+    }
+
+    .app-toast.warn .app-toast-icon {
+      background: #fde68a;
+      color: #92400e;
+      border-color: #fcd34d;
     }
 
     .app-toast.error {
-      background: #7f1d1d;
-      border-color: #fecaca;
-      color: #fef2f2;
+      background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+      border-color: #ef4444;
+      color: #7f1d1d;
+    }
+
+    .app-toast.error .app-toast-icon {
+      background: #fecaca;
+      color: #991b1b;
+      border-color: #fca5a5;
     }
 
     .app-toast.success {
-      background: #064e3b;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #10b981;
+      color: #064e3b;
+    }
+
+    .app-toast.success .app-toast-icon {
+      background: #a7f3d0;
+      color: #065f46;
       border-color: #6ee7b7;
-      color: #ecfdf5;
     }
 
     .order-confirm-toast {
@@ -563,17 +599,40 @@
       border: 1.5px solid var(--border-light);
       color: var(--text-main);
       text-align: center;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
     }
 
-    .product-card:hover {
+    .product-card:not(.out-of-stock):hover {
       transform: translateY(-1.5px);
       border-color: var(--primary);
       box-shadow: 0 9px 22px rgba(4, 29, 41, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.96);
     }
 
-    .product-card:active {
+    .product-card:not(.out-of-stock):active {
       transform: scale(0.985);
+    }
+
+    /* الأصناف التي نفذت من المخزون تبدو مطفأة وهادئة حتى لا تشتت العميل */
+    .product-card.out-of-stock {
+      opacity: 0.62;
+      filter: grayscale(0.75) saturate(0.45);
+      background: linear-gradient(180deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-color: #cbd5e1;
+      box-shadow: 0 3px 10px rgba(4, 29, 41, 0.12);
+    }
+
+    .product-card.out-of-stock .unit-option-box {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .product-card.out-of-stock .unit-option-price {
+      background: #94a3b8 !important;
+      box-shadow: none !important;
+    }
+
+    .product-card.out-of-stock .unit-option-label {
+      color: #64748b !important;
     }
 
     .product-right {
@@ -640,9 +699,9 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: #fef2f2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
+      background: #e2e8f0;
+      color: #475569;
+      border: 1px solid #cbd5e1;
       font-size: 9.5px;
       font-weight: 800;
       padding: 1.5px 8px;
@@ -749,6 +808,8 @@
 
     .unit-add-btn:disabled {
       background: #cbd5e1;
+      border-color: #e2e8f0;
+      color: #64748b;
       box-shadow: none;
       cursor: not-allowed;
     }
@@ -811,13 +872,9 @@
     }
 
     .stock-info-line.empty {
-      background: #fef2f2;
-      border-color: #fecaca;
-      color: #b91c1c;
-    }
-
-    .product-card.out-of-stock {
-      opacity: 0.92;
+      background: #e2e8f0;
+      border-color: #cbd5e1;
+      color: #475569;
     }
 
     .bottom-cart-bar {
@@ -2127,7 +2184,7 @@
 <body>
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite">
-    <span class="app-toast-icon" id="appToastIcon">⚠️</span>
+    <span class="app-toast-icon" id="appToastIcon">!</span>
     <span class="app-toast-text" id="appToastText"></span>
   </div>
 
@@ -2743,7 +2800,7 @@
     let pendingOrderPayload = null;
     let currentAuthGateMode = "login";
 
-    function showAppToast(message, type = "warn", duration = 2600) {
+    function showAppToast(message, type = "warn", duration = 2700) {
       const toast = document.getElementById("appToast");
       const textEl = document.getElementById("appToastText");
       const iconEl = document.getElementById("appToastIcon");
@@ -2753,7 +2810,7 @@
       toast.classList.add(type);
 
       if (iconEl) {
-        iconEl.textContent = type === "success" ? "✅" : type === "error" ? "⛔" : "⚠️";
+        iconEl.textContent = type === "success" ? "✓" : type === "error" ? "✕" : "!";
       }
 
       textEl.textContent = message;
@@ -3683,7 +3740,7 @@
         if (!isAvail) {
           const badge = document.createElement("div");
           badge.className = "out-of-stock-badge";
-          badge.textContent = "نفذ من المخزون ✕";
+          badge.textContent = "نفذ من المخزون";
           titleRow.appendChild(badge);
         }
 
