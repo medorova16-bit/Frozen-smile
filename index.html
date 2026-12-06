@@ -62,21 +62,21 @@
       overflow: hidden !important;
     }
 
-    /* رسالة تحذير مربعة بسيطة في منتصف الشاشة للتنبيهات العامة */
+    /* رسالة تحذير مربعة بسيطة في منتصف الشاشة بلون الثيم */
     .app-toast {
       position: fixed !important;
       top: 50% !important;
       left: 50% !important;
       transform: translate(-50%, -50%) scale(0.94) !important;
       width: auto !important;
-      min-width: 220px !important;
+      min-width: 225px !important;
       max-width: min(86vw, 340px) !important;
-      background: #ffffff !important;
-      color: #082534 !important;
-      border: 1.5px solid #cbd5e1 !important;
+      background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%) !important;
+      color: var(--text-main) !important;
+      border: 1.5px solid var(--border-light) !important;
       border-radius: 14px !important;
       padding: 14px 16px !important;
-      box-shadow: 0 18px 40px rgba(4, 21, 30, 0.36) !important;
+      box-shadow: 0 18px 40px rgba(4, 21, 30, 0.42) !important;
       z-index: 9999 !important;
       display: none !important;
       flex-direction: column !important;
@@ -103,65 +103,60 @@
       word-break: break-word !important;
       white-space: normal !important;
       text-align: center !important;
+      color: var(--text-main) !important;
     }
 
     .app-toast-icon {
-      width: 30px !important;
-      height: 30px !important;
-      border-radius: 8px !important;
+      width: 32px !important;
+      height: 32px !important;
+      border-radius: 9px !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
       font-size: 14px !important;
       font-weight: 900 !important;
       flex-shrink: 0 !important;
-      background: #fef3c7 !important;
-      color: #b45309 !important;
-      border: 1px solid #fcd34d !important;
+      background: var(--card-bg) !important;
+      color: var(--primary-dark) !important;
+      border: 1.5px solid var(--primary) !important;
     }
 
     .app-toast.warn {
-      background: #fffbeb !important;
-      border-color: #f59e0b !important;
-      color: #451a03 !important;
+      border-color: var(--primary) !important;
     }
 
     .app-toast.warn .app-toast-icon {
-      background: #fef3c7 !important;
-      color: #b45309 !important;
-      border-color: #fcd34d !important;
+      background: var(--card-bg) !important;
+      color: var(--primary-dark) !important;
+      border-color: var(--primary) !important;
     }
 
     .app-toast.error {
-      background: #fef2f2 !important;
-      border-color: #ef4444 !important;
-      color: #7f1d1d !important;
+      border-color: var(--danger) !important;
     }
 
     .app-toast.error .app-toast-icon {
-      background: #fee2e2 !important;
-      color: #b91c1c !important;
-      border-color: #fca5a5 !important;
+      background: #fef2f2 !important;
+      color: var(--danger) !important;
+      border-color: var(--danger) !important;
     }
 
     .app-toast.success {
-      background: #f0fdf4 !important;
-      border-color: #22c55e !important;
-      color: #14532d !important;
+      border-color: var(--primary) !important;
     }
 
     .app-toast.success .app-toast-icon {
-      background: #dcfce7 !important;
-      color: #15803d !important;
-      border-color: #86efac !important;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+      color: #ffffff !important;
+      border-color: var(--primary-dark) !important;
     }
 
-    /* رسالة تحذير مربعة بسيطة داخل الكارت نفسه عند الضغط على الصنف */
+    /* رسالة تحذير مربعة بسيطة داخل الكارت نفسه بلون الثيم */
     .card-inline-alert {
       width: 100%;
-      background: #fffbeb;
-      color: #78350f;
-      border: 1px solid #f59e0b;
+      background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
+      color: var(--text-main);
+      border: 1.5px solid var(--primary);
       border-radius: 10px;
       padding: 6px 8px;
       font-size: 10px;
@@ -172,19 +167,20 @@
       align-items: center;
       justify-content: center;
       gap: 4px;
+      box-shadow: 0 3px 8px rgba(4, 29, 41, 0.12);
       animation: fadeInCardAlert 0.16s ease-out;
     }
 
     .card-inline-alert.error {
       background: #fef2f2;
-      color: #7f1d1d;
-      border-color: #ef4444;
+      color: #991b1b;
+      border-color: var(--danger);
     }
 
     .card-inline-alert.success {
-      background: #f0fdf4;
-      color: #14532d;
-      border-color: #22c55e;
+      background: var(--card-bg);
+      color: var(--primary-dark);
+      border-color: var(--primary);
     }
 
     @keyframes fadeInCardAlert {
@@ -199,9 +195,9 @@
       transform: translateX(-50%) translateY(-20px);
       width: calc(100% - 28px);
       max-width: 520px;
-      background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+      background: var(--header-grad);
       color: #ffffff;
-      border: 1.5px solid #6ee7b7;
+      border: 1.5px solid var(--border-light);
       border-radius: 18px;
       padding: 12px 14px;
       box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
@@ -230,19 +226,19 @@
     .order-confirm-toast-title {
       font-size: 13px;
       font-weight: 900;
-      color: #ecfdf5;
+      color: #ffffff;
     }
 
     .order-confirm-toast-sub {
       font-size: 11px;
       font-weight: 700;
-      color: #a7f3d0;
+      color: var(--border-light);
     }
 
     .order-confirm-toast-btn {
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
-      border: 1px solid rgba(167, 243, 208, 0.6);
+      border: 1px solid var(--border-light);
       border-radius: 11px;
       padding: 6px 10px;
       font-size: 11px;
@@ -1116,9 +1112,9 @@
     .drawer-inline-toast {
       display: none;
       width: 100%;
-      background: #d1fae5;
-      border: 1px solid #10b981;
-      color: #065f46;
+      background: var(--card-bg);
+      border: 1.5px solid var(--primary);
+      color: var(--primary-dark);
       border-radius: 12px;
       padding: 8px 12px;
       font-size: 12px;
@@ -1248,27 +1244,15 @@
     }
 
     .confirm-proceed-btn {
-      background: linear-gradient(180deg, #16b386 0%, #0d946e 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #ffffff;
-      border: 1.5px solid #a7f3d0;
+      border: 1.5px solid var(--border-light);
       border-radius: 14px;
       padding: 11px 12px;
       font-size: 13px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 5px 14px rgba(13, 148, 110, 0.25);
-    }
-
-    .confirm-exit-btn {
-      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
-      color: #ffffff;
-      border: 1.5px solid #fecaca;
-      border-radius: 14px;
-      padding: 11px 12px;
-      font-size: 13px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 5px 14px rgba(185, 28, 28, 0.25);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
     }
 
     .delivery-info-box {
@@ -1473,7 +1457,7 @@
     .cart-item-line-total {
       font-size: 12.5px;
       font-weight: 800;
-      color: #059669;
+      color: var(--primary-dark);
     }
 
     .cart-item-bottom {
@@ -1712,7 +1696,7 @@
       margin-top: 5px;
       font-size: 10.5px;
       font-weight: 700;
-      color: #059669;
+      color: var(--primary-dark);
       text-align: right;
     }
 
@@ -1750,7 +1734,7 @@
     }
 
     .summary-line.grand span:last-child {
-      color: #059669;
+      color: var(--primary-dark);
     }
 
     .cart-bottom-cta-row {
@@ -1761,9 +1745,9 @@
 
     .whatsapp-send-btn {
       flex: 1;
-      background: linear-gradient(180deg, #16b386 0%, #0d946e 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff;
-      border: 1px solid #a7f3d0;
+      border: 1px solid var(--border-light);
       padding: 12px 14px;
       border-radius: 16px;
       font-size: 13.5px;
@@ -1773,7 +1757,7 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      box-shadow: 0 5px 14px rgba(13, 148, 110, 0.24);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
       transition: transform 0.16s ease;
     }
 
@@ -1912,7 +1896,7 @@
     .past-order-total {
       font-size: 13px;
       font-weight: 900;
-      color: #059669;
+      color: var(--primary-dark);
     }
 
     .past-order-items {
@@ -2093,22 +2077,22 @@
     }
     .auth-request-btn {
       width: 100%;
-      background: linear-gradient(180deg, #16b386 0%, #0d946e 100%);
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff;
-      border: 1px solid #a7f3d0;
+      border: 1px solid var(--border-light);
       padding: 11px;
       border-radius: 15px;
       font-size: 13.5px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 5px 14px rgba(13, 148, 110, 0.25);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
     }
     .auth-registered-banner {
       display: none;
       width: 100%;
-      background: #dcfce7;
-      border: 1px solid #86efac;
-      color: #166534;
+      background: var(--card-bg);
+      border: 1.5px solid var(--primary);
+      color: var(--primary-dark);
       border-radius: 13px;
       padding: 10px 12px;
       font-size: 12px;
@@ -2154,15 +2138,15 @@
     }
     .auth-status-box.err {
       display: block;
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid var(--danger);
     }
     .auth-status-box.ok {
       display: block;
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #86efac;
+      background: var(--card-bg);
+      color: var(--primary-dark);
+      border: 1px solid var(--primary);
     }
 
     .ban-gate-overlay {
@@ -2239,18 +2223,6 @@
       <div class="ban-gate-icon">🚫</div>
       <h1 class="ban-gate-title" id="banGateTitleText">تم حظرك من استخدام التطبيق برجاء مراجعه الاداره</h1>
       <button type="button" class="ban-gate-btn" onclick="goToLoginFromBanGate()">تسجيل الدخول ←</button>
-    </div>
-  </div>
-
-  <div class="confirm-modal-overlay" id="exitAppConfirmModal" onclick="closeExitAppConfirmOnBg(event)">
-    <div class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="exitAppConfirmTitle">
-      <div class="confirm-dialog-icon">🚪</div>
-      <div class="confirm-dialog-title" id="exitAppConfirmTitle">هل تريد الخروج من التطبيق؟</div>
-      <div class="confirm-dialog-sub">يمكنك البقاء لمتابعة التسوق أو الخروج من التطبيق الآن.</div>
-      <div class="confirm-dialog-actions">
-        <button type="button" class="confirm-cancel-btn" onclick="closeExitAppConfirmModal()">البقاء</button>
-        <button type="button" class="confirm-exit-btn" onclick="confirmExitApp()">نعم، خروج</button>
-      </div>
     </div>
   </div>
 
@@ -2975,7 +2947,7 @@
           <div class="confirm-dialog-summary-row"><span>نوع الطلب:</span><span>${built.orderTypeLabel}</span></div>
           <div class="confirm-dialog-summary-row"><span>عدد الأصناف:</span><span>${built.items.length} صنف</span></div>
           ${selectedOrderType === "delivery" && addr ? `<div class="confirm-dialog-summary-row"><span>العنوان:</span><span>${addr}</span></div>` : ""}
-          <div class="confirm-dialog-summary-row" style="color:#059669;font-size:13px;"><span>الإجمالي:</span><span>${formatPrice(built.total)} ج</span></div>
+          <div class="confirm-dialog-summary-row" style="color:var(--primary-dark);font-size:13px;"><span>الإجمالي:</span><span>${formatPrice(built.total)} ج</span></div>
         `;
       }
 
@@ -3052,52 +3024,6 @@
       openPastOrdersModal();
     }
 
-    function openExitAppConfirmModal() {
-      const modal = document.getElementById("exitAppConfirmModal");
-      if (modal) {
-        modal.classList.add("open");
-        syncBodyScrollLock();
-      }
-    }
-
-    function closeExitAppConfirmModal() {
-      const modal = document.getElementById("exitAppConfirmModal");
-      if (modal) {
-        modal.classList.remove("open");
-        syncBodyScrollLock();
-      }
-    }
-
-    function closeExitAppConfirmOnBg(e) {
-      if (e.target.id === "exitAppConfirmModal") closeExitAppConfirmModal();
-    }
-
-    function confirmExitApp() {
-      closeExitAppConfirmModal();
-      ignoringPopState = true;
-
-      try {
-        window.close();
-      } catch (_) {}
-
-      setTimeout(() => {
-        try {
-          if (!window.closed) {
-            if (navHistoryDepth > 1) {
-              const stepsBack = navHistoryDepth;
-              navHistoryDepth = 0;
-              history.go(-stepsBack);
-            }
-            window.location.replace("about:blank");
-          }
-        } catch (_) {
-          try {
-            window.location.href = "about:blank";
-          } catch (__) {}
-        }
-      }, 80);
-    }
-
     function ensureAppBaseHistoryTrap() {
       try {
         if (!history.state || !history.state.frozenSmileRoot) {
@@ -3134,10 +3060,6 @@
         syncBodyScrollLock();
         return true;
       }
-      if (document.getElementById("exitAppConfirmModal")?.classList.contains("open")) {
-        closeExitAppConfirmModal();
-        return true;
-      }
       if (document.getElementById("orderPrepareConfirmModal")?.classList.contains("open")) {
         document.getElementById("orderPrepareConfirmModal").classList.remove("open");
         pendingOrderPayload = null;
@@ -3170,10 +3092,6 @@
         syncBodyScrollLock();
         return true;
       }
-      if (document.getElementById("wholesaleAuthGate")?.classList.contains("active")) {
-        syncBodyScrollLock();
-        return false;
-      }
       return false;
     }
 
@@ -3185,21 +3103,13 @@
       if (navHistoryDepth > 1) {
         navHistoryDepth -= 1;
       }
-      const closedOverlay = closeTopmostOpenOverlayFromBack();
-      if (!closedOverlay) {
-        navHistoryDepth = 1;
-        try {
-          history.pushState({ frozenSmileGuard: true, depth: 1 }, "", window.location.href);
-        } catch (_) {}
-        openExitAppConfirmModal();
-      }
+      closeTopmostOpenOverlayFromBack();
     });
 
     function syncBodyScrollLock() {
       const hasOpenOverlay = Boolean(
         document.getElementById("wholesaleBanGate")?.classList.contains("active") ||
         document.getElementById("wholesaleAuthGate")?.classList.contains("active") ||
-        document.getElementById("exitAppConfirmModal")?.classList.contains("open") ||
         document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
         document.getElementById("profileModal")?.classList.contains("open") ||
