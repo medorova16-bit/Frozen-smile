@@ -317,7 +317,6 @@
       padding: 0 12px;
     }
 
-    /* شريط الإعلانات المتحرك: ممنوع اللمس ومستمر بدون توقف */
     .marquee-strip {
       margin-top: 10px;
       background: var(--footer-bg);
@@ -429,10 +428,6 @@
       border-color: var(--primary);
       color: var(--primary-dark);
       box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.45), 0 6px 14px rgba(0, 0, 0, 0.22);
-    }
-
-    .cat-icon-card.active .cat-icon-bubble {
-      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
     }
 
     .controls-toolbar {
@@ -946,7 +941,6 @@
       cursor: pointer;
     }
 
-    .drawer-menu-item.logout-item,
     .drawer-menu-item.danger {
       background: #fef2f2;
       color: #b91c1c;
@@ -1786,7 +1780,6 @@
       gap: 8px;
     }
 
-    /* شاشة الدخول والتسجيل المحسّنة */
     .auth-gate-overlay {
       position: fixed;
       inset: 0;
@@ -2022,7 +2015,6 @@
       border: 1px solid #86efac;
     }
 
-    /* شاشة الحظر الفوري */
     .ban-gate-overlay {
       position: fixed;
       inset: 0;
@@ -2095,7 +2087,6 @@
     </div>
   </div>
 
-  <!-- نافذة تأكيد الخروج من التطبيق عند الضغط على زر الرجوع -->
   <div class="confirm-modal-overlay" id="exitAppConfirmModal" onclick="closeExitAppConfirmOnBg(event)">
     <div class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="exitAppConfirmTitle">
       <div class="confirm-dialog-icon">🚪</div>
@@ -2116,7 +2107,6 @@
     <button type="button" class="order-confirm-toast-btn" onclick="openPastOrdersFromToast()">الطلبات السابقة</button>
   </div>
 
-  <!-- شاشة تسجيل الدخول / مستخدم جديد الجذابة -->
   <div class="auth-gate-overlay" id="wholesaleAuthGate" aria-modal="true" role="dialog">
     <div class="auth-gate-card">
       <img src="./icon-512.png" alt="FROZEN SMILE" class="auth-gate-logo" onerror="this.src='./111.jpeg';this.onerror=null;" />
@@ -2134,7 +2124,6 @@
         </button>
       </div>
 
-      <!-- تبويب 1: تسجيل الدخول بكود التفعيل -->
       <div class="auth-panel-section active" id="authLoginSection">
         <div class="auth-relogin-badge-card" id="gateReloginSummaryCard" style="display:none;">
           <div class="auth-relogin-user-info">
@@ -2159,7 +2148,6 @@
         </button>
       </div>
 
-      <!-- تبويب 2: تسجيل مستخدم جديد -->
       <div class="auth-panel-section" id="authRegisterSection">
         <div class="auth-field">
           <label for="gateNameInput">الاسم بالكامل *</label>
@@ -2606,7 +2594,20 @@
       DEFAULT_IMG_EXT: ".jpeg"
     };
 
-    const FALLBACK_PRODUCTS = [{"id": "101", "name": "ستربس اطياب حار", "category": "الاستربس والبانيه", "unitPrice": 178, "cartonPrice": 1700, "cartonQty": 10, "available": true, "stockQty": 5}, {"id": "102", "name": "ستربس سمارت", "category": "الاستربس والبانيه", "unitPrice": 229.5, "cartonPrice": 2235, "cartonQty": 10, "available": false}, {"id": "103", "name": "ستربس برسكت", "category": "الاستربس والبانيه", "unitPrice": 185, "cartonPrice": 2150, "cartonQty": 12, "available": true}, {"id": "104", "name": "ستربس جوسي", "category": "الاستربس والبانيه", "unitPrice": 122, "cartonPrice": 1387, "cartonQty": 12, "available": true}, {"id": "105", "name": "ستربس الحريف", "category": "الاستربس والبانيه", "unitPrice": 190, "cartonPrice": 1840, "cartonQty": 10, "available": true}, {"id": "106", "name": "ستربس سوجود", "category": "الاستربس والبانيه", "unitPrice": 186, "cartonPrice": 2162, "cartonQty": 12, "available": true}, {"id": "107", "name": "ستربس ولعتين", "category": "الاستربس والبانيه", "unitPrice": 292, "cartonPrice": 2860, "cartonQty": 10, "available": true}, {"id": "108", "name": "بانيه شهد علب", "category": "الاستربس والبانيه", "unitPrice": 223, "cartonPrice": 1740, "cartonQty": 8, "available": true}, {"id": "201", "name": "برجر جبنه فحم سوبر فريز", "category": "قسم البرجر", "unitPrice": 227, "cartonPrice": 2210, "cartonQty": 10, "available": true}, {"id": "301", "name": "كفته علي الفحم سوبر فريز", "category": "الكفتة", "unitPrice": 202, "cartonPrice": 1960, "cartonQty": 10, "available": true}, {"id": "602", "name": "سمك فيليه الجزيره", "category": "قسم الأسماك والجمبري", "unitPrice": 157, "cartonPrice": 1510, "cartonQty": 10, "available": true}, {"id": "801", "name": "موتزرلا ايفو كيلو", "category": "الجبن والموتزريلا", "unitPrice": 224, "cartonPrice": 2200, "cartonQty": 10, "available": true}];
+    const FALLBACK_PRODUCTS = [
+      { id: "101", name: "ستربس اطياب حار", category: "الاستربس والبانيه", unitPrice: 178, cartonPrice: 1700, cartonQty: 10, available: true, stockQty: 5 },
+      { id: "102", name: "ستربس سمارت", category: "الاستربس والبانيه", unitPrice: 229.5, cartonPrice: 2235, cartonQty: 10, available: false },
+      { id: "103", name: "ستربس برسكت", category: "الاستربس والبانيه", unitPrice: 185, cartonPrice: 2150, cartonQty: 12, available: true },
+      { id: "104", name: "ستربس جوسي", category: "الاستربس والبانيه", unitPrice: 122, cartonPrice: 1387, cartonQty: 12, available: true },
+      { id: "105", name: "ستربس الحريف", category: "الاستربس والبانيه", unitPrice: 190, cartonPrice: 1840, cartonQty: 10, available: true },
+      { id: "106", name: "ستربس سوجود", category: "الاستربس والبانيه", unitPrice: 186, cartonPrice: 2162, cartonQty: 12, available: true },
+      { id: "107", name: "ستربس ولعتين", category: "الاستربس والبانيه", unitPrice: 292, cartonPrice: 2860, cartonQty: 10, available: true },
+      { id: "108", name: "بانيه شهد علب", category: "الاستربس والبانيه", unitPrice: 223, cartonPrice: 1740, cartonQty: 8, available: true },
+      { id: "201", name: "برجر جبنه فحم سوبر فريز", category: "قسم البرجر", unitPrice: 227, cartonPrice: 2210, cartonQty: 10, available: true },
+      { id: "301", name: "كفته علي الفحم سوبر فريز", category: "الكفتة", unitPrice: 202, cartonPrice: 1960, cartonQty: 10, available: true },
+      { id: "602", name: "سمك فيليه الجزيره", category: "قسم الأسماك والجمبري", unitPrice: 157, cartonPrice: 1510, cartonQty: 10, available: true },
+      { id: "801", name: "موتزرلا ايفو كيلو", category: "الجبن والموتزريلا", unitPrice: 224, cartonPrice: 2200, cartonQty: 10, available: true }
+    ];
 
     const STORAGE_KEYS = {
       CART: "frozen_smile_wholesale_cart_v1",
@@ -2689,7 +2690,6 @@
     let pendingOrderPayload = null;
     let currentAuthGateMode = "login";
 
-    /* منع تحديد النصوص وقائمة السياق خارج حقول الإدخال */
     document.addEventListener("selectstart", (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
       if (tag !== "INPUT" && tag !== "TEXTAREA") {
@@ -2703,6 +2703,31 @@
         e.preventDefault();
       }
     });
+
+    function buildImageCandidates(productId, customImg) {
+      const urls = [];
+      const idStr = String(productId || "").trim();
+      const rawCustom = String(customImg || "").trim();
+
+      if (rawCustom) {
+        if (/^https?:\/\//i.test(rawCustom) || rawCustom.startsWith("./") || rawCustom.startsWith("/")) {
+          urls.push(rawCustom);
+        } else {
+          urls.push(`./${rawCustom}`);
+        }
+      }
+
+      if (idStr) {
+        urls.push(`./${idStr}.jpeg`);
+        urls.push(`./${idStr}.jpg`);
+        urls.push(`./${idStr}.png`);
+        urls.push(`./${CONFIG.IMAGES_FOLDER}${idStr}.jpeg`);
+        urls.push(`./${CONFIG.IMAGES_FOLDER}${idStr}.jpg`);
+      }
+
+      urls.push("./111.jpeg");
+      return [...new Set(urls)];
+    }
 
     function refreshCartDeliveryInfoBox() {
       const boxEl = document.getElementById("cartDeliveryInfoBox");
@@ -2821,7 +2846,6 @@
       openPastOrdersModal();
     }
 
-    /* إدارة زر الرجوع + رسالة تأكيد الخروج */
     function openExitAppConfirmModal() {
       const modal = document.getElementById("exitAppConfirmModal");
       if (modal) {
@@ -2844,11 +2868,14 @@
 
     function confirmExitApp() {
       closeExitAppConfirmModal();
-      ignoringPopState = true;
-      try { window.close(); } catch (_) {}
+      try {
+        window.close();
+      } catch (_) {}
       setTimeout(() => {
-        try { history.go(-2); } catch (_) { history.back(); }
-      }, 60);
+        if (!window.closed) {
+          ensureAppBaseHistoryTrap();
+        }
+      }, 150);
     }
 
     function ensureAppBaseHistoryTrap() {
@@ -3554,36 +3581,9 @@
         const img = document.createElement("img");
         img.alt = p.name;
 
-        const candidateUrls = [];
-        const idStr = String(p.id || "").trim();
-        const customImg = (p.image || "").trim();
-
-        if (customImg) {
-          if (/^https?:\/\//i.test(customImg) || customImg.startsWith("./") || customImg.startsWith("/")) {
-            candidateUrls.push(customImg);
-          } else {
-            candidateUrls.push(`./${customImg}`);
-          }
-        }
-
-        if (idStr) {
-          const exts = [".jpeg", ".jpg", ".png", ".webp", ".JPG", ".JPEG", ".PNG", ".WEBP"];
-          exts.forEach((ext) => {
-            candidateUrls.push(`./${idStr}${ext}`);
-            candidateUrls.push(`./${CONFIG.IMAGES_FOLDER}${idStr}${ext}`);
-          });
-        }
-
-        const uniqueCandidates = [...new Set(candidateUrls)];
+        const uniqueCandidates = buildImageCandidates(p.id, p.image);
         let fallbackIdx = 0;
-
-        if (uniqueCandidates.length > 0) {
-          img.src = uniqueCandidates[0];
-          fallbackIdx = 1;
-        } else {
-          img.src = "./111.jpeg";
-        }
-
+        img.src = uniqueCandidates[fallbackIdx++];
         img.onerror = function () {
           if (fallbackIdx < uniqueCandidates.length) {
             this.src = uniqueCandidates[fallbackIdx++];
@@ -3860,17 +3860,7 @@
         const thumb = document.createElement("img");
         thumb.className = "cart-item-thumb";
         thumb.alt = item.name;
-        const idStr = String(item.id || "").trim();
-        const customImg = resolveCartItemImageUrl(item);
-        const candidates = [customImg];
-        if (idStr) {
-          [".jpeg", ".jpg", ".png", ".webp", ".JPG", ".JPEG", ".PNG", ".WEBP"].forEach((ext) => {
-            candidates.push(`./${idStr}${ext}`);
-            candidates.push(`./${CONFIG.IMAGES_FOLDER}${idStr}${ext}`);
-          });
-        }
-        candidates.push("./111.jpeg");
-        const uniqueCandidates = [...new Set(candidates)];
+        const uniqueCandidates = buildImageCandidates(item.id, resolveCartItemImageUrl(item));
         let cIdx = 0;
         thumb.src = uniqueCandidates[cIdx++];
         thumb.onerror = function () {
@@ -3964,14 +3954,10 @@
     function clearCart() {
       if (Object.keys(cart).length === 0) return;
       if (!confirm("هل تريد حذف جميع الأصناف من السلة؟")) return;
-      const affectedIds = [...new Set(Object.values(cart).map((item) => item.id))];
       cart = {};
       selectedUnits = {};
       localStorage.removeItem(STORAGE_KEYS.CART);
-      affectedIds.forEach((id) => {
-        const prod = allProducts.find((p) => String(p.id) === String(id));
-        if (prod) renderProducts();
-      });
+      renderProducts();
       renderCartItems();
       updateBottomCartBar();
     }
@@ -4315,10 +4301,6 @@
       const built = buildOrderMessage();
       if (!built) return;
       try { await navigator.clipboard.writeText(built.text); alert("تم نسخ تفاصيل الطلب بنجاح."); } catch (_) { alert(built.text); }
-    }
-
-    function sendOrderToWhatsApp() {
-      openOrderPrepareConfirmModal();
     }
 
     function applySupportWhatsappNumber() {
@@ -4687,7 +4669,6 @@
       closePastOrdersModal(false);
       closeCartModal(false);
 
-      /* عند تسجيل الخروج: يفتح شاشة الاختيار بين تسجيل الدخول ومستخدم جديد */
       switchAuthGateMode("login");
       refreshGateReloginView();
 
