@@ -35,6 +35,19 @@
       padding: 0;
       font-family: 'Cairo', sans-serif;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea {
+      -webkit-user-select: text !important;
+      -moz-user-select: text !important;
+      -ms-user-select: text !important;
+      user-select: text !important;
+      -webkit-touch-callout: default !important;
     }
 
     body {
@@ -304,6 +317,7 @@
       padding: 0 12px;
     }
 
+    /* شريط الإعلانات المتحرك: ممنوع اللمس ومستمر بدون توقف */
     .marquee-strip {
       margin-top: 10px;
       background: var(--footer-bg);
@@ -313,16 +327,16 @@
       overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.22);
       box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+      pointer-events: none !important;
+      touch-action: none;
     }
 
     .marquee-track {
       display: flex;
       width: max-content;
-      animation: marqueeScroll 38s linear infinite;
-    }
-
-    .marquee-strip:hover .marquee-track {
-      animation-play-state: paused;
+      animation: marqueeScroll 38s linear infinite !important;
+      animation-play-state: running !important;
+      pointer-events: none !important;
     }
 
     .marquee-text {
@@ -331,6 +345,7 @@
       color: #ffffff;
       white-space: nowrap;
       padding-left: 44px;
+      pointer-events: none !important;
     }
 
     @keyframes marqueeScroll {
@@ -545,6 +560,7 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      pointer-events: none;
     }
 
     .product-info {
@@ -1099,6 +1115,18 @@
       box-shadow: 0 5px 14px rgba(13, 148, 110, 0.25);
     }
 
+    .confirm-exit-btn {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      border: 1.5px solid #fecaca;
+      border-radius: 14px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(185, 28, 28, 0.25);
+    }
+
     .delivery-info-box {
       background: #ffffff;
       border: 1px solid var(--border-light);
@@ -1328,6 +1356,7 @@
       border: 1px solid var(--border-light);
       background: #f8fafc;
       flex-shrink: 0;
+      pointer-events: none;
     }
 
     .cart-remove-btn {
@@ -1757,6 +1786,7 @@
       gap: 8px;
     }
 
+    /* شاشة الدخول والتسجيل المحسّنة */
     .auth-gate-overlay {
       position: fixed;
       inset: 0;
@@ -1777,44 +1807,89 @@
       background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
       color: var(--text-main);
       border: 1.5px solid var(--border-light);
-      border-radius: 24px;
-      padding: 20px 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      border-radius: 28px;
+      padding: 22px 18px 20px;
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.48);
       text-align: center;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 11px;
+      position: relative;
+      overflow: hidden;
     }
     .auth-gate-logo {
-      width: 74px;
-      height: 74px;
-      border-radius: 18px;
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
       object-fit: cover;
-      margin: 0 auto 4px;
+      margin: 0 auto 2px;
       display: block;
-      border: 1.5px solid var(--border-light);
+      border: 2px solid var(--border-light);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+      pointer-events: none;
     }
     .auth-gate-title {
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 900;
       color: var(--text-main);
+      letter-spacing: -0.2px;
     }
-    .auth-sub-heading {
-      font-size: 12px;
-      font-weight: 800;
+    .auth-gate-subtitle {
+      font-size: 11.5px;
+      font-weight: 700;
       color: #475569;
+      margin-top: -6px;
+    }
+    .auth-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      padding: 5px;
+      border-radius: 16px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .auth-mode-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      border-radius: 12px;
+      padding: 9px 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s ease;
+    }
+    .auth-mode-tab.active {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+    }
+    .auth-panel-section {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
       text-align: right;
+    }
+    .auth-panel-section.active {
+      display: flex;
     }
     .auth-relogin-badge-card {
       background: #ffffff;
-      border: 1px solid var(--border-light);
-      border-radius: 15px;
-      padding: 10px 12px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 16px;
+      padding: 11px 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       text-align: right;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
     }
     .auth-relogin-user-info {
       display: flex;
@@ -1823,7 +1898,7 @@
       min-width: 0;
     }
     .auth-relogin-user-name {
-      font-size: 12.5px;
+      font-size: 13px;
       font-weight: 900;
       color: var(--text-main);
       white-space: nowrap;
@@ -1831,7 +1906,7 @@
       text-overflow: ellipsis;
     }
     .auth-relogin-user-phone {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       color: #475569;
     }
@@ -1840,47 +1915,50 @@
       color: var(--primary-dark);
       border: 1px solid var(--border-light);
       border-radius: 11px;
-      padding: 5px 10px;
+      padding: 6px 10px;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .auth-registration-block.hidden-for-relogin {
-      display: none;
-    }
     .auth-field {
       text-align: right;
     }
     .auth-field label {
       display: block;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 800;
       margin-bottom: 4px;
       color: var(--text-main);
     }
     .auth-field input {
       width: 100%;
-      padding: 9px 12px;
-      border: 1px solid var(--border-light);
-      border-radius: 13px;
-      font-size: 12px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 14px;
+      font-size: 12.5px;
       font-weight: 800;
       outline: none;
       background: #ffffff;
       color: var(--text-main);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .auth-field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 157, 118, 0.14);
     }
     .auth-request-btn {
       width: 100%;
       background: linear-gradient(180deg, #16b386 0%, #0d946e 100%);
       color: #fff;
       border: 1px solid #a7f3d0;
-      padding: 10px;
-      border-radius: 14px;
-      font-size: 13px;
+      padding: 11px;
+      border-radius: 15px;
+      font-size: 13.5px;
       font-weight: 900;
       cursor: pointer;
+      box-shadow: 0 5px 14px rgba(13, 148, 110, 0.25);
     }
     .auth-registered-banner {
       display: none;
@@ -1888,11 +1966,12 @@
       background: #dcfce7;
       border: 1px solid #86efac;
       color: #166534;
-      border-radius: 12px;
-      padding: 9px 11px;
+      border-radius: 13px;
+      padding: 10px 12px;
       font-size: 12px;
       font-weight: 900;
       text-align: center;
+      line-height: 1.5;
     }
     .auth-registered-banner.show {
       display: block;
@@ -1902,11 +1981,12 @@
       background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
       color: #fff;
       border: none;
-      padding: 11px;
-      border-radius: 14px;
-      font-size: 13.5px;
+      padding: 12px;
+      border-radius: 15px;
+      font-size: 14px;
       font-weight: 900;
       cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     }
     .auth-admin-btn {
       display: block;
@@ -1924,19 +2004,22 @@
     .auth-status-box {
       font-size: 12px;
       font-weight: 800;
-      padding: 8px 10px;
-      border-radius: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
       display: none;
+      line-height: 1.45;
     }
     .auth-status-box.err {
       display: block;
       background: #fee2e2;
       color: #b91c1c;
+      border: 1px solid #fecaca;
     }
     .auth-status-box.ok {
       display: block;
       background: #dcfce7;
       color: #166534;
+      border: 1px solid #86efac;
     }
 
     /* شاشة الحظر الفوري */
@@ -2012,6 +2095,19 @@
     </div>
   </div>
 
+  <!-- نافذة تأكيد الخروج من التطبيق عند الضغط على زر الرجوع -->
+  <div class="confirm-modal-overlay" id="exitAppConfirmModal" onclick="closeExitAppConfirmOnBg(event)">
+    <div class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="exitAppConfirmTitle">
+      <div class="confirm-dialog-icon">🚪</div>
+      <div class="confirm-dialog-title" id="exitAppConfirmTitle">هل تريد الخروج من التطبيق؟</div>
+      <div class="confirm-dialog-sub">يمكنك البقاء لمتابعة التسوق أو الخروج من التطبيق الآن.</div>
+      <div class="confirm-dialog-actions">
+        <button type="button" class="confirm-cancel-btn" onclick="closeExitAppConfirmModal()">البقاء</button>
+        <button type="button" class="confirm-exit-btn" onclick="confirmExitApp()">نعم، خروج</button>
+      </div>
+    </div>
+  </div>
+
   <div class="order-confirm-toast" id="orderConfirmToast" role="status" aria-live="polite">
     <div class="order-confirm-toast-text">
       <div class="order-confirm-toast-title" id="orderConfirmToastTitle">✅ تم تأكيد طلبك وفتح واتساب</div>
@@ -2020,21 +2116,51 @@
     <button type="button" class="order-confirm-toast-btn" onclick="openPastOrdersFromToast()">الطلبات السابقة</button>
   </div>
 
+  <!-- شاشة تسجيل الدخول / مستخدم جديد الجذابة -->
   <div class="auth-gate-overlay" id="wholesaleAuthGate" aria-modal="true" role="dialog">
     <div class="auth-gate-card">
       <img src="./icon-512.png" alt="FROZEN SMILE" class="auth-gate-logo" onerror="this.src='./111.jpeg';this.onerror=null;" />
       <div class="auth-gate-title">FROZEN SMILE للجملة</div>
-      <div class="auth-sub-heading" id="gateSubHeading">سجل بياناتك مرة واحدة لاستلام كود التفعيل</div>
+      <div class="auth-gate-subtitle">مرحباً بك في بوابة طلبات الجملة</div>
 
-      <div class="auth-relogin-badge-card" id="gateReloginSummaryCard" style="display:none;">
-        <div class="auth-relogin-user-info">
-          <div class="auth-relogin-user-name" id="gateReloginNameText">عميل جملة</div>
-          <div class="auth-relogin-user-phone" id="gateReloginPhoneText"></div>
-        </div>
-        <button type="button" class="auth-switch-reg-btn" onclick="expandFullRegistrationInGate()">✏️ تعديل البيانات</button>
+      <div class="auth-mode-tabs" role="tablist">
+        <button type="button" class="auth-mode-tab active" id="tabLoginModeBtn" onclick="switchAuthGateMode('login')">
+          <span>🔑</span>
+          <span>تسجيل دخول</span>
+        </button>
+        <button type="button" class="auth-mode-tab" id="tabRegisterModeBtn" onclick="switchAuthGateMode('register')">
+          <span>✨</span>
+          <span>مستخدم جديد</span>
+        </button>
       </div>
 
-      <div class="auth-registration-block" id="gateRegistrationBlock">
+      <!-- تبويب 1: تسجيل الدخول بكود التفعيل -->
+      <div class="auth-panel-section active" id="authLoginSection">
+        <div class="auth-relogin-badge-card" id="gateReloginSummaryCard" style="display:none;">
+          <div class="auth-relogin-user-info">
+            <div class="auth-relogin-user-name" id="gateReloginNameText">عميل جملة</div>
+            <div class="auth-relogin-user-phone" id="gateReloginPhoneText"></div>
+          </div>
+          <button type="button" class="auth-switch-reg-btn" onclick="editLoginPhoneInGate()">تغيير الرقم</button>
+        </div>
+
+        <div class="auth-field" id="gateLoginPhoneFieldWrap">
+          <label for="gateLoginPhoneInput">رقم الهاتف المسجل *</label>
+          <input type="tel" id="gateLoginPhoneInput" placeholder="مثال: 010xxxxxxxx" autocomplete="off" oninput="syncPhoneFromLoginInput()" />
+        </div>
+
+        <div class="auth-field">
+          <label for="gateOtpInput">كود التفعيل *</label>
+          <input type="text" id="gateOtpInput" placeholder="اكتب كود التفعيل..." autocomplete="off" onkeydown="if(event.key==='Enter') verifyWholesaleOtp()" />
+        </div>
+
+        <button type="button" class="auth-verify-btn" id="gateVerifyBtn" onclick="verifyWholesaleOtp()">
+          تسجيل الدخول
+        </button>
+      </div>
+
+      <!-- تبويب 2: تسجيل مستخدم جديد -->
+      <div class="auth-panel-section" id="authRegisterSection">
         <div class="auth-field">
           <label for="gateNameInput">الاسم بالكامل *</label>
           <input type="text" id="gateNameInput" placeholder="اكتب اسمك..." autocomplete="off" oninput="syncProfileFromGate()" />
@@ -2057,7 +2183,7 @@
           </div>
         </div>
 
-        <div class="auth-field" style="margin-bottom:8px;">
+        <div class="auth-field" style="margin-bottom:2px;">
           <button type="button" class="loc-btn" id="gateLocationBtn" onclick="captureCustomerLocation('gate')">
             <span>📍</span>
             <span>إرفاق موقعي الحالي (GPS)</span>
@@ -2066,22 +2192,13 @@
         </div>
 
         <button type="button" class="auth-request-btn" id="gateRegisterPhoneBtn" onclick="submitPhoneToSheet()">
-          التسجيل
+          تسجيل حساب جديد
         </button>
 
         <div class="auth-registered-banner" id="gateRegisteredSuccessMsg">
-          تم التسجيل وحفظ بياناتك بنجاح، سيصلك كود التفعيل قريباً
+          ✅ تم التسجيل وحفظ بياناتك بنجاح، سيصلك كود التفعيل قريباً
         </div>
       </div>
-
-      <div class="auth-field">
-        <label for="gateOtpInput">كود التفعيل</label>
-        <input type="text" id="gateOtpInput" placeholder="اكتب كود التفعيل..." autocomplete="off" onkeydown="if(event.key==='Enter') verifyWholesaleOtp()" />
-      </div>
-
-      <button type="button" class="auth-verify-btn" id="gateVerifyBtn" onclick="verifyWholesaleOtp()">
-        تفعيل الكود
-      </button>
 
       <a class="auth-admin-btn" id="gateAdminWhatsappBtn" href="https://wa.me/201065759613?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D9%81%D9%8A%20%D8%A7%D9%84%D8%AA%D9%88%D8%A7%D8%B5%D9%84%20%D9%85%D8%B9%20%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9" target="_blank" rel="noopener noreferrer">
         التواصل مع الاداره
@@ -2570,6 +2687,22 @@
     let navHistoryDepth = 0;
     let ignoringPopState = false;
     let pendingOrderPayload = null;
+    let currentAuthGateMode = "login";
+
+    /* منع تحديد النصوص وقائمة السياق خارج حقول الإدخال */
+    document.addEventListener("selectstart", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+      if (tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("contextmenu", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+      if (tag !== "INPUT" && tag !== "TEXTAREA") {
+        e.preventDefault();
+      }
+    });
 
     function refreshCartDeliveryInfoBox() {
       const boxEl = document.getElementById("cartDeliveryInfoBox");
@@ -2688,6 +2821,36 @@
       openPastOrdersModal();
     }
 
+    /* إدارة زر الرجوع + رسالة تأكيد الخروج */
+    function openExitAppConfirmModal() {
+      const modal = document.getElementById("exitAppConfirmModal");
+      if (modal) {
+        modal.classList.add("open");
+        syncBodyScrollLock();
+      }
+    }
+
+    function closeExitAppConfirmModal() {
+      const modal = document.getElementById("exitAppConfirmModal");
+      if (modal) {
+        modal.classList.remove("open");
+        syncBodyScrollLock();
+      }
+    }
+
+    function closeExitAppConfirmOnBg(e) {
+      if (e.target.id === "exitAppConfirmModal") closeExitAppConfirmModal();
+    }
+
+    function confirmExitApp() {
+      closeExitAppConfirmModal();
+      ignoringPopState = true;
+      try { window.close(); } catch (_) {}
+      setTimeout(() => {
+        try { history.go(-2); } catch (_) { history.back(); }
+      }, 60);
+    }
+
     function ensureAppBaseHistoryTrap() {
       try {
         if (!history.state || !history.state.frozenSmileRoot) {
@@ -2724,6 +2887,10 @@
         syncBodyScrollLock();
         return true;
       }
+      if (document.getElementById("exitAppConfirmModal")?.classList.contains("open")) {
+        closeExitAppConfirmModal();
+        return true;
+      }
       if (document.getElementById("orderPrepareConfirmModal")?.classList.contains("open")) {
         document.getElementById("orderPrepareConfirmModal").classList.remove("open");
         pendingOrderPayload = null;
@@ -2758,7 +2925,7 @@
       }
       if (document.getElementById("wholesaleAuthGate")?.classList.contains("active")) {
         syncBodyScrollLock();
-        return true;
+        return false;
       }
       return false;
     }
@@ -2777,6 +2944,7 @@
         try {
           history.pushState({ frozenSmileGuard: true, depth: 1 }, "", window.location.href);
         } catch (_) {}
+        openExitAppConfirmModal();
       }
     });
 
@@ -2784,6 +2952,7 @@
       const hasOpenOverlay = Boolean(
         document.getElementById("wholesaleBanGate")?.classList.contains("active") ||
         document.getElementById("wholesaleAuthGate")?.classList.contains("active") ||
+        document.getElementById("exitAppConfirmModal")?.classList.contains("open") ||
         document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
         document.getElementById("profileModal")?.classList.contains("open") ||
@@ -3834,11 +4003,22 @@
     }
 
     function syncProfileFromGate() {
+      const phoneVal = (document.getElementById("gatePhoneInput")?.value || "").trim();
+      const loginPhoneEl = document.getElementById("gateLoginPhoneInput");
+      if (loginPhoneEl && phoneVal) loginPhoneEl.value = phoneVal;
+
       saveCustomerProfile({
         name: (document.getElementById("gateNameInput")?.value || "").trim(),
-        phone: (document.getElementById("gatePhoneInput")?.value || "").trim(),
+        phone: phoneVal,
         address: (document.getElementById("gateAddressInput")?.value || "").trim()
       });
+    }
+
+    function syncPhoneFromLoginInput() {
+      const phoneVal = (document.getElementById("gateLoginPhoneInput")?.value || "").trim();
+      const regPhoneEl = document.getElementById("gatePhoneInput");
+      if (regPhoneEl && phoneVal) regPhoneEl.value = phoneVal;
+      saveCustomerProfile({ phone: phoneVal });
     }
 
     function saveOrderNotesOnly() {
@@ -3915,7 +4095,10 @@
         selectedOrderType = data.orderType;
       }
       if (data.name && document.getElementById("gateNameInput")) document.getElementById("gateNameInput").value = data.name;
-      if (data.phone && document.getElementById("gatePhoneInput")) document.getElementById("gatePhoneInput").value = data.phone;
+      if (data.phone) {
+        if (document.getElementById("gatePhoneInput")) document.getElementById("gatePhoneInput").value = data.phone;
+        if (document.getElementById("gateLoginPhoneInput")) document.getElementById("gateLoginPhoneInput").value = data.phone;
+      }
       if (data.address && document.getElementById("gateAddressInput")) document.getElementById("gateAddressInput").value = data.address;
       if (data.locationUrl) {
         customerLocationUrl = data.locationUrl;
@@ -3926,8 +4109,24 @@
       refreshGateReloginView();
     }
 
+    function switchAuthGateMode(mode) {
+      currentAuthGateMode = mode === "register" ? "register" : "login";
+      const isLogin = currentAuthGateMode === "login";
+
+      document.getElementById("tabLoginModeBtn")?.classList.toggle("active", isLogin);
+      document.getElementById("tabRegisterModeBtn")?.classList.toggle("active", !isLogin);
+      document.getElementById("authLoginSection")?.classList.toggle("active", isLogin);
+      document.getElementById("authRegisterSection")?.classList.toggle("active", !isLogin);
+
+      hideAuthStatus();
+      if (isLogin) {
+        refreshGateReloginView();
+      }
+    }
+
     function refreshGateReloginView() {
       const card = document.getElementById("gateReloginSummaryCard");
+      const phoneFieldWrap = document.getElementById("gateLoginPhoneFieldWrap");
       const nameEl = document.getElementById("gateReloginNameText");
       const phoneEl = document.getElementById("gateReloginPhoneText");
       if (!card || !nameEl || !phoneEl) return;
@@ -3936,33 +4135,29 @@
       const name = (profile.name || "").trim();
       const phone = (profile.phone || "").trim();
 
-      if (name || phone) {
+      if (phone) {
         card.style.display = "flex";
-        nameEl.textContent = name || "عميل جملة";
-        phoneEl.textContent = phone ? `رقم الهاتف: ${phone}` : "بيانات محفوظة على الجهاز";
+        if (phoneFieldWrap) phoneFieldWrap.style.display = "none";
+        nameEl.textContent = name || "عميل جملة مسجل";
+        phoneEl.textContent = `رقم الهاتف: ${phone}`;
+        const loginPhoneEl = document.getElementById("gateLoginPhoneInput");
+        if (loginPhoneEl && !loginPhoneEl.value) loginPhoneEl.value = phone;
       } else {
         card.style.display = "none";
+        if (phoneFieldWrap) phoneFieldWrap.style.display = "block";
       }
     }
 
-    function setGateReloginMode(isRelogin) {
-      const regBlock = document.getElementById("gateRegistrationBlock");
-      const subHeading = document.getElementById("gateSubHeading");
-      if (regBlock) {
-        regBlock.classList.toggle("hidden-for-relogin", Boolean(isRelogin));
+    function editLoginPhoneInGate() {
+      const card = document.getElementById("gateReloginSummaryCard");
+      const phoneFieldWrap = document.getElementById("gateLoginPhoneFieldWrap");
+      if (card) card.style.display = "none";
+      if (phoneFieldWrap) phoneFieldWrap.style.display = "block";
+      const loginPhoneEl = document.getElementById("gateLoginPhoneInput");
+      if (loginPhoneEl) {
+        loginPhoneEl.focus();
+        loginPhoneEl.select();
       }
-      if (subHeading) {
-        subHeading.textContent = isRelogin
-          ? "أدخل كود التفعيل لتسجيل الدخول إلى حسابك"
-          : "سجل بياناتك مرة واحدة لاستلام كود التفعيل";
-      }
-      refreshGateReloginView();
-    }
-
-    function expandFullRegistrationInGate() {
-      setGateReloginMode(false);
-      hideAuthStatus();
-      document.getElementById("gateNameInput")?.focus();
     }
 
     function selectZoneForInput(inputId, rowId, zoneName, btnEl) {
@@ -4033,6 +4228,7 @@
       saveCustomerProfile({ name, phone, address, place: address, orderType: selectedOrderType });
       if (document.getElementById("gateNameInput")) document.getElementById("gateNameInput").value = name;
       if (document.getElementById("gatePhoneInput")) document.getElementById("gatePhoneInput").value = phone;
+      if (document.getElementById("gateLoginPhoneInput")) document.getElementById("gateLoginPhoneInput").value = phone;
       if (document.getElementById("gateAddressInput")) document.getElementById("gateAddressInput").value = address;
       closeProfileModal(true);
     }
@@ -4283,8 +4479,7 @@
 
     function goToLoginFromBanGate() {
       document.getElementById("wholesaleBanGate")?.classList.remove("active");
-      const profile = getCustomerProfile();
-      setGateReloginMode(Boolean((profile.phone || "").trim() || (profile.name || "").trim()));
+      switchAuthGateMode("login");
       hideAuthStatus();
       showAuthStatus("تم حظرك من استخدام التطبيق برجاء مراجعه الاداره", false);
       document.getElementById("wholesaleAuthGate")?.classList.add("active");
@@ -4351,6 +4546,11 @@
       const address = (document.getElementById("gateAddressInput")?.value || "").trim();
       const btn = document.getElementById("gateRegisterPhoneBtn");
 
+      if (!name) {
+        showAuthStatus("من فضلك اكتب الاسم بالكامل أولاً.");
+        document.getElementById("gateNameInput")?.focus();
+        return;
+      }
       if (!phone) {
         showAuthStatus("من فضلك اكتب رقم الهاتف أولاً.");
         document.getElementById("gatePhoneInput")?.focus();
@@ -4358,6 +4558,9 @@
       }
 
       saveCustomerProfile({ name, phone, address });
+      if (document.getElementById("gateLoginPhoneInput")) {
+        document.getElementById("gateLoginPhoneInput").value = phone;
+      }
 
       const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
       if (!scriptUrl) { showAuthStatus("رابط السكربت غير مضبوط."); return; }
@@ -4388,26 +4591,29 @@
       } catch (_) {
         showAuthStatus("تعذر الاتصال بالسكربت. تأكد من نشر السكربت وصلاحية الوصول للجميع (Anyone).");
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "التسجيل"; }
+        if (btn) { btn.disabled = false; btn.textContent = "تسجيل حساب جديد"; }
       }
     }
 
     async function verifyWholesaleOtp() {
       hideAuthStatus();
       const codeInput = document.getElementById("gateOtpInput");
-      const phoneInput = document.getElementById("gatePhoneInput");
+      const loginPhoneInput = document.getElementById("gateLoginPhoneInput");
+      const regPhoneInput = document.getElementById("gatePhoneInput");
       const btn = document.getElementById("gateVerifyBtn");
       const profile = getCustomerProfile();
 
       const enteredCode = (codeInput?.value || "").trim();
-      const enteredPhone = ((phoneInput?.value || "").trim()) || ((profile.phone || "").trim());
+      const enteredPhone = ((loginPhoneInput?.value || "").trim())
+        || ((regPhoneInput?.value || "").trim())
+        || ((profile.phone || "").trim());
       const enteredName = ((document.getElementById("gateNameInput")?.value || "").trim()) || ((profile.name || "").trim());
       const enteredAddress = ((document.getElementById("gateAddressInput")?.value || "").trim()) || ((profile.address || profile.place || "").trim());
 
       if (!enteredPhone) {
-        setGateReloginMode(false);
-        showAuthStatus("من فضلك اكتب رقم الهاتف المرتبط بالكود.");
-        phoneInput?.focus();
+        editLoginPhoneInGate();
+        showAuthStatus("من فضلك اكتب رقم الهاتف المسجل.");
+        loginPhoneInput?.focus();
         return;
       }
       if (!enteredCode) {
@@ -4460,7 +4666,6 @@
           central: true
         }));
         saveCustomerProfile({ code: enteredCode });
-        setGateReloginMode(false);
         document.getElementById("wholesaleAuthGate")?.classList.remove("active");
         document.getElementById("wholesaleBanGate")?.classList.remove("active");
         syncBodyScrollLock();
@@ -4468,7 +4673,7 @@
       } catch (_) {
         showAuthStatus("تعذر الاتصال بخادم التحقق. تأكد من الاتصال بالإنترنت وحاول مرة أخرى.");
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = "تفعيل الكود"; }
+        if (btn) { btn.disabled = false; btn.textContent = "تسجيل الدخول"; }
       }
     }
 
@@ -4482,9 +4687,9 @@
       closePastOrdersModal(false);
       closeCartModal(false);
 
-      const profile = getCustomerProfile();
-      const hasSavedAccount = Boolean((profile.phone || "").trim() || (profile.name || "").trim());
-      setGateReloginMode(hasSavedAccount);
+      /* عند تسجيل الخروج: يفتح شاشة الاختيار بين تسجيل الدخول ومستخدم جديد */
+      switchAuthGateMode("login");
+      refreshGateReloginView();
 
       document.getElementById("wholesaleAuthGate")?.classList.add("active");
       syncBodyScrollLock();
@@ -4508,7 +4713,8 @@
         startHeaderSlider();
         if (!isWholesaleUnlocked()) {
           const profile = getCustomerProfile();
-          setGateReloginMode(Boolean((profile.phone || "").trim() || (profile.name || "").trim()));
+          const hasAccount = Boolean((profile.phone || "").trim() || (profile.name || "").trim());
+          switchAuthGateMode(hasAccount ? "login" : "register");
           document.getElementById("wholesaleAuthGate")?.classList.add("active");
         }
         startWholesaleBanWatcher();
