@@ -62,96 +62,134 @@
       overflow: hidden !important;
     }
 
-    /* كبسولة إشعار علوية مرتبة وواضحة بدون تغطية الكروت أو قص النص */
+    /* رسالة تحذير مربعة بسيطة في منتصف الشاشة للتنبيهات العامة */
     .app-toast {
       position: fixed !important;
-      top: 14px !important;
+      top: 50% !important;
       left: 50% !important;
-      transform: translateX(-50%) translateY(-16px) scale(0.96) !important;
+      transform: translate(-50%, -50%) scale(0.94) !important;
       width: auto !important;
-      max-width: min(92vw, 440px) !important;
+      min-width: 220px !important;
+      max-width: min(86vw, 340px) !important;
       background: #ffffff !important;
       color: #082534 !important;
-      border: 1.5px solid #38bdf8 !important;
-      border-radius: 999px !important;
-      padding: 8px 14px 8px 16px !important;
-      box-shadow: 0 12px 28px rgba(4, 29, 41, 0.32), 0 0 0 3px rgba(56, 189, 248, 0.14) !important;
+      border: 1.5px solid #cbd5e1 !important;
+      border-radius: 14px !important;
+      padding: 14px 16px !important;
+      box-shadow: 0 18px 40px rgba(4, 21, 30, 0.36) !important;
       z-index: 9999 !important;
       display: none !important;
+      flex-direction: column !important;
       align-items: center !important;
-      gap: 9px !important;
-      font-size: 12px !important;
+      justify-content: center !important;
+      gap: 8px !important;
+      text-align: center !important;
+      font-size: 12.5px !important;
       font-weight: 800 !important;
-      line-height: 1.4 !important;
+      line-height: 1.45 !important;
       opacity: 0 !important;
-      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      pointer-events: none !important;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     .app-toast.show {
       display: flex !important;
       opacity: 1 !important;
-      transform: translateX(-50%) translateY(0) scale(1) !important;
+      transform: translate(-50%, -50%) scale(1) !important;
     }
 
     .app-toast-text {
-      flex: 1 1 auto !important;
-      min-width: 0 !important;
+      width: 100% !important;
       word-break: break-word !important;
       white-space: normal !important;
-      text-align: right !important;
+      text-align: center !important;
     }
 
     .app-toast-icon {
-      width: 24px !important;
-      height: 24px !important;
-      border-radius: 50% !important;
+      width: 30px !important;
+      height: 30px !important;
+      border-radius: 8px !important;
       display: inline-flex !important;
       align-items: center !important;
       justify-content: center !important;
-      font-size: 12.5px !important;
+      font-size: 14px !important;
       font-weight: 900 !important;
       flex-shrink: 0 !important;
-      background: #e0f2fe !important;
-      color: #0284c7 !important;
-      border: 1px solid #7dd3fc !important;
+      background: #fef3c7 !important;
+      color: #b45309 !important;
+      border: 1px solid #fcd34d !important;
     }
 
     .app-toast.warn {
-      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
-      border-color: #0ea5e9 !important;
-      color: #082534 !important;
+      background: #fffbeb !important;
+      border-color: #f59e0b !important;
+      color: #451a03 !important;
     }
 
     .app-toast.warn .app-toast-icon {
-      background: #e0f2fe !important;
-      color: #0369a1 !important;
-      border-color: #7dd3fc !important;
+      background: #fef3c7 !important;
+      color: #b45309 !important;
+      border-color: #fcd34d !important;
     }
 
     .app-toast.error {
-      background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%) !important;
+      background: #fef2f2 !important;
       border-color: #ef4444 !important;
       color: #7f1d1d !important;
-      box-shadow: 0 12px 28px rgba(127, 29, 29, 0.24) !important;
     }
 
     .app-toast.error .app-toast-icon {
-      background: #fecaca !important;
+      background: #fee2e2 !important;
       color: #b91c1c !important;
       border-color: #fca5a5 !important;
     }
 
     .app-toast.success {
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
-      border-color: #10b981 !important;
-      color: #064e3b !important;
-      box-shadow: 0 12px 28px rgba(6, 95, 70, 0.24) !important;
+      background: #f0fdf4 !important;
+      border-color: #22c55e !important;
+      color: #14532d !important;
     }
 
     .app-toast.success .app-toast-icon {
-      background: #a7f3d0 !important;
-      color: #047857 !important;
-      border-color: #6ee7b7 !important;
+      background: #dcfce7 !important;
+      color: #15803d !important;
+      border-color: #86efac !important;
+    }
+
+    /* رسالة تحذير مربعة بسيطة داخل الكارت نفسه عند الضغط على الصنف */
+    .card-inline-alert {
+      width: 100%;
+      background: #fffbeb;
+      color: #78350f;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      animation: fadeInCardAlert 0.16s ease-out;
+    }
+
+    .card-inline-alert.error {
+      background: #fef2f2;
+      color: #7f1d1d;
+      border-color: #ef4444;
+    }
+
+    .card-inline-alert.success {
+      background: #f0fdf4;
+      color: #14532d;
+      border-color: #22c55e;
+    }
+
+    @keyframes fadeInCardAlert {
+      from { opacity: 0; transform: translateY(3px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .order-confirm-toast {
@@ -2192,7 +2230,7 @@
 <body>
 
   <div class="app-toast" id="appToast" role="status" aria-live="polite">
-    <span class="app-toast-icon" id="appToastIcon">!</span>
+    <span class="app-toast-icon" id="appToastIcon">⚠️</span>
     <span class="app-toast-text" id="appToastText"></span>
   </div>
 
@@ -2798,6 +2836,7 @@
     let headerSliderTimer = null;
     let drawerToastTimer = null;
     let appToastTimer = null;
+    let cardAlertTimers = {};
     let orderConfirmToastTimer = null;
     let banPollTimer = null;
     let customerLocationUrl = "";
@@ -2808,7 +2847,7 @@
     let pendingOrderPayload = null;
     let currentAuthGateMode = "login";
 
-    function showAppToast(message, type = "warn", duration = 2700) {
+    function showAppToast(message, type = "warn", duration = 2200) {
       const toast = document.getElementById("appToast");
       const textEl = document.getElementById("appToastText");
       const iconEl = document.getElementById("appToastIcon");
@@ -2818,7 +2857,7 @@
       toast.classList.add(type);
 
       if (iconEl) {
-        iconEl.textContent = type === "success" ? "✓" : type === "error" ? "✕" : "!";
+        iconEl.textContent = type === "success" ? "✓" : type === "error" ? "✕" : "⚠️";
       }
 
       textEl.textContent = message;
@@ -2827,6 +2866,33 @@
       if (appToastTimer) clearTimeout(appToastTimer);
       appToastTimer = setTimeout(() => {
         toast.classList.remove("show");
+      }, duration);
+    }
+
+    function showCardInlineAlert(productId, message, type = "warn", duration = 2300) {
+      const card = document.querySelector(`.product-card[data-id="${CSS.escape(String(productId))}"]`);
+      if (!card) {
+        showAppToast(message, type, duration);
+        return;
+      }
+
+      const infoEl = card.querySelector(".product-info") || card;
+      let alertBox = card.querySelector(".card-inline-alert");
+      if (!alertBox) {
+        alertBox = document.createElement("div");
+        alertBox.className = "card-inline-alert";
+        infoEl.appendChild(alertBox);
+      }
+
+      alertBox.className = "card-inline-alert" + (type === "error" ? " error" : type === "success" ? " success" : "");
+      alertBox.textContent = `⚠️ ${message}`;
+
+      const timerKey = String(productId);
+      if (cardAlertTimers[timerKey]) clearTimeout(cardAlertTimers[timerKey]);
+      cardAlertTimers[timerKey] = setTimeout(() => {
+        if (alertBox && alertBox.parentNode) {
+          alertBox.parentNode.removeChild(alertBox);
+        }
       }, duration);
     }
 
@@ -3423,7 +3489,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=6").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=7").catch(() => {});
       });
     }
 
@@ -3890,12 +3956,12 @@
           const factor = getUnitFactorInStock(product, unit);
           const maxUnitsForThisItem = Math.floor(remStock / factor);
           if (maxUnitsForThisItem <= 0) {
-            showAppToast("الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn");
+            showCardInlineAlert(product.id, "الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn");
             return false;
           }
           if (nextQty > maxUnitsForThisItem) {
             nextQty = maxUnitsForThisItem;
-            showAppToast(`أقصى كمية متاحة في المخزن لهذا الصنف هي ${maxUnitsForThisItem}.`, "warn");
+            showCardInlineAlert(product.id, `أقصى كمية متاحة في المخزن هي ${maxUnitsForThisItem}.`, "warn");
           }
         }
       }
