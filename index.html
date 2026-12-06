@@ -62,6 +62,53 @@
       overflow: hidden !important;
     }
 
+    .app-toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      width: calc(100% - 28px);
+      max-width: 500px;
+      background: #062838;
+      color: #ffffff;
+      border: 1.5px solid #9ad8df;
+      border-radius: 16px;
+      padding: 11px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38);
+      z-index: 350;
+      display: none;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .app-toast.show {
+      display: flex;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .app-toast.warn {
+      background: #78350f;
+      border-color: #fde68a;
+      color: #fffbeb;
+    }
+
+    .app-toast.error {
+      background: #7f1d1d;
+      border-color: #fecaca;
+      color: #fef2f2;
+    }
+
+    .app-toast.success {
+      background: #064e3b;
+      border-color: #6ee7b7;
+      color: #ecfdf5;
+    }
+
     .order-confirm-toast {
       position: fixed;
       top: 16px;
@@ -2079,6 +2126,11 @@
 </head>
 <body>
 
+  <div class="app-toast" id="appToast" role="status" aria-live="polite">
+    <span class="app-toast-icon" id="appToastIcon">⚠️</span>
+    <span class="app-toast-text" id="appToastText"></span>
+  </div>
+
   <div class="ban-gate-overlay" id="wholesaleBanGate" aria-modal="true" role="dialog">
     <div class="ban-gate-card">
       <div class="ban-gate-icon">🚫</div>
@@ -2680,6 +2732,7 @@
     let currentHeaderSlideIdx = 0;
     let headerSliderTimer = null;
     let drawerToastTimer = null;
+    let appToastTimer = null;
     let orderConfirmToastTimer = null;
     let banPollTimer = null;
     let customerLocationUrl = "";
@@ -2689,6 +2742,28 @@
     let ignoringPopState = false;
     let pendingOrderPayload = null;
     let currentAuthGateMode = "login";
+
+    function showAppToast(message, type = "warn", duration = 2600) {
+      const toast = document.getElementById("appToast");
+      const textEl = document.getElementById("appToastText");
+      const iconEl = document.getElementById("appToastIcon");
+      if (!toast || !textEl) return;
+
+      toast.classList.remove("warn", "error", "success");
+      toast.classList.add(type);
+
+      if (iconEl) {
+        iconEl.textContent = type === "success" ? "✅" : type === "error" ? "⛔" : "⚠️";
+      }
+
+      textEl.textContent = message;
+      toast.classList.add("show");
+
+      if (appToastTimer) clearTimeout(appToastTimer);
+      appToastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, duration);
+    }
 
     document.addEventListener("selectstart", (e) => {
       const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
@@ -3283,7 +3358,7 @@
         deferredInstallPrompt.prompt();
         deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
       } else {
-        alert("لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر (الإضافة إلى الشاشة الرئيسية / Install App).");
+        showAppToast("لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر «الإضافة إلى الشاشة الرئيسية».", "warn", 3400);
       }
     }
 
@@ -3736,12 +3811,12 @@
           const factor = getUnitFactorInStock(product, unit);
           const maxUnitsForThisItem = Math.floor(remStock / factor);
           if (maxUnitsForThisItem <= 0) {
-            alert("الكمية المطلوبة غير متوفرة في المخزن حالياً.");
+            showAppToast("الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn");
             return false;
           }
           if (nextQty > maxUnitsForThisItem) {
             nextQty = maxUnitsForThisItem;
-            alert(`أقصى كمية متاحة في المخزن لهذا الصنف هي ${maxUnitsForThisItem}.`);
+            showAppToast(`أقصى كمية متاحة في المخزن لهذا الصنف هي ${maxUnitsForThisItem}.`, "warn");
           }
         }
       }
@@ -3960,6 +4035,7 @@
       renderProducts();
       renderCartItems();
       updateBottomCartBar();
+      showAppToast("تم حذف جميع الأصناف من السلة.", "success");
     }
 
     function getCustomerProfile() {
@@ -4039,6 +4115,7 @@
     function captureCustomerLocation(source = "edit") {
       if (!navigator.geolocation) {
         updateLocationStatusUI("المتصفح الحالي لا يدعم تحديد الموقع الجغرافي.", true, "", source);
+        showAppToast("المتصفح الحالي لا يدعم تحديد الموقع الجغرافي.", "error");
         return;
       }
       const btnId = source === "gate" ? "gateLocationBtn" : "editLocationBtn";
@@ -4054,6 +4131,7 @@
           const mapsUrl = `https://maps.google.com/?q=${lat},${lng}`;
           saveCustomerProfile({ locationUrl: mapsUrl });
           updateLocationStatusUI("تم تحديد الموقع", false, mapsUrl, "all");
+          showAppToast("تم تحديد موقعك الجغرافي بنجاح.", "success");
           if (btn) {
             btn.disabled = false;
             btn.innerHTML = "<span>📍</span><span>تحديث موقعي الحالي</span>";
@@ -4064,6 +4142,7 @@
             ? "تم رفض إذن الوصول للموقع. يمكنك السماح باللوكيشن من إعدادات المتصفح."
             : "تعذر الحصول على الموقع. تأكد من تفعيل GPS ومنح الصلاحية.";
           updateLocationStatusUI(msg, true, "", source);
+          showAppToast(msg, "error", 3200);
           if (btn) {
             btn.disabled = false;
             btn.innerHTML = source === "gate"
@@ -4203,10 +4282,11 @@
       const address = (document.getElementById("editCustAddress")?.value || "").trim();
 
       if (!name || !phone || (selectedOrderType === "delivery" && !address)) {
-        alert(
+        showAppToast(
           selectedOrderType === "delivery"
             ? "من فضلك أدخل الاسم ورقم الموبايل والعنوان بالتفصيل."
-            : "من فضلك أدخل الاسم ورقم الموبايل أولاً."
+            : "من فضلك أدخل الاسم ورقم الموبايل أولاً.",
+          "error"
         );
         return;
       }
@@ -4216,6 +4296,7 @@
       if (document.getElementById("gatePhoneInput")) document.getElementById("gatePhoneInput").value = phone;
       if (document.getElementById("gateLoginPhoneInput")) document.getElementById("gateLoginPhoneInput").value = phone;
       if (document.getElementById("gateAddressInput")) document.getElementById("gateAddressInput").value = address;
+      showAppToast("تم حفظ بيانات التوصيل بنجاح.", "success");
       closeProfileModal(true);
     }
 
@@ -4243,12 +4324,20 @@
       if (navigator.share) {
         try { await navigator.share({ title: "FROZEN SMILE", text, url }); return; } catch (_) {}
       }
-      try { await navigator.clipboard.writeText(url); alert("تم نسخ رابط القائمة بنجاح."); } catch (_) { alert(url); }
+      try {
+        await navigator.clipboard.writeText(url);
+        showAppToast("تم نسخ رابط القائمة بنجاح.", "success");
+      } catch (_) {
+        showAppToast(url, "warn", 3500);
+      }
     }
 
     function buildOrderMessage() {
       const items = Object.values(cart);
-      if (items.length === 0) { alert("من فضلك أضف أصنافاً إلى السلة أولاً."); return null; }
+      if (items.length === 0) {
+        showAppToast("من فضلك أضف أصنافاً إلى السلة أولاً.", "warn");
+        return null;
+      }
 
       const profile = getCustomerProfile();
       const name = (profile.name || "").trim();
@@ -4259,10 +4348,11 @@
       const orderTypeText = getOrderTypeLabel(selectedOrderType);
 
       if (!name || !phone || (selectedOrderType === "delivery" && !address)) {
-        alert(
+        showAppToast(
           selectedOrderType === "delivery"
-            ? "بيانات التوصيل غير مكتملة. سيتم فتح نافذة تسجيل بياناتك مرة واحدة الآن."
-            : "من فضلك تأكد من تسجيل الاسم ورقم الموبايل أولاً."
+            ? "بيانات التوصيل غير مكتملة. سيتم فتح نافذة تسجيل بياناتك الآن."
+            : "من فضلك تأكد من تسجيل الاسم ورقم الموبايل أولاً.",
+          "error"
         );
         openProfileEditorModal();
         return null;
@@ -4300,7 +4390,12 @@
     async function copyOrderText() {
       const built = buildOrderMessage();
       if (!built) return;
-      try { await navigator.clipboard.writeText(built.text); alert("تم نسخ تفاصيل الطلب بنجاح."); } catch (_) { alert(built.text); }
+      try {
+        await navigator.clipboard.writeText(built.text);
+        showAppToast("تم نسخ تفاصيل الطلب بنجاح.", "success");
+      } catch (_) {
+        showAppToast("تعذر النسخ التلقائي، حاول مرة أخرى.", "error");
+      }
     }
 
     function applySupportWhatsappNumber() {
@@ -4351,6 +4446,7 @@
       uiSettings.theme = themeKey;
       saveUiSettings();
       applyUiSettings();
+      showAppToast("تم تغيير ثيم التطبيق.", "success");
     }
 
     function showDrawerPriceToast(text = "تم تحديث السعر") {
