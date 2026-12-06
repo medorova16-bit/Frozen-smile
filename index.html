@@ -62,87 +62,88 @@
       overflow: hidden !important;
     }
 
-    /* إشعار داخلي عصري وأنيق أعلى الشاشة */
+    /* إشعار داخلي عصري ومضيء أعلى الشاشة */
     .app-toast {
-      position: fixed;
-      top: 14px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-18px) scale(0.97);
-      width: calc(100% - 28px);
-      max-width: 470px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      color: var(--text-main);
-      border: 1.5px solid var(--border-light);
-      border-radius: 20px;
-      padding: 10px 14px;
-      box-shadow: 0 14px 32px rgba(4, 29, 41, 0.28), 0 2px 6px rgba(255, 255, 255, 0.6) inset;
-      z-index: 350;
-      display: none;
-      align-items: center;
-      gap: 10px;
-      font-size: 12.5px;
-      font-weight: 800;
-      line-height: 1.4;
-      opacity: 0;
-      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      position: fixed !important;
+      top: 16px !important;
+      left: 50% !important;
+      transform: translateX(-50%) translateY(-18px) scale(0.96) !important;
+      width: calc(100% - 28px) !important;
+      max-width: 470px !important;
+      background: #ffffff !important;
+      color: #082534 !important;
+      border: 1.5px solid #38bdf8 !important;
+      border-radius: 22px !important;
+      padding: 11px 15px !important;
+      box-shadow: 0 16px 36px rgba(4, 29, 41, 0.34), 0 0 0 3px rgba(56, 189, 248, 0.16) !important;
+      z-index: 9999 !important;
+      display: none !important;
+      align-items: center !important;
+      gap: 11px !important;
+      font-size: 12.5px !important;
+      font-weight: 800 !important;
+      line-height: 1.45 !important;
+      opacity: 0 !important;
+      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
     }
 
     .app-toast.show {
-      display: flex;
-      opacity: 1;
-      transform: translateX(-50%) translateY(0) scale(1);
+      display: flex !important;
+      opacity: 1 !important;
+      transform: translateX(-50%) translateY(0) scale(1) !important;
     }
 
     .app-toast-icon {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 14px;
-      flex-shrink: 0;
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
+      width: 30px !important;
+      height: 30px !important;
+      border-radius: 50% !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 14px !important;
+      font-weight: 900 !important;
+      flex-shrink: 0 !important;
+      background: #e0f2fe !important;
+      color: #0284c7 !important;
+      border: 1px solid #7dd3fc !important;
     }
 
     .app-toast.warn {
-      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
-      border-color: #f59e0b;
-      color: #78350f;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
+      border-color: #0ea5e9 !important;
+      color: #082534 !important;
     }
 
     .app-toast.warn .app-toast-icon {
-      background: #fde68a;
-      color: #92400e;
-      border-color: #fcd34d;
+      background: #e0f2fe !important;
+      color: #0369a1 !important;
+      border-color: #7dd3fc !important;
     }
 
     .app-toast.error {
-      background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
-      border-color: #ef4444;
-      color: #7f1d1d;
+      background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%) !important;
+      border-color: #ef4444 !important;
+      color: #7f1d1d !important;
+      box-shadow: 0 16px 36px rgba(127, 29, 29, 0.25) !important;
     }
 
     .app-toast.error .app-toast-icon {
-      background: #fecaca;
-      color: #991b1b;
-      border-color: #fca5a5;
+      background: #fecaca !important;
+      color: #b91c1c !important;
+      border-color: #fca5a5 !important;
     }
 
     .app-toast.success {
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
-      border-color: #10b981;
-      color: #064e3b;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+      border-color: #10b981 !important;
+      color: #064e3b !important;
+      box-shadow: 0 16px 36px rgba(6, 95, 70, 0.25) !important;
     }
 
     .app-toast.success .app-toast-icon {
-      background: #a7f3d0;
-      color: #065f46;
-      border-color: #6ee7b7;
+      background: #a7f3d0 !important;
+      color: #047857 !important;
+      border-color: #6ee7b7 !important;
     }
 
     .order-confirm-toast {
@@ -3115,8 +3116,8 @@
         document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
         document.getElementById("profileModal")?.classList.contains("open") ||
-        document.getElementById("settingsModal")?.classList.contains("open") ||
         document.getElementById("pastOrdersModal")?.classList.contains("open") ||
+        document.getElementById("settingsModal")?.classList.contains("open") ||
         document.getElementById("sideDrawerOverlay")?.classList.contains("open")
       );
       document.body.classList.toggle("modal-lock-scroll", hasOpenOverlay);
@@ -3401,7 +3402,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=4").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
       });
     }
 
