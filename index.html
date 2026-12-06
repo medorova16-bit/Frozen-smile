@@ -62,88 +62,93 @@
       overflow: hidden !important;
     }
 
-    /* إشعار داخلي عصري ومضيء أعلى الشاشة */
+    /* إشعار يظهر مباشرة عند العنصر الذي ضغط عليه العميل */
     .app-toast {
-      position: fixed !important;
-      top: 16px !important;
-      left: 50% !important;
-      transform: translateX(-50%) translateY(-18px) scale(0.96) !important;
-      width: calc(100% - 28px) !important;
-      max-width: 470px !important;
-      background: #ffffff !important;
-      color: #082534 !important;
-      border: 1.5px solid #38bdf8 !important;
-      border-radius: 22px !important;
-      padding: 11px 15px !important;
-      box-shadow: 0 16px 36px rgba(4, 29, 41, 0.34), 0 0 0 3px rgba(56, 189, 248, 0.16) !important;
-      z-index: 9999 !important;
-      display: none !important;
-      align-items: center !important;
-      gap: 11px !important;
-      font-size: 12.5px !important;
-      font-weight: 800 !important;
-      line-height: 1.45 !important;
-      opacity: 0 !important;
-      transition: opacity 0.22s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      position: fixed;
+      top: 16px;
+      left: 14px;
+      width: fit-content;
+      max-width: min(310px, calc(100vw - 24px));
+      background: #ffffff;
+      color: #082534;
+      border: 1.5px solid #38bdf8;
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: 0 12px 28px rgba(4, 29, 41, 0.34), 0 0 0 2px rgba(56, 189, 248, 0.16);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.38;
+      opacity: 0;
+      transform: scale(0.94);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .app-toast.show {
-      display: flex !important;
-      opacity: 1 !important;
-      transform: translateX(-50%) translateY(0) scale(1) !important;
+      display: flex;
+      opacity: 1;
+      transform: scale(1);
     }
 
     .app-toast-icon {
-      width: 30px !important;
-      height: 30px !important;
-      border-radius: 50% !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      font-size: 14px !important;
-      font-weight: 900 !important;
-      flex-shrink: 0 !important;
-      background: #e0f2fe !important;
-      color: #0284c7 !important;
-      border: 1px solid #7dd3fc !important;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: #e0f2fe;
+      color: #0284c7;
+      border: 1px solid #7dd3fc;
+    }
+
+    .app-toast-text {
+      word-break: break-word;
     }
 
     .app-toast.warn {
-      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%) !important;
-      border-color: #0ea5e9 !important;
-      color: #082534 !important;
+      background: linear-gradient(135deg, #ffffff 0%, #f0f9ff 100%);
+      border-color: #0ea5e9;
+      color: #082534;
     }
 
     .app-toast.warn .app-toast-icon {
-      background: #e0f2fe !important;
-      color: #0369a1 !important;
-      border-color: #7dd3fc !important;
+      background: #e0f2fe;
+      color: #0369a1;
+      border-color: #7dd3fc;
     }
 
     .app-toast.error {
-      background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%) !important;
-      border-color: #ef4444 !important;
-      color: #7f1d1d !important;
-      box-shadow: 0 16px 36px rgba(127, 29, 29, 0.25) !important;
+      background: linear-gradient(135deg, #fff5f5 0%, #fee2e2 100%);
+      border-color: #ef4444;
+      color: #7f1d1d;
+      box-shadow: 0 12px 28px rgba(127, 29, 29, 0.25);
     }
 
     .app-toast.error .app-toast-icon {
-      background: #fecaca !important;
-      color: #b91c1c !important;
-      border-color: #fca5a5 !important;
+      background: #fecaca;
+      color: #b91c1c;
+      border-color: #fca5a5;
     }
 
     .app-toast.success {
-      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
-      border-color: #10b981 !important;
-      color: #064e3b !important;
-      box-shadow: 0 16px 36px rgba(6, 95, 70, 0.25) !important;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border-color: #10b981;
+      color: #064e3b;
+      box-shadow: 0 12px 28px rgba(6, 95, 70, 0.25);
     }
 
     .app-toast.success .app-toast-icon {
-      background: #a7f3d0 !important;
-      color: #047857 !important;
-      border-color: #6ee7b7 !important;
+      background: #a7f3d0;
+      color: #047857;
+      border-color: #6ee7b7;
     }
 
     .order-confirm-toast {
@@ -2800,8 +2805,59 @@
     let ignoringPopState = false;
     let pendingOrderPayload = null;
     let currentAuthGateMode = "login";
+    let lastClickedElement = null;
 
-    function showAppToast(message, type = "warn", duration = 2700) {
+    /* تتبع آخر عنصر داس عليه العميل لإظهار الرسالة في مكانه بالضبط */
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target && e.target.closest
+        ? e.target.closest("button, a, .unit-option-box, .product-card, .cat-icon-card, .zone-chip, .theme-chip, .drawer-menu-item")
+        : e.target;
+      if (target && !target.closest("#appToast")) {
+        lastClickedElement = target;
+      }
+    }, { capture: true, passive: true });
+
+    function positionToastNearTarget(toastEl, targetEl) {
+      const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+      const margin = 10;
+
+      toastEl.style.left = `${margin}px`;
+      toastEl.style.top = `${margin}px`;
+      toastEl.style.right = "auto";
+      toastEl.style.bottom = "auto";
+
+      const rect = targetEl && typeof targetEl.getBoundingClientRect === "function"
+        ? targetEl.getBoundingClientRect()
+        : null;
+
+      if (!rect || (rect.width === 0 && rect.height === 0)) {
+        const centeredLeft = Math.max(margin, Math.min(vw - toastEl.offsetWidth - margin, (vw - toastEl.offsetWidth) / 2));
+        const centeredTop = Math.max(margin, Math.min(vh - toastEl.offsetHeight - margin, vh * 0.35));
+        toastEl.style.left = `${Math.round(centeredLeft)}px`;
+        toastEl.style.top = `${Math.round(centeredTop)}px`;
+        return;
+      }
+
+      const toastW = toastEl.offsetWidth || 220;
+      const toastH = toastEl.offsetHeight || 42;
+
+      let left = rect.left + (rect.width / 2) - (toastW / 2);
+      left = Math.max(margin, Math.min(vw - toastW - margin, left));
+
+      let top = rect.top - toastH - 8;
+      if (top < margin) {
+        top = rect.bottom + 8;
+      }
+      if (top + toastH > vh - margin) {
+        top = Math.max(margin, vh - toastH - margin);
+      }
+
+      toastEl.style.left = `${Math.round(left)}px`;
+      toastEl.style.top = `${Math.round(top)}px`;
+    }
+
+    function showAppToast(message, type = "warn", duration = 2400, customTarget = null) {
       const toast = document.getElementById("appToast");
       const textEl = document.getElementById("appToastText");
       const iconEl = document.getElementById("appToastIcon");
@@ -2815,11 +2871,23 @@
       }
 
       textEl.textContent = message;
-      toast.classList.add("show");
+      toast.style.display = "flex";
+      toast.style.opacity = "0";
+      positionToastNearTarget(toast, customTarget || lastClickedElement);
+
+      requestAnimationFrame(() => {
+        toast.style.opacity = "";
+        toast.classList.add("show");
+      });
 
       if (appToastTimer) clearTimeout(appToastTimer);
       appToastTimer = setTimeout(() => {
         toast.classList.remove("show");
+        setTimeout(() => {
+          if (!toast.classList.contains("show")) {
+            toast.style.display = "none";
+          }
+        }, 200);
       }, duration);
     }
 
@@ -3402,7 +3470,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=5").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=6").catch(() => {});
       });
     }
 
@@ -3416,7 +3484,7 @@
         deferredInstallPrompt.prompt();
         deferredInstallPrompt.userChoice.then(() => { deferredInstallPrompt = null; });
       } else {
-        showAppToast("لتثبيت التطبيق: افتح قائمة المتصفح (⋮) واختر «الإضافة إلى الشاشة الرئيسية».", "warn", 3400);
+        showAppToast("افتح قائمة المتصفح (⋮) واختر «الإضافة إلى الشاشة الرئيسية».", "warn", 3200);
       }
     }
 
@@ -3809,7 +3877,7 @@
         plusBtn.type = "button";
         plusBtn.className = "unit-qty-btn";
         plusBtn.textContent = "+";
-        plusBtn.onclick = () => updateCartQty(product, unit, 1);
+        plusBtn.onclick = (e) => updateCartQty(product, unit, 1, e.currentTarget);
 
         const qtySpan = document.createElement("span");
         qtySpan.className = "unit-qty-val";
@@ -3819,7 +3887,7 @@
         minusBtn.type = "button";
         minusBtn.className = "unit-qty-btn minus";
         minusBtn.textContent = "−";
-        minusBtn.onclick = () => updateCartQty(product, unit, -1);
+        minusBtn.onclick = (e) => updateCartQty(product, unit, -1, e.currentTarget);
 
         ctrls.append(plusBtn, qtySpan, minusBtn);
         return ctrls;
@@ -3830,9 +3898,9 @@
       addBtn.className = "unit-add-btn";
       addBtn.disabled = !isAvail;
       addBtn.textContent = "+";
-      addBtn.onclick = () => {
+      addBtn.onclick = (e) => {
         if (!isAvail) return;
-        updateCartQty(product, unit, 1);
+        updateCartQty(product, unit, 1, e.currentTarget);
       };
       return addBtn;
     }
@@ -3854,12 +3922,13 @@
       else box.appendChild(nextNode);
     }
 
-    function updateCartQty(product, unit, delta) {
+    function updateCartQty(product, unit, delta, triggerEl = null) {
       if (product.available === false && delta > 0) return false;
       const key = getCartKey(product.id, unit);
       const price = getUnitPriceValue(product, unit);
       if (price <= 0) return false;
 
+      const anchorEl = triggerEl || lastClickedElement;
       const currentQty = cart[key]?.qty || 0;
       let nextQty = currentQty + delta;
 
@@ -3869,12 +3938,12 @@
           const factor = getUnitFactorInStock(product, unit);
           const maxUnitsForThisItem = Math.floor(remStock / factor);
           if (maxUnitsForThisItem <= 0) {
-            showAppToast("الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn");
+            showAppToast("الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn", 2400, anchorEl);
             return false;
           }
           if (nextQty > maxUnitsForThisItem) {
             nextQty = maxUnitsForThisItem;
-            showAppToast(`أقصى كمية متاحة في المخزن لهذا الصنف هي ${maxUnitsForThisItem}.`, "warn");
+            showAppToast(`أقصى كمية متاحة في المخزن لهذا الصنف هي ${maxUnitsForThisItem}.`, "warn", 2500, anchorEl);
           }
         }
       }
@@ -4041,11 +4110,11 @@
         plusBtn.type = "button";
         plusBtn.className = "qty-btn plus";
         plusBtn.textContent = "+";
-        plusBtn.onclick = () => {
+        plusBtn.onclick = (e) => {
           const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
             id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price, available: true
           };
-          updateCartQty(prod, item.unit, 1);
+          updateCartQty(prod, item.unit, 1, e.currentTarget);
         };
 
         const valSpan = document.createElement("span");
@@ -4056,11 +4125,11 @@
         minusBtn.type = "button";
         minusBtn.className = "qty-btn minus";
         minusBtn.textContent = "−";
-        minusBtn.onclick = () => {
+        minusBtn.onclick = (e) => {
           const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
             id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price, available: true
           };
-          updateCartQty(prod, item.unit, -1);
+          updateCartQty(prod, item.unit, -1, e.currentTarget);
         };
 
         qtyBox.append(plusBtn, valSpan, minusBtn);
@@ -4070,11 +4139,11 @@
         removeBtn.className = "cart-remove-btn";
         removeBtn.title = "حذف الصنف";
         removeBtn.textContent = "🗑";
-        removeBtn.onclick = () => {
+        removeBtn.onclick = (e) => {
           const prod = allProducts.find((p) => String(p.id) === String(item.id)) || {
             id: item.id, name: item.name, unitPrice: item.price, cartonPrice: item.price, available: true
           };
-          updateCartQty(prod, item.unit, -item.qty);
+          updateCartQty(prod, item.unit, -item.qty, e.currentTarget);
         };
 
         bottomRow.append(qtyBox, removeBtn);
