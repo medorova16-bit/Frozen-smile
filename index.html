@@ -563,6 +563,13 @@
       flex-wrap: wrap;
     }
 
+    .toolbar-left-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .sort-select {
       background: var(--card-bg);
       color: var(--text-main);
@@ -628,6 +635,7 @@
     }
 
     .product-card {
+      position: relative;
       background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
       border-radius: 22px;
       padding: 10px 10px 12px;
@@ -641,6 +649,37 @@
       color: var(--text-main);
       text-align: center;
       transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease, opacity 0.2s ease;
+    }
+
+    .fav-toggle-btn {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 3;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid var(--border-light);
+      background: rgba(255, 255, 255, 0.92);
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 7px rgba(8, 37, 52, 0.14);
+      transition: transform 0.16s ease, color 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+
+    .fav-toggle-btn:active {
+      transform: scale(0.9);
+    }
+
+    .fav-toggle-btn.active {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #e11d48;
     }
 
     .product-card:not(.out-of-stock):hover {
@@ -2512,7 +2551,7 @@
 
       <div class="banner-search-wrap">
         <div class="search-box">
-          <input type="text" id="searchInput" placeholder="ابحث عن منتج..." oninput="handleSearchInput()" />
+          <input type="text" id="searchInput" placeholder="ابحث عن منتج (مثال: ستربس حار أو برجر جبنة)..." oninput="handleSearchInput()" />
           <button type="button" class="clear-search-btn" id="clearSearchBtn" onclick="clearSearch()" title="مسح البحث">✕</button>
           <span class="search-icon">🔍</span>
         </div>
@@ -2533,10 +2572,16 @@
     <div class="categories-bar" id="categoriesBar"></div>
 
     <div class="controls-toolbar">
-      <button type="button" class="avail-only-chip" id="availOnlyBtn" onclick="toggleAvailableOnly()">
-        <span>✓</span>
-        <span>المتاح فقط</span>
-      </button>
+      <div class="toolbar-left-group">
+        <button type="button" class="avail-only-chip" id="availOnlyBtn" onclick="toggleAvailableOnly()">
+          <span>✓</span>
+          <span>المتاح فقط</span>
+        </button>
+        <button type="button" class="avail-only-chip" id="favOnlyBtn" onclick="toggleFavoritesOnly()">
+          <span>♥</span>
+          <span>المفضلة</span>
+        </button>
+      </div>
       <select class="sort-select" id="sortSelect" onchange="renderProducts()" aria-label="ترتيب المنتجات">
         <option value="default">الترتيب: الأساسي</option>
         <option value="price-asc">السعر: من الأقل للأعلى</option>
@@ -2630,6 +2675,10 @@
         <div class="summary-line">
           <span>عدد الأصناف:</span>
           <span id="modalLinesCount">0 صنف</span>
+        </div>
+        <div class="summary-line">
+          <span>إجمالي الوحدات:</span>
+          <span id="modalUnitsBreakdown">0 قطعة</span>
         </div>
         <div class="summary-line grand">
           <span>الإجمالي النهائي:</span>
@@ -2806,7 +2855,8 @@
       CUSTOMER: "frozen_smile_wholesale_customer_v1",
       PRODUCTS_CACHE: "frozen_smile_wholesale_products_cache_v1",
       UI_SETTINGS: "frozen_smile_wholesale_ui_settings_v1",
-      PAST_ORDERS: "frozen_smile_wholesale_whatsapp_confirmed_orders_v1"
+      PAST_ORDERS: "frozen_smile_wholesale_whatsapp_confirmed_orders_v1",
+      FAVORITES: "frozen_smile_wholesale_favorites_v1"
     };
 
     const THEMES = {
@@ -2868,6 +2918,8 @@
     let selectedCategory = "الكل";
     let selectedUnits = {};
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
+    let favoriteIds = loadFavorites();
+    let favoritesOnly = false;
     let deferredInstallPrompt = null;
     let currentHeaderSlideIdx = 0;
     let headerSliderTimer = null;
@@ -2885,6 +2937,140 @@
     let pendingConfirmAction = null;
     let currentAuthGateMode = "login";
     let audioCtx = null;
+
+    function loadFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.FAVORITES);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.map(String) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveFavorites() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify([...new Set(favoriteIds.map(String))]));
+      } catch (_) {}
+    }
+
+    function isFavoriteProduct(productId) {
+      return favoriteIds.includes(String(productId));
+    }
+
+    function toggleFavoriteProduct(productId, btnEl) {
+      const idStr = String(productId);
+      const idx = favoriteIds.indexOf(idStr);
+      if (idx >= 0) {
+        favoriteIds.splice(idx, 1);
+        playRemoveSound();
+        if (btnEl) btnEl.classList.remove("active");
+      } else {
+        favoriteIds.push(idStr);
+        playAddSound();
+        if (btnEl) btnEl.classList.add("active");
+      }
+      saveFavorites();
+      if (favoritesOnly) {
+        renderProducts();
+      }
+    }
+
+    function toggleFavoritesOnly() {
+      favoritesOnly = !favoritesOnly;
+      document.getElementById("favOnlyBtn")?.classList.toggle("active", favoritesOnly);
+      renderProducts();
+    }
+
+    function generateOrderRefCode() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const rand = String(Math.floor(100 + Math.random() * 900));
+      return `ORD-${dd}${mm}-${rand}`;
+    }
+
+    function getCartQuantitiesBreakdown(itemsList = Object.values(cart)) {
+      let cartonsCount = 0;
+      let piecesCount = 0;
+      itemsList.forEach((it) => {
+        const q = Number(it.qty) || 0;
+        if (q <= 0) return;
+        if (it.unit === "carton") cartonsCount += q;
+        else piecesCount += q;
+      });
+      const parts = [];
+      if (cartonsCount > 0) parts.push(`${cartonsCount} كرتونة`);
+      if (piecesCount > 0) parts.push(`${piecesCount} قطعة`);
+      return {
+        cartonsCount,
+        piecesCount,
+        text: parts.length > 0 ? parts.join(" + ") : "0 قطعة"
+      };
+    }
+
+    function syncCartWithLatestProducts() {
+      if (!Array.isArray(allProducts) || allProducts.length === 0) return;
+      let changed = false;
+      let removedOutOfStock = 0;
+
+      Object.keys(cart).forEach((key) => {
+        const item = cart[key];
+        if (!item) return;
+        const prod = allProducts.find((p) => String(p.id) === String(item.id));
+        if (!prod) return;
+
+        if (prod.available === false) {
+          delete cart[key];
+          changed = true;
+          removedOutOfStock += 1;
+          return;
+        }
+
+        const latestPrice = getUnitPriceValue(prod, item.unit);
+        if (latestPrice > 0 && latestPrice !== item.price) {
+          item.price = latestPrice;
+          changed = true;
+        }
+        if (prod.name && prod.name !== item.name) {
+          item.name = prod.name;
+          changed = true;
+        }
+
+        const remStock = getRemainingStockQty(prod, key);
+        if (remStock !== null) {
+          const factor = getUnitFactorInStock(prod, item.unit);
+          const maxUnits = Math.floor(remStock / factor);
+          if (maxUnits <= 0) {
+            delete cart[key];
+            changed = true;
+            removedOutOfStock += 1;
+          } else if (item.qty > maxUnits) {
+            item.qty = maxUnits;
+            changed = true;
+          }
+        }
+      });
+
+      if (changed) {
+        localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+        updateBottomCartBar();
+        if (document.getElementById("cartModal")?.classList.contains("open")) {
+          renderCartItems();
+        }
+        if (removedOutOfStock > 0) {
+          showAppToast("تم تحديث السلة: أُزيلت أصناف نفدت من المخزون.", "warn", 2600);
+        }
+      }
+    }
+
+    function matchesSmartSearch(product, rawQuery) {
+      if (!rawQuery) return true;
+      const haystack = `${product.name || ""} ${product.category || ""} ${product.id || ""}`.toLowerCase();
+      const tokens = rawQuery.trim().split(/\s+/).filter(Boolean);
+      if (tokens.length === 0) return true;
+      return tokens.every((tok) => haystack.includes(tok));
+    }
 
     function getAudioContext() {
       const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -3128,9 +3314,11 @@
 
       const profile = getCustomerProfile();
       const addr = (profile.address || profile.place || "").trim();
+      const breakdown = getCartQuantitiesBreakdown(built.items);
       const summaryHtml = `
+        <div class="confirm-dialog-summary-row"><span>رقم الطلب:</span><span>#${built.orderRef}</span></div>
         <div class="confirm-dialog-summary-row"><span>نوع الطلب:</span><span>${built.orderTypeLabel}</span></div>
-        <div class="confirm-dialog-summary-row"><span>عدد الأصناف:</span><span>${built.items.length} صنف</span></div>
+        <div class="confirm-dialog-summary-row"><span>الأصناف والوحدات:</span><span>${built.items.length} صنف (${breakdown.text})</span></div>
         ${selectedOrderType === "delivery" && addr ? `<div class="confirm-dialog-summary-row"><span>العنوان:</span><span>${addr}</span></div>` : ""}
         <div class="confirm-dialog-summary-row" style="color:var(--primary-dark);font-size:13px;"><span>الإجمالي:</span><span>${formatPrice(built.total)} ج</span></div>
       `;
@@ -3180,22 +3368,23 @@
       }
 
       playSuccessSound();
-      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes);
+      recordConfirmedWhatsappOrder(built.items, built.total, built.orderTypeLabel, built.notes, built.orderRef);
       clearCartAndSelectionsAfterOrder();
       closeCartModal(false);
       syncBodyScrollLock();
-      showOrderConfirmToast(built.total, built.orderTypeLabel);
+      showOrderConfirmToast(built.total, built.orderTypeLabel, built.orderRef);
       window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(built.text)}`, "_blank", "noopener,noreferrer");
     }
 
-    function showOrderConfirmToast(totalAmount, orderTypeText) {
+    function showOrderConfirmToast(totalAmount, orderTypeText, orderRef = "") {
       const toast = document.getElementById("orderConfirmToast");
       const titleEl = document.getElementById("orderConfirmToastTitle");
       const subEl = document.getElementById("orderConfirmToastSub");
       if (!toast) return;
 
+      const refPart = orderRef ? `#${orderRef} • ` : "";
       if (titleEl) {
-        titleEl.textContent = `✅ تم إرسال طلبك للتجهيز (${formatPrice(totalAmount)} ج • ${orderTypeText})`;
+        titleEl.textContent = `✅ تم إرسال طلبك للتجهيز (${refPart}${formatPrice(totalAmount)} ج • ${orderTypeText})`;
       }
       if (subEl) {
         subEl.textContent = "تم حفظ الطلب في «الطلبات السابقة» وتفريغ السلة.";
@@ -3368,7 +3557,7 @@
       if (modalBadge) modalBadge.textContent = String(orders.length);
     }
 
-    function recordConfirmedWhatsappOrder(items, total, orderTypeLabel, notes) {
+    function recordConfirmedWhatsappOrder(items, total, orderTypeLabel, notes, orderRef = "") {
       if (!Array.isArray(items) || items.length === 0) return;
       const now = new Date();
       const dateStr = now.toLocaleString("ar-EG", {
@@ -3380,6 +3569,7 @@
       });
       const entry = {
         id: String(Date.now()),
+        orderRef: orderRef || generateOrderRefCode(),
         confirmedOnWhatsapp: true,
         createdAt: dateStr,
         orderType: orderTypeLabel,
@@ -3447,15 +3637,19 @@
 
         const head = document.createElement("div");
         head.className = "past-order-head";
-        head.innerHTML = `<span class="past-order-date">✅ واتساب • ${ord.createdAt} • ${ord.orderType || "توصيل"}</span><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
+        const refBadge = ord.orderRef ? `#${ord.orderRef} • ` : "";
+        head.innerHTML = `<span class="past-order-date">✅ ${refBadge}${ord.createdAt} • ${ord.orderType || "توصيل"}</span><span class="past-order-total">${formatPrice(ord.total)} ج</span>`;
 
         const itemsText = (ord.items || [])
           .map((it) => `• ${it.name}${it.unitLabel ? ` (${cleanUnitLabel(it.unitLabel)})` : ""} × ${it.qty}`)
           .join("<br>");
 
+        const breakdown = getCartQuantitiesBreakdown(ord.items || []);
         const body = document.createElement("div");
         body.className = "past-order-items";
-        body.innerHTML = itemsText + (ord.notes ? `<br><span style="color:var(--primary-dark);">📝 ملاحظات: ${ord.notes}</span>` : "");
+        body.innerHTML = itemsText
+          + `<br><span style="color:#475569;font-size:10.5px;">📦 الوحدات: ${breakdown.text}</span>`
+          + (ord.notes ? `<br><span style="color:var(--primary-dark);">📝 ملاحظات: ${ord.notes}</span>` : "");
 
         const actions = document.createElement("div");
         actions.className = "past-order-actions";
@@ -3490,6 +3684,7 @@
         }
       });
       localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      syncCartWithLatestProducts();
       playAddSound();
       renderProducts();
       updateBottomCartBar();
@@ -3705,6 +3900,7 @@
         if (!Array.isArray(allProducts) || allProducts.length === 0) {
           allProducts = [...FALLBACK_PRODUCTS];
         }
+        syncCartWithLatestProducts();
         renderCategories();
         renderProducts();
         updateBottomCartBar();
@@ -3881,9 +4077,10 @@
 
       const filtered = allProducts.filter((p) => {
         const matchCat = selectedCategory === "الكل" || p.category === selectedCategory;
-        const matchSearch = !query || p.name.toLowerCase().includes(query) || p.category.toLowerCase().includes(query);
+        const matchSearch = matchesSmartSearch(p, query);
         const matchAvail = !availableOnly || p.available !== false;
-        return matchCat && matchSearch && matchAvail;
+        const matchFav = !favoritesOnly || isFavoriteProduct(p.id);
+        return matchCat && matchSearch && matchAvail && matchFav;
       });
 
       const sortMode = document.getElementById("sortSelect")?.value || "default";
@@ -3895,20 +4092,37 @@
         filtered.sort((a, b) => a.name.localeCompare(b.name, "ar"));
       }
 
-      const labelCat = selectedCategory === "الكل" ? "جميع المنتجات" : selectedCategory;
+      const labelCat = favoritesOnly
+        ? "المفضلة"
+        : (selectedCategory === "الكل" ? "جميع المنتجات" : selectedCategory);
       titleEl.textContent = `${labelCat} (${filtered.length})`;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="status-msg">لا توجد أصناف مطابقة لبحثك.</div>';
+        listEl.innerHTML = favoritesOnly
+          ? '<div class="status-msg">لا توجد أصناف في المفضلة بعد. اضغط ♥ على أي صنف لإضافته.</div>'
+          : '<div class="status-msg">لا توجد أصناف مطابقة لبحثك.</div>';
         return;
       }
 
       listEl.innerHTML = "";
       filtered.forEach((p) => {
         const isAvail = p.available !== false;
+        const isFav = isFavoriteProduct(p.id);
         const card = document.createElement("div");
         card.className = "product-card" + (isAvail ? "" : " out-of-stock");
         card.dataset.id = String(p.id);
+
+        const favBtn = document.createElement("button");
+        favBtn.type = "button";
+        favBtn.className = "fav-toggle-btn" + (isFav ? " active" : "");
+        favBtn.title = "إضافة إلى المفضلة";
+        favBtn.setAttribute("aria-label", "إضافة إلى المفضلة");
+        favBtn.textContent = "♥";
+        favBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          toggleFavoriteProduct(p.id, favBtn);
+        };
+        card.appendChild(favBtn);
 
         const right = document.createElement("div");
         right.className = "product-right";
@@ -4132,22 +4346,26 @@
       const items = Object.values(cart);
       const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
       const formattedTotal = `${formatPrice(total)} ج`;
+      const breakdown = getCartQuantitiesBreakdown(items);
 
       const bottomEl = document.getElementById("bottomCartText");
       const modalEl = document.getElementById("modalTotalAmount");
       const badgeEl = document.getElementById("cartItemsCountBadge");
       const linesEl = document.getElementById("modalLinesCount");
+      const unitsEl = document.getElementById("modalUnitsBreakdown");
       const btnTotalEl = document.getElementById("cartBtnTotalInline");
 
       if (bottomEl) bottomEl.textContent = formattedTotal;
       if (modalEl) modalEl.textContent = formattedTotal;
       if (badgeEl) badgeEl.textContent = String(items.length);
       if (linesEl) linesEl.textContent = `${items.length} صنف`;
+      if (unitsEl) unitsEl.textContent = breakdown.text;
       if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal}`;
       syncCartActionButtonsState();
     }
 
     function openCartModal() {
+      syncCartWithLatestProducts();
       const saved = getCustomerProfile();
       selectOrderType(saved.orderType === "pickup" ? "pickup" : "delivery");
       refreshCartDeliveryInfoBox();
@@ -4634,6 +4852,7 @@
     }
 
     function buildOrderMessage() {
+      syncCartWithLatestProducts();
       const items = Object.values(cart);
       if (items.length === 0) {
         showAppToast("من فضلك أضف أصنافاً إلى السلة أولاً.", "warn");
@@ -4647,6 +4866,8 @@
       const locUrl = (profile.locationUrl || customerLocationUrl || "").trim();
       const notes = (document.getElementById("custNotes")?.value || profile.notes || "").trim();
       const orderTypeText = getOrderTypeLabel(selectedOrderType);
+      const orderRef = generateOrderRefCode();
+      const breakdown = getCartQuantitiesBreakdown(items);
 
       if (!name || !phone || (selectedOrderType === "delivery" && !address)) {
         showAppToast(
@@ -4662,6 +4883,7 @@
       const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
       const lines = [
         "*طلب جديد (جملة) - FROZEN SMILE | فروزن سمايل*",
+        `🔢 *رقم الطلب:* #${orderRef}`,
         "────────────────────",
         `📦 *نوع الطلب:* ${orderTypeText}`,
         `👤 *الاسم:* ${name}`,
@@ -4678,7 +4900,11 @@
         lines.push(`${idx + 1}. ${item.name}${unitPart} × ${item.qty} = ${formatPrice(lineTotal)} ج`);
       });
 
-      lines.push("────────────────────", `💰 *إجمالي الطلب:* ${formatPrice(total)} ج`);
+      lines.push(
+        "────────────────────",
+        `📦 *إجمالي الوحدات:* ${breakdown.text}`,
+        `💰 *إجمالي الطلب:* ${formatPrice(total)} ج`
+      );
       if (selectedOrderType === "delivery") {
         lines.push("سيتم اضافه مصاريف التوصيل حسب مكان التوصيل");
       }
@@ -4687,7 +4913,8 @@
         items,
         total,
         orderTypeLabel: orderTypeText,
-        notes
+        notes,
+        orderRef
       };
     }
 
