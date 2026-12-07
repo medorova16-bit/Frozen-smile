@@ -62,7 +62,6 @@
       overflow: hidden !important;
     }
 
-    /* رسالة تحذير مربعة بسيطة في منتصف الشاشة بلون الثيم */
     .app-toast {
       position: fixed !important;
       top: 50% !important;
@@ -151,7 +150,6 @@
       border-color: var(--primary-dark) !important;
     }
 
-    /* رسالة تحذير مربعة بسيطة داخل الكارت نفسه بلون الثيم */
     .card-inline-alert {
       width: 100%;
       background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
@@ -632,7 +630,7 @@
     .product-card {
       background: linear-gradient(180deg, #ffffff 0%, var(--card-bg) 100%);
       border-radius: 22px;
-      padding: 10px;
+      padding: 10px 10px 12px;
       height: 100%;
       display: flex;
       flex-direction: column;
@@ -714,6 +712,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 7px;
+      padding-bottom: 2px;
     }
 
     .product-title-row {
@@ -897,7 +896,8 @@
     }
 
     .stock-info-line {
-      padding: 2px 9px;
+      padding: 2.5px 9px;
+      margin-bottom: 2px;
       border-radius: 999px;
       background: #ffffff;
       border: 1px solid var(--border-light);
@@ -1097,6 +1097,17 @@
       display: inline-flex;
       align-items: center;
       gap: 9px;
+    }
+
+    .drawer-arrow {
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .drawer-menu-item.danger .drawer-arrow {
+      color: #dc2626;
     }
 
     .drawer-badge {
@@ -1371,7 +1382,11 @@
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
-      transition: background 0.18s ease;
+      transition: background 0.18s ease, opacity 0.18s ease;
+    }
+
+    .header-clear-btn.hidden-empty {
+      display: none;
     }
 
     .close-modal {
@@ -1654,7 +1669,7 @@
 
     .zones-row {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       flex-wrap: wrap;
       margin-top: 6px;
     }
@@ -1664,10 +1679,12 @@
       color: var(--text-main);
       border: 1px solid var(--border-light);
       border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 10.5px;
+      padding: 3.5px 9px;
+      font-size: 10px;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+      line-height: 1.3;
     }
 
     .zone-chip.active {
@@ -1758,10 +1775,17 @@
       justify-content: center;
       gap: 7px;
       box-shadow: 0 5px 14px rgba(0, 0, 0, 0.22);
-      transition: transform 0.16s ease;
+      transition: transform 0.16s ease, opacity 0.18s ease;
     }
 
-    .whatsapp-send-btn:active {
+    .whatsapp-send-btn:disabled,
+    .copy-order-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .whatsapp-send-btn:active:not(:disabled) {
       transform: scale(0.985);
     }
 
@@ -2341,7 +2365,7 @@
             <span>👤</span>
             <span>بياناتي وعنوان التوصيل</span>
           </span>
-          <span>←</span>
+          <span class="drawer-arrow">‹</span>
         </button>
 
         <button type="button" class="drawer-menu-item" onclick="openPastOrdersModal()">
@@ -2350,7 +2374,7 @@
             <span>الطلبات السابقة</span>
             <span class="drawer-badge" id="drawerPastOrdersBadge">0</span>
           </span>
-          <span>←</span>
+          <span class="drawer-arrow">‹</span>
         </button>
 
         <button type="button" class="drawer-menu-item" onclick="openThemesModal()">
@@ -2358,7 +2382,7 @@
             <span>🎨</span>
             <span>تغيير الثيمات</span>
           </span>
-          <span>←</span>
+          <span class="drawer-arrow">‹</span>
         </button>
 
         <button type="button" class="drawer-menu-item" onclick="forceRefreshSheet()">
@@ -2366,7 +2390,7 @@
             <span>🔄</span>
             <span>تحديث الأسعار</span>
           </span>
-          <span>←</span>
+          <span class="drawer-arrow">‹</span>
         </button>
 
         <div class="drawer-inline-toast" id="drawerPriceUpdatedMsg">تم تحديث السعر</div>
@@ -2376,7 +2400,7 @@
             <span>💬</span>
             <span>تواصل معنا</span>
           </span>
-          <span>←</span>
+          <span class="drawer-arrow">‹</span>
         </a>
 
         <button type="button" class="drawer-menu-item" onclick="closeSideDrawer(false); triggerInstallApp();">
@@ -2384,7 +2408,7 @@
             <span>📲</span>
             <span>تثبيت التطبيق</span>
           </span>
-          <span>←</span>
+          <span class="drawer-arrow">‹</span>
         </button>
 
         <button type="button" class="drawer-menu-item" onclick="closeSideDrawer(false); shareCatalogLink();">
@@ -2392,7 +2416,7 @@
             <span>📤</span>
             <span>مشاركة التطبيق</span>
           </span>
-          <span>←</span>
+          <span class="drawer-arrow">‹</span>
         </button>
 
         <button type="button" class="drawer-menu-item danger" onclick="closeSideDrawer(false); lockWholesaleSession();">
@@ -2400,7 +2424,7 @@
             <span>🔒</span>
             <span>تسجيل الخروج</span>
           </span>
-          <span>←</span>
+          <span class="drawer-arrow">‹</span>
         </button>
       </div>
     </div>
@@ -2577,7 +2601,7 @@
       </div>
 
       <div class="cart-bottom-cta-row">
-        <button class="copy-order-btn" type="button" onclick="copyOrderText()">نسخ</button>
+        <button class="copy-order-btn" id="cartCopyOrderBtn" type="button" onclick="copyOrderText()">نسخ</button>
         <button class="whatsapp-send-btn" type="button" id="cartSubmitWhatsappBtn" onclick="openOrderPrepareConfirmModal()">
           <span>تأكيد الطلب</span>
           <span id="cartBtnTotalInline">• 0 ج</span>
@@ -2993,6 +3017,10 @@
     }
 
     function openOrderPrepareConfirmModal() {
+      if (Object.keys(cart).length === 0) {
+        showAppToast("من فضلك أضف أصنافاً إلى السلة أولاً.", "warn");
+        return;
+      }
       const built = buildOrderMessage();
       if (!built) return;
       pendingOrderPayload = built;
@@ -3965,6 +3993,24 @@
       return true;
     }
 
+    function syncCartActionButtonsState() {
+      const isEmpty = Object.keys(cart).length === 0;
+      const clearBtn = document.getElementById("cartHeaderClearBtn");
+      const submitBtn = document.getElementById("cartSubmitWhatsappBtn");
+      const copyBtn = document.getElementById("cartCopyOrderBtn");
+
+      if (clearBtn) {
+        clearBtn.classList.toggle("hidden-empty", isEmpty);
+        clearBtn.disabled = isEmpty;
+      }
+      if (submitBtn) {
+        submitBtn.disabled = isEmpty;
+      }
+      if (copyBtn) {
+        copyBtn.disabled = isEmpty;
+      }
+    }
+
     function updateBottomCartBar() {
       const items = Object.values(cart);
       const total = items.reduce((acc, item) => acc + item.price * item.qty, 0);
@@ -3981,6 +4027,7 @@
       if (badgeEl) badgeEl.textContent = String(items.length);
       if (linesEl) linesEl.textContent = `${items.length} صنف`;
       if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal}`;
+      syncCartActionButtonsState();
     }
 
     function openCartModal() {
@@ -4028,6 +4075,7 @@
     function renderCartItems() {
       const container = document.getElementById("cartItemsContainer");
       const items = Object.values(cart);
+      syncCartActionButtonsState();
 
       if (items.length === 0) {
         const pastOrders = getPastOrders();
