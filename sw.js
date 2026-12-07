@@ -1,4 +1,4 @@
-const CACHE_NAME = "frozen-smile-wholesale-v1";
+const CACHE_NAME = "frozen-smile-wholesale-v2";
 
 const CORE_ASSETS = [
   "./",
@@ -39,14 +39,14 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
 
   // لا نكاش طلبات Google Sheets أو التحديث اللحظي
-  if (url.hostname.includes("docs.google.com") || url.searchParams.has("t")) {
+  if (url.hostname.includes("docs.google.com") || url.searchParams.has("t") || url.searchParams.has("_t")) {
     return;
   }
 
   // للصفحات والملفات الأساسية: Network First ثم Fallback للكاش
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: "no-store" })
         .then((res) => {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
