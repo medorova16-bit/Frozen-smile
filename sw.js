@@ -4,7 +4,6 @@ const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icon-192.png",
   "./icon-512.png"
 ];
 
@@ -38,12 +37,10 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  // لا نكاش طلبات Google Sheets أو التحديث اللحظي
   if (url.hostname.includes("docs.google.com") || url.searchParams.has("t") || url.searchParams.has("_t")) {
     return;
   }
 
-  // للصفحات والملفات الأساسية: Network First ثم Fallback للكاش
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
       fetch(req, { cache: "no-store" })
@@ -57,7 +54,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // لباقي الملفات الثابتة والصور: Cache First مع تحديث في الخلفية
   event.respondWith(
     caches.match(req).then((cached) => {
       const networkFetch = fetch(req)
