@@ -4547,6 +4547,9 @@
       });
 
       lines.push("────────────────────", `💰 *إجمالي الطلب:* ${formatPrice(total)} ج`);
+      if (selectedOrderType === "delivery") {
+        lines.push("سيتم اضافه مصاريف التوصيل حسب مكان التوصيل");
+      }
       return {
         text: lines.join("\n"),
         items,
