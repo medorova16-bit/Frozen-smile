@@ -4322,8 +4322,8 @@
       const phone = (profile.phone || "").trim();
 
       if (phone) {
-        card.style.display = "flex";
-        if (phoneFieldWrap) phoneFieldWrap.style.display = "none";
+        card.style.display = "none";
+        if (phoneFieldWrap) phoneFieldWrap.style.display = "block";
         nameEl.textContent = name || "عميل جملة مسجل";
         phoneEl.textContent = `رقم الهاتف: ${phone}`;
         const loginPhoneEl = document.getElementById("gateLoginPhoneInput");
@@ -4790,8 +4790,23 @@
           showAuthStatus((data && data.message) || "تعذر تسجيل البيانات في الشيت.");
           return;
         }
+
         playSuccessSound();
         setRegisteredBannerVisible(true);
+
+        setTimeout(() => {
+          setRegisteredBannerVisible(false);
+          switchAuthGateMode("login");
+          const loginPhoneEl = document.getElementById("gateLoginPhoneInput");
+          const phoneFieldWrap = document.getElementById("gateLoginPhoneFieldWrap");
+          const reloginCard = document.getElementById("gateReloginSummaryCard");
+          if (phoneFieldWrap) phoneFieldWrap.style.display = "block";
+          if (reloginCard) reloginCard.style.display = "none";
+          if (loginPhoneEl) loginPhoneEl.value = phone;
+
+          showAuthStatus("✅ تم تسجيل بياناتك بنجاح، سيصلك كود التفعيل. أدخل رقم الهاتف وكود التفعيل لتسجيل الدخول.", true);
+          document.getElementById("gateOtpInput")?.focus();
+        }, 1200);
       } catch (_) {
         showAuthStatus("تعذر الاتصال بالسكربت. تأكد من نشر السكربت وصلاحية الوصول للجميع (Anyone).");
       } finally {
