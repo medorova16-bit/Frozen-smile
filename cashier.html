@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#881337" />
+  <title>FROZEN SMILE | كاشير وإدارة المخزون</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #9f1239;
+      --primary-dark: #4c0519;
+      --bg-grad: linear-gradient(180deg, #2e0510 0%, #5c0b20 48%, #24030c 100%);
+      --card-bg: #ffffff;
+      --soft-bg: #fff1f2;
+      --border: #fecdd3;
+      --text: #3b0714;
+      --muted: #64748b;
+      --green: #0f766e;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-grad);
+      color: #ffffff;
+      min-height: 100vh;
+      padding-bottom: 132px;
+      transition: background 0.25s ease;
+    }
+
+    body.wholesale-theme {
+      --primary: #0284c7;
+      --primary-dark: #062838;
+      --bg-grad: linear-gradient(180deg, #062838 0%, #093a4d 45%, #052230 100%);
+      --soft-bg: #eef9fa;
+      --border: #9ad8df;
+      --text: #082534;
+    }
+
+    .topbar {
+      background: linear-gradient(165deg, #3b0714 0%, #881337 55%, #9f1239 100%);
+      padding: 12px 14px 14px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      border-bottom: 1.5px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      transition: background 0.25s ease;
+    }
+
+    body.wholesale-theme .topbar {
+      background: linear-gradient(180deg, #062a3a 0%, #0a5870 55%, #0c7b73 100%);
+    }
+
+    .topbar-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-badge {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .top-actions { display: flex; align-items: center; gap: 6px; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .icon-btn.add-prod {
+      background: #10b981;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .section-switch, .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .section-btn, .mode-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      border-radius: 10px;
+      padding: 7px 8px;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .section-btn.active, .mode-btn.active.deduct {
+      background: #ffffff;
+      color: var(--primary-dark);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .mode-btn.active.add {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22);
+    }
+
+    .search-input {
+      width: 100%;
+      background: #ffffff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .container { max-width: 760px; margin: 0 auto; padding: 12px; }
+    .hidden { display: none !important; }
+
+    .cats-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .cats-bar::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border-color: #ffffff;
+    }
+
+    .products-grid { display: flex; flex-direction: column; gap: 9px; margin-top: 6px; }
+
+    .item-card {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+    }
+
+    .item-card.selected { border-color: var(--primary); background: var(--soft-bg); }
+    .item-card.unavailable { opacity: 0.78; }
+
+    .item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+
+    .item-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .stock-pill {
+      background: var(--soft-bg);
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 1px 8px;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+
+    .stock-pill.empty {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .avail-btn {
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .avail-btn.on {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .avail-btn.off {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fca5a5;
+    }
+
+    .avail-btn:disabled { opacity: 0.5; cursor: wait; }
+
+    .qty-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--soft-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 4px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn.minus {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1px solid var(--border);
+    }
+
+    .qty-input {
+      width: 44px;
+      text-align: center;
+      border: none;
+      background: transparent;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--text);
+      outline: none;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      max-width: 740px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 50;
+    }
+
+    .mini-input {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .bottom-bar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .summary-text { display: flex; flex-direction: column; font-size: 11.5px; font-weight: 800; line-height: 1.3; }
+    .summary-big { font-size: 14.5px; font-weight: 900; }
+
+    .submit-btn {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    }
+
+    .submit-btn.add-mode { background: #10b981; color: #ffffff; }
+    .submit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .clear-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 12px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 5, 10, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 24px;
+      padding: 18px 16px;
+      border: 1.5px solid var(--border);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .setup-title { font-size: 16.5px; font-weight: 900; text-align: center; }
+    .field-label { font-size: 11.5px; font-weight: 800; margin-bottom: 3px; display: block; }
+
+    .field-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .primary-btn {
+      width: 100%;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 13px;
+      padding: 11px;
+      font-size: 13.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: none;
+      border-radius: 13px;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #ffffff;
+      color: var(--text);
+      border: 2px solid var(--primary);
+      border-radius: 16px;
+      padding: 10px 16px;
+      font-size: 12.5px;
+      font-weight: 900;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      z-index: 200;
+      display: none;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show { display: block; }
+    .toast.err { border-color: var(--danger); color: var(--danger); }
+    .toast.ok { border-color: var(--green); color: var(--green); }
+
+    .empty-msg {
+      text-align: center;
+      padding: 28px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="toast"></div>
+
+  <div id="setupOverlay" class="overlay">
+    <div class="modal-card">
+      <div class="setup-title">📦 كاشير وإدارة مخزون FROZEN SMILE</div>
+      <div>
+        <label class="field-label" for="scriptUrlInput">رابط سكربت المخزون (Google Apps Script URL)</label>
+        <input id="scriptUrlInput" class="field-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" />
+      </div>
+      <div>
+        <label class="field-label" for="adminPinInput">كلمة سر الإدارة (PIN)</label>
+        <input id="adminPinInput" class="field-input" type="password" placeholder="أدخل كود الإدارة..." />
+      </div>
+      <button type="button" class="primary-btn" id="connectBtn" onclick="connectAndLoad()">دخول وتحميل المخزون</button>
+    </div>
+  </div>
+
+  <div id="addProductOverlay" class="overlay hidden">
+    <div class="modal-card">
+      <div class="setup-title" id="addModalTitle">➕ إضافة صنف جديد (قطاعي)</div>
+      <div>
+        <label class="field-label" for="newProdName">اسم الصنف *</label>
+        <input id="newProdName" class="field-input" type="text" placeholder="مثال: استربس حار 1 كيلو" />
+      </div>
+      <div>
+        <label class="field-label" for="newProdCat">القسم *</label>
+        <input id="newProdCat" class="field-input" list="catsDatalist" placeholder="اختر أو اكتب اسم القسم..." />
+        <datalist id="catsDatalist"></datalist>
+      </div>
+
+      <div id="newRetailFields">
+        <label class="field-label" for="newRetailPrice">سعر القطاعي (ج) *</label>
+        <input id="newRetailPrice" class="field-input" type="number" step="0.01" min="0" placeholder="0" />
+      </div>
+
+      <div id="newWholesaleFields" class="hidden">
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="newUnitPrice">سعر القطعة للجملة *</label>
+            <input id="newUnitPrice" class="field-input" type="number" step="0.01" min="0" placeholder="0" />
+          </div>
+          <div>
+            <label class="field-label" for="newCartonPrice">سعر الكرتونة</label>
+            <input id="newCartonPrice" class="field-input" type="number" step="0.01" min="0" placeholder="0" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label class="field-label" for="newCartonQty">عدد القطع في الكرتونة</label>
+          <input id="newCartonQty" class="field-input" type="number" min="0" placeholder="مثال: 12" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="newProdStock">الكمية في المخزن</label>
+          <input id="newProdStock" class="field-input" type="number" min="0" value="0" />
+        </div>
+        <div>
+          <label class="field-label" for="newProdAvail">حالة التوفر</label>
+          <select id="newProdAvail" class="field-input">
+            <option value="true">✅ متاح</option>
+            <option value="false">❌ غير متاح</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="saveNewProdBtn" onclick="submitNewProduct()">حفظ الصنف في الشيت</button>
+      <button type="button" class="secondary-btn" onclick="closeAddProductModal()">إلغاء</button>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row">
+        <div class="brand-title">
+          <span>❄️ FROZEN SMILE</span>
+          <span class="section-badge" id="activeSectionBadge">قطاعي</span>
+        </div>
+        <div class="top-actions">
+          <button type="button" class="icon-btn add-prod" onclick="openAddProductModal()">➕ صنف جديد</button>
+          <button type="button" class="icon-btn" onclick="fetchProducts(true)">🔄</button>
+          <button type="button" class="icon-btn" onclick="openSettings()">⚙️</button>
+        </div>
+      </div>
+
+      <div class="section-switch">
+        <button type="button" class="section-btn active" id="secRetailBtn" onclick="setSection('retail')">🛍️ قسم القطاعي</button>
+        <button type="button" class="section-btn" id="secWholesaleBtn" onclick="setSection('wholesale')">📦 قسم الجملة</button>
+      </div>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn active deduct" id="modeDeductBtn" onclick="setMode('deduct')">🔴 بيع (خصم من المخزون)</button>
+        <button type="button" class="mode-btn add" id="modeAddBtn" onclick="setMode('add')">🟢 توريد (إضافة للمخزون)</button>
+      </div>
+
+      <input id="searchInput" class="search-input" type="text" placeholder="ابحث باسم الصنف أو الكود..." oninput="renderList()" />
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="catsBar" class="cats-bar"></div>
+    <div id="productsGrid" class="products-grid">
+      <div class="empty-msg">جاري تحميل الأصناف...</div>
+    </div>
+  </main>
+
+  <div class="bottom-bar">
+    <input id="saleNoteInput" class="mini-input" type="text" placeholder="ملاحظة اختيارية (مثال: اسم العميل / رقم الفاتورة)..." />
+    <div class="bottom-bar-row">
+      <div class="summary-text">
+        <span id="summaryCount">0 صنف • 0 قطعة</span>
+        <span class="summary-big" id="summaryTotal">الإجمالي: 0 ج</span>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="clear-btn" onclick="clearSelection()">مسح</button>
+        <button type="button" class="submit-btn" id="submitBtn" onclick="submitStockChange()" disabled>خصم من القطاعي</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzyWo5EMpOT2wVZv4XiXjq02DGfz_LOSyq9EZ3uJyMHMYDg7WlDtUKpfqBpERh3ag1P/exec";
+    const STORE_KEY = "frozen_smile_cashier_cfg_v4";
+
+    let config = loadCfg();
+    let activeSection = "retail"; // "retail" | "wholesale"
+    let productsBySection = { retail: null, wholesale: null };
+    let selectedCat = "الكل";
+    let mode = "deduct";
+    let draftQty = {};
+    let toastTimer = null;
+
+    function getProducts() {
+      return Array.isArray(productsBySection[activeSection]) ? productsBySection[activeSection] : [];
+    }
+
+    function loadCfg() {
+      try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); }
+      catch (_) { return {}; }
+    }
+
+    function saveCfg(next) {
+      config = { ...config, ...next };
+      localStorage.setItem(STORE_KEY, JSON.stringify(config));
+    }
+
+    function showToast(msg, type = "ok") {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.className = "toast show " + (type === "err" ? "err" : "ok");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function openSettings() {
+      document.getElementById("scriptUrlInput").value = config.scriptUrl || DEFAULT_SCRIPT_URL;
+      document.getElementById("adminPinInput").value = config.pin || "";
+      document.getElementById("setupOverlay").classList.remove("hidden");
+    }
+
+    async function connectAndLoad() {
+      const scriptUrl = document.getElementById("scriptUrlInput").value.trim();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      if (!scriptUrl || !pin) {
+        showToast("أدخل رابط السكربت وكلمة السر أولاً.", "err");
+        return;
+      }
+      saveCfg({ scriptUrl, pin });
+      const ok = await fetchProducts(true);
+      if (ok) document.getElementById("setupOverlay").classList.add("hidden");
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(config.scriptUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ ...payload, pin: config.pin })
+      });
+      return await res.json();
+    }
+
+    async function fetchProducts(force = false) {
+      if (!config.scriptUrl || !config.pin) { openSettings(); return false; }
+      if (!force && Array.isArray(productsBySection[activeSection])) {
+        renderCats(); renderList(); updateSummary(); return true;
+      }
+
+      const btn = document.getElementById("connectBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "جاري التحميل..."; }
+      document.getElementById("productsGrid").innerHTML = '<div class="empty-msg">جاري تحميل الأصناف...</div>';
+
+      try {
+        const data = await callApi({ action: "get_products", section: activeSection });
+        if (!data || data.ok !== true) {
+          showToast((data && (data.message || data.error)) || "فشل التحقق أو تحميل البيانات.", "err");
+          return false;
+        }
+        productsBySection[activeSection] = Array.isArray(data.products) ? data.products : [];
+        renderCats();
+        renderList();
+        updateSummary();
+        const secLabel = activeSection === "wholesale" ? "الجملة" : "القطاعي";
+        showToast(`تم تحديث مخزون ${secLabel} بنجاح.`, "ok");
+        return true;
+      } catch (_) {
+        showToast("تعذر الاتصال بالسكربت، تأكد من الرابط وصلاحيات النشر.", "err");
+        return false;
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "دخول وتحميل المخزون"; }
+      }
+    }
+
+    function setSection(sec) {
+      const nextSec = sec === "wholesale" ? "wholesale" : "retail";
+      if (nextSec === activeSection && Array.isArray(productsBySection[nextSec])) return;
+      activeSection = nextSec;
+      const isWholesale = activeSection === "wholesale";
+
+      document.body.classList.toggle("wholesale-theme", isWholesale);
+      document.getElementById("secRetailBtn").classList.toggle("active", !isWholesale);
+      document.getElementById("secWholesaleBtn").classList.toggle("active", isWholesale);
+      document.getElementById("activeSectionBadge").textContent = isWholesale ? "جملة" : "قطاعي";
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", isWholesale ? "#063b4d" : "#881337");
+
+      selectedCat = "الكل";
+      document.getElementById("searchInput").value = "";
+      clearSelection();
+      updateSubmitBtnLabel();
+      fetchProducts(false);
+    }
+
+    function updateSubmitBtnLabel() {
+      const subBtn = document.getElementById("submitBtn");
+      const secWord = activeSection === "wholesale" ? "الجملة" : "القطاعي";
+      subBtn.classList.toggle("add-mode", mode === "add");
+      subBtn.textContent = mode === "add" ? `إضافة لـ ${secWord}` : `خصم من ${secWord}`;
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode === "add" ? "add" : "deduct";
+      document.getElementById("modeDeductBtn").classList.toggle("active", mode === "deduct");
+      document.getElementById("modeAddBtn").classList.toggle("active", mode === "add");
+      updateSubmitBtnLabel();
+      clearSelection();
+    }
+
+    function renderCats() {
+      const bar = document.getElementById("catsBar");
+      const list = getProducts();
+      const cats = ["الكل", ...new Set(list.map((p) => p.category || "المتنوعات"))];
+      if (!cats.includes(selectedCat)) selectedCat = "الكل";
+      bar.innerHTML = "";
+      cats.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-chip" + (cat === selectedCat ? " active" : "");
+        btn.textContent = cat;
+        btn.onclick = () => { selectedCat = cat; renderCats(); renderList(); };
+        bar.appendChild(btn);
+      });
+    }
+
+    async function toggleAvailable(prod, btnEl) {
+      const nextAvail = !prod.available;
+      btnEl.disabled = true;
+      btnEl.textContent = "جاري الحفظ...";
+      try {
+        const data = await callApi({
+          action: "toggle_available",
+          section: activeSection,
+          id: prod.id,
+          rowIndex: prod.rowIndex,
+          available: nextAvail
+        });
+        if (!data || data.ok !== true) {
+          showToast((data && (data.message || data.error)) || "تعذر تحديث الحالة.", "err");
+          renderList();
+          return;
+        }
+        if (Array.isArray(data.products)) {
+          productsBySection[activeSection] = data.products;
+        } else {
+          prod.available = nextAvail;
+        }
+        renderList();
+        showToast(`تم تحويل "${prod.name}" إلى ${nextAvail ? "متاح ✅" : "غير متاح ❌"}`, "ok");
+      } catch (_) {
+        showToast("خطأ في الاتصال بالسكربت.", "err");
+        renderList();
+      }
+    }
+
+    function openAddProductModal() {
+      const isW = activeSection === "wholesale";
+      document.getElementById("addModalTitle").textContent = isW
+        ? "➕ إضافة صنف جديد (شيت الجملة)"
+        : "➕ إضافة صنف جديد (شيت القطاعي)";
+      document.getElementById("newRetailFields").classList.toggle("hidden", isW);
+      document.getElementById("newWholesaleFields").classList.toggle("hidden", !isW);
+
+      const dl = document.getElementById("catsDatalist");
+      const cats = [...new Set(getProducts().map((p) => p.category).filter(Boolean))];
+      dl.innerHTML = cats.map((c) => `<option value="${c.replace(/"/g, "&quot;")}"></option>`).join("");
+
+      document.getElementById("newProdName").value = "";
+      document.getElementById("newProdCat").value = selectedCat !== "الكل" ? selectedCat : "";
+      document.getElementById("newRetailPrice").value = "";
+      document.getElementById("newUnitPrice").value = "";
+      document.getElementById("newCartonPrice").value = "";
+      document.getElementById("newCartonQty").value = "";
+      document.getElementById("newProdStock").value = "0";
+      document.getElementById("newProdAvail").value = "true";
+
+      document.getElementById("addProductOverlay").classList.remove("hidden");
+    }
+
+    function closeAddProductModal() {
+      document.getElementById("addProductOverlay").classList.add("hidden");
+    }
+
+    async function submitNewProduct() {
+      const isW = activeSection === "wholesale";
+      const name = document.getElementById("newProdName").value.trim();
+      const category = document.getElementById("newProdCat").value.trim();
+      const stock = Math.max(0, Number(document.getElementById("newProdStock").value || 0));
+      const available = document.getElementById("newProdAvail").value === "true";
+
+      const payload = {
+        action: "add_product",
+        section: activeSection,
+        name,
+        category,
+        stock,
+        available
+      };
+
+      if (isW) {
+        payload.unitPrice = Number(document.getElementById("newUnitPrice").value || 0);
+        payload.cartonPrice = Number(document.getElementById("newCartonPrice").value || 0);
+        payload.cartonQty = Number(document.getElementById("newCartonQty").value || 0);
+        if (!name || !category || payload.unitPrice <= 0) {
+          showToast("اكتب اسم الصنف والقسم وسعر القطعة للجملة.", "err");
+          return;
+        }
+      } else {
+        payload.price = Number(document.getElementById("newRetailPrice").value || 0);
+        if (!name || !category || payload.price <= 0) {
+          showToast("اكتب اسم الصنف والقسم وسعر القطاعي.", "err");
+          return;
+        }
+      }
+
+      const btn = document.getElementById("saveNewProdBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الإضافة للشيت...";
+
+      try {
+        const data = await callApi(payload);
+        if (!data || data.ok !== true) {
+          showToast((data && (data.message || data.error)) || "تعذر إضافة الصنف.", "err");
+          return;
+        }
+        if (Array.isArray(data.products)) {
+          productsBySection[activeSection] = data.products;
+        } else {
+          await fetchProducts(true);
+        }
+        closeAddProductModal();
+        renderCats();
+        renderList();
+        showToast(`تمت إضافة "${name}" إلى الشيت بنجاح!`, "ok");
+      } catch (_) {
+        showToast("خطأ في الاتصال بالسكربت.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ الصنف في الشيت";
+      }
+    }
+
+    function changeQty(id, delta) {
+      const prod = getProducts().find((p) => String(p.id) === String(id));
+      if (!prod) return;
+      const cur = Number(draftQty[id]) || 0;
+      let next = Math.max(0, cur + delta);
+      if (mode === "deduct" && prod.stock !== null && next > prod.stock) {
+        next = prod.stock;
+        showToast(`المتاح في المخزن من "${prod.name}" هو ${prod.stock} فقط.`, "err");
+      }
+      if (next === 0) delete draftQty[id];
+      else draftQty[id] = next;
+      renderList();
+      updateSummary();
+    }
+
+    function setExactQty(id, val) {
+      const prod = getProducts().find((p) => String(p.id) === String(id));
+      if (!prod) return;
+      let num = Math.max(0, Math.floor(Number(val) || 0));
+      if (mode === "deduct" && prod.stock !== null && num > prod.stock) {
+        num = prod.stock;
+        showToast(`المتاح في المخزن هو ${prod.stock} فقط.`, "err");
+      }
+      if (num === 0) delete draftQty[id];
+      else draftQty[id] = num;
+      updateSummary();
+    }
+
+    function clearSelection() {
+      draftQty = {};
+      document.getElementById("saleNoteInput").value = "";
+      renderList();
+      updateSummary();
+    }
+
+    function renderList() {
+      const grid = document.getElementById("productsGrid");
+      const list = getProducts();
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+
+      const filtered = list.filter((p) => {
+        const matchCat = selectedCat === "الكل" || (p.category || "المتنوعات") === selectedCat;
+        const matchQ = !q || `${p.name} ${p.id} ${p.category}`.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">لا توجد أصناف مطابقة.</div>';
+        return;
+      }
+
+      grid.innerHTML = "";
+      filtered.forEach((p) => {
+        const qVal = Number(draftQty[p.id]) || 0;
+        const card = document.createElement("div");
+        card.className = "item-card" + (qVal > 0 ? " selected" : "") + (!p.available ? " unavailable" : "");
+
+        const info = document.createElement("div");
+        info.className = "item-info";
+
+        const name = document.createElement("div");
+        name.className = "item-name";
+        name.textContent = p.name;
+
+        const meta = document.createElement("div");
+        meta.className = "item-meta";
+
+        const priceSpan = document.createElement("span");
+        priceSpan.textContent = activeSection === "wholesale" && p.cartonPrice > 0
+          ? `${p.price} ج (كرتونة: ${p.cartonPrice} ج)`
+          : `${p.price} ج`;
+
+        const stockSpan = document.createElement("span");
+        const isEmpty = p.stock !== null && p.stock <= 0;
+        stockSpan.className = "stock-pill" + (isEmpty ? " empty" : "");
+        stockSpan.textContent = `المخزن: ${p.stock}`;
+
+        const availBtn = document.createElement("button");
+        availBtn.type = "button";
+        availBtn.className = "avail-btn " + (p.available ? "on" : "off");
+        availBtn.textContent = p.available ? "✅ متاح" : "❌ غير متاح";
+        availBtn.onclick = () => toggleAvailable(p, availBtn);
+
+        meta.append(priceSpan, stockSpan, availBtn);
+        info.append(name, meta);
+
+        const qtyBox = document.createElement("div");
+        qtyBox.className = "qty-box";
+
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "qty-btn";
+        plusBtn.textContent = "+";
+        plusBtn.onclick = () => changeQty(p.id, 1);
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.className = "qty-input";
+        input.value = String(qVal);
+        input.onchange = (e) => { setExactQty(p.id, e.target.value); renderList(); };
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "qty-btn minus";
+        minusBtn.textContent = "−";
+        minusBtn.onclick = () => changeQty(p.id, -1);
+
+        qtyBox.append(plusBtn, input, minusBtn);
+        card.append(info, qtyBox);
+        grid.appendChild(card);
+      });
+    }
+
+    function updateSummary() {
+      const list = getProducts();
+      const entries = Object.entries(draftQty).filter(([, q]) => q > 0);
+      let totalPieces = 0;
+      let totalMoney = 0;
+      entries.forEach(([id, q]) => {
+        const prod = list.find((p) => String(p.id) === String(id));
+        totalPieces += q;
+        totalMoney += (prod ? Number(prod.price) || 0 : 0) * q;
+      });
+
+      document.getElementById("summaryCount").textContent = `${entries.length} صنف • ${totalPieces} قطعة`;
+      document.getElementById("summaryTotal").textContent = mode === "deduct"
+        ? `قيمة المبيعات: ${Math.round(totalMoney * 100) / 100} ج`
+        : `إجمالي التوريد: ${totalPieces} قطعة`;
+      document.getElementById("submitBtn").disabled = entries.length === 0;
+    }
+
+    async function submitStockChange() {
+      const items = Object.entries(draftQty)
+        .filter(([, q]) => q > 0)
+        .map(([id, qty]) => {
+          const prod = getProducts().find((p) => String(p.id) === String(id));
+          return { id, qty, rowIndex: prod ? prod.rowIndex : undefined };
+        });
+
+      if (items.length === 0) return;
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري التحديث...";
+
+      try {
+        const data = await callApi({
+          action: "update_stock",
+          section: activeSection,
+          mode,
+          items,
+          note: document.getElementById("saleNoteInput").value.trim()
+        });
+        if (!data || data.ok !== true) {
+          showToast((data && (data.message || data.error)) || "تعذر تحديث المخزون.", "err");
+          return;
+        }
+        clearSelection();
+        if (Array.isArray(data.products)) {
+          productsBySection[activeSection] = data.products;
+          renderCats();
+          renderList();
+          updateSummary();
+        } else {
+          await fetchProducts(true);
+        }
+        showToast("تم تحديث المخزون وتسجيل العملية بنجاح!", "ok");
+      } catch (_) {
+        showToast("خطأ في الاتصال بالسكربت.", "err");
+      } finally {
+        updateSubmitBtnLabel();
+        updateSummary();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      if (!config.scriptUrl) config.scriptUrl = DEFAULT_SCRIPT_URL;
+      document.getElementById("scriptUrlInput").value = config.scriptUrl || DEFAULT_SCRIPT_URL;
+      if (config.scriptUrl && config.pin) {
+        document.getElementById("setupOverlay").classList.add("hidden");
+        fetchProducts(true);
+      }
+    });
+  </script>
+</body>
+</html>
