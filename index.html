@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#063b4d" />
+  <meta name="theme-color" content="#881337" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="FROZEN SMILE" />
@@ -16,17 +16,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #0f9d76;
-      --primary-dark: #076652;
-      --header-grad: linear-gradient(180deg, #062a3a 0%, #0a5870 55%, #0c7b73 100%);
-      --page-bg: radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.24), transparent 40%), radial-gradient(circle at 85% 18%, rgba(45, 212, 191, 0.22), transparent 42%), linear-gradient(180deg, #062838 0%, #093a4d 45%, #052230 100%);
-      --bg-page: #072938;
-      --card-bg: #eef9fa;
-      --text-main: #082534;
-      --text-muted: #4b6d7e;
-      --border-light: #9ad8df;
-      --footer-bg: #041d29;
-      --danger: #e14b4b;
+      --primary: #9f1239;
+      --primary-dark: #4c0519;
+      --header-grad: linear-gradient(165deg, #3b0714 0%, #881337 55%, #9f1239 100%);
+      --page-bg: radial-gradient(circle at 18% 8%, rgba(251, 113, 133, 0.22), transparent 40%), radial-gradient(circle at 85% 18%, rgba(244, 63, 94, 0.18), transparent 42%), linear-gradient(180deg, #2e0510 0%, #5c0b20 48%, #24030c 100%);
+      --bg-page: #3b0714;
+      --card-bg: #fff1f2;
+      --text-main: #3b0714;
+      --text-muted: #7c3f4d;
+      --border-light: #fecdd3;
+      --footer-bg: #24030c;
+      --danger: #dc2626;
     }
 
     * {
@@ -1603,6 +1603,11 @@
       flex-direction: column;
       gap: 9px;
       margin-bottom: 12px;
+      max-height: min(38vh, 320px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-left: 2px;
+      -webkit-overflow-scrolling: touch;
     }
 
     .cart-item-row {
@@ -2946,7 +2951,7 @@
       <div class="settings-section">
         <div class="settings-section-title">اختر ثيم التطبيق</div>
         <div class="theme-options">
-          <button type="button" class="theme-chip active" data-theme="frozen-left" onclick="setTheme('frozen-left')">
+          <button type="button" class="theme-chip" data-theme="frozen-left" onclick="setTheme('frozen-left')">
             <span class="theme-dot" style="background:#0284c7;"></span>
             <span>ثلجي أزرق</span>
           </button>
@@ -2954,7 +2959,7 @@
             <span class="theme-dot" style="background:#0d9488;"></span>
             <span>ثلجي زمردي</span>
           </button>
-          <button type="button" class="theme-chip" data-theme="frozen-burgundy" onclick="setTheme('frozen-burgundy')">
+          <button type="button" class="theme-chip active" data-theme="frozen-burgundy" onclick="setTheme('frozen-burgundy')">
             <span class="theme-dot" style="background:#881337;"></span>
             <span>برجندي</span>
           </button>
@@ -3003,7 +3008,7 @@
       CART: "frozen_smile_wholesale_cart_v1",
       CUSTOMER: "frozen_smile_wholesale_customer_v1",
       PRODUCTS_CACHE: "frozen_smile_wholesale_products_cache_v1",
-      UI_SETTINGS: "frozen_smile_wholesale_ui_settings_v1",
+      UI_SETTINGS: "frozen_smile_wholesale_ui_settings_v2",
       PAST_ORDERS: "frozen_smile_wholesale_whatsapp_confirmed_orders_v1",
       FAVORITES: "frozen_smile_wholesale_favorites_v1",
       OFFERS_CACHE: "frozen_smile_wholesale_offers_cache_v1"
@@ -3063,7 +3068,7 @@
     };
 
     const KNOWN_ZONES = ["الكشح", "دير النغاميش", "الخيام", "دار السلام", "النغاميش"];
-    const DEFAULT_UI_SETTINGS = { theme: "frozen-left" };
+    const DEFAULT_UI_SETTINGS = { theme: "frozen-burgundy" };
 
     let allProducts = [];
     let allOffers = [];
@@ -5482,8 +5487,18 @@
 
       items.forEach((item, idx) => {
         const lineTotal = item.price * item.qty;
-        const unitPart = item.unitLabel ? ` [${item.unitLabel}]` : "";
-        lines.push(`${idx + 1}. ${item.name}${unitPart} × ${item.qty} = ${formatPrice(lineTotal)} ج`);
+        const unitName = item.unitLabel ? cleanUnitLabel(item.unitLabel) : "قطعة";
+        const unitPriceLabel = unitName.includes("كرتونة")
+          ? "سعر الكرتونة"
+          : unitName === "عرض خاص"
+            ? "سعر العرض"
+            : "سعر القطعة";
+        lines.push(`${idx + 1}. *${item.name}*`);
+        if (item.qty > 1) {
+          lines.push(`   ${unitPriceLabel}: ${formatPrice(item.price)} ج | المطلوب: ${item.qty} ${unitName} = *${formatPrice(lineTotal)} ج*`);
+        } else {
+          lines.push(`   الكمية: 1 ${unitName} = *${formatPrice(lineTotal)} ج*`);
+        }
       });
 
       lines.push(
@@ -5540,7 +5555,7 @@
     }
 
     function applyUiSettings() {
-      const themeCfg = THEMES[uiSettings.theme] || THEMES["frozen-left"];
+      const themeCfg = THEMES[uiSettings.theme] || THEMES["frozen-burgundy"];
       const rootStyle = document.documentElement.style;
       rootStyle.setProperty("--primary", themeCfg.primary);
       rootStyle.setProperty("--primary-dark", themeCfg.primaryDark);
