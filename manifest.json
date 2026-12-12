@@ -2,7 +2,7 @@
   "name": "FROZEN SMILE - فروزن سمايل",
   "short_name": "Frozen Smile",
   "description": "متجر فروزن سمايل للمجمدات والأطعمة الجاهزة والتوصيل السريع",
-  "start_url": "./",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
