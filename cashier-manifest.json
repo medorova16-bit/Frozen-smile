@@ -1,8 +1,9 @@
 {
+  "id": "/Frozen-smile/cashier.html",
   "name": "كاشير FROZEN SMILE",
   "short_name": "كاشير فروزن",
-  "start_url": "./cashier.html",
-  "scope": "./",
+  "start_url": "/Frozen-smile/cashier.html",
+  "scope": "/Frozen-smile/cashier.html",
   "display": "standalone",
   "background_color": "#2e0510",
   "theme_color": "#881337",
@@ -11,7 +12,7 @@
       "src": "https://medorova16-bit.github.io/Market-Frozen-smile-/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
