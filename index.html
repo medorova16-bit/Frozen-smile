@@ -4704,6 +4704,8 @@
         const imgWrap = document.createElement("div");
         imgWrap.className = "product-img-wrap";
         const img = document.createElement("img");
+        img.loading = "lazy";
+        img.decoding = "async";
         img.alt = p.name;
 
         const uniqueCandidates = buildImageCandidates(p.id, p.image);
