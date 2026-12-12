@@ -270,6 +270,20 @@
     }
 
     .avail-btn:disabled { opacity: 0.5; cursor: wait; }
+    .price-edit-btn {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .price-edit-btn:active { transform: scale(0.96); }
 
     .qty-box {
       display: inline-flex;
@@ -549,6 +563,27 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="editPriceModal">
+    <div class="modal-card">
+      <h2 id="editPriceTitle">✏️ تعديل السعر</h2>
+      <p id="editPriceSub" style="font-size:12px;opacity:.85;margin-bottom:8px;"></p>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="field-label" id="editPriceLabel">السعر (جنيه)</label>
+          <input id="editPriceInput" class="field-input" type="number" min="0" step="any" placeholder="السعر الجديد" />
+        </div>
+        <div class="form-row" id="editCartonPriceRow" style="display:none;">
+          <label class="field-label">سعر الكرتونة (جنيه)</label>
+          <input id="editCartonPriceInput" class="field-input" type="number" min="0" step="any" placeholder="سعر الكرتونة (اختياري)" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" onclick="closeEditPriceModal()">إلغاء</button>
+        <button type="button" class="btn-primary" id="saveEditPriceBtn" onclick="saveEditedPrice()">حفظ السعر</button>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-row">
@@ -599,7 +634,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzyWo5EMpOT2wVZv4XiXjq02DGfz_LOSyq9EZ3uJyMHMYDg7WlDtUKpfqBpERh3ag1P/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwqcG3s-Js74rOxJkJjp5gUohpDYkKIVoD8r9ma99zEkaykHOkmZURrNgwcYnAPN5p-/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
 
     let config = loadCfg();
@@ -615,7 +650,14 @@
     }
 
     function loadCfg() {
-      try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); }
+      try {
+        const cfg = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+        if (cfg && cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzyWo5EMpOT2wVZv4XiXjq02DGfz_LOSyq9EZ3uJyMHMYDg7WlDtUKpfqBpERh3ag1P/exec") {
+          cfg.scriptUrl = DEFAULT_SCRIPT_URL;
+          localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
+        }
+        return cfg;
+      }
       catch (_) { return {}; }
     }
 
@@ -740,6 +782,69 @@
         btn.onclick = () => { selectedCat = cat; renderCats(); renderList(); };
         bar.appendChild(btn);
       });
+    }
+
+    let editingPriceProd = null;
+
+    function openEditPriceModal(prod) {
+      editingPriceProd = prod;
+      document.getElementById("editPriceSub").textContent = prod.name;
+      document.getElementById("editPriceLabel").textContent = activeSection === "wholesale" ? "سعر القطعة (جنيه)" : "السعر (جنيه)";
+      document.getElementById("editPriceInput").value = prod.price || "";
+      const cartonRow = document.getElementById("editCartonPriceRow");
+      const cartonInput = document.getElementById("editCartonPriceInput");
+      if (activeSection === "wholesale") {
+        cartonRow.style.display = "block";
+        cartonInput.value = prod.cartonPrice > 0 ? prod.cartonPrice : "";
+      } else {
+        cartonRow.style.display = "none";
+        cartonInput.value = "";
+      }
+      document.getElementById("editPriceModal").classList.add("open");
+    }
+
+    function closeEditPriceModal() {
+      editingPriceProd = null;
+      document.getElementById("editPriceModal").classList.remove("open");
+    }
+
+    async function saveEditedPrice() {
+      if (!editingPriceProd) return;
+      const newPrice = Number(document.getElementById("editPriceInput").value || 0);
+      const newCartonPrice = activeSection === "wholesale" ? Number(document.getElementById("editCartonPriceInput").value || 0) : 0;
+      if (newPrice <= 0) {
+        showToast("أدخل سعراً صحيحاً أكبر من 0", "err");
+        return;
+      }
+      const btn = document.getElementById("saveEditPriceBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+      try {
+        const res = await callApi({
+          action: "update_price",
+          section: activeSection,
+          id: editingPriceProd.id,
+          rowIndex: editingPriceProd.rowIndex,
+          price: newPrice,
+          cartonPrice: newCartonPrice
+        });
+        if (!res || res.ok !== true) {
+          throw new Error((res && (res.message || res.error)) || "تعذر تحديث السعر");
+        }
+        editingPriceProd.price = res.price !== undefined ? Number(res.price) : newPrice;
+        if (activeSection === "wholesale") {
+          editingPriceProd.cartonPrice = res.cartonPrice !== undefined ? Number(res.cartonPrice) : newCartonPrice;
+        }
+        closeEditPriceModal();
+        renderList();
+        updateSummary();
+        showToast("✅ تم تحديث السعر في الشيت بنجاح", "ok");
+      } catch (err) {
+        showToast("فشل تحديث السعر: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ السعر";
+      }
     }
 
     async function toggleAvailable(prod, btnEl) {
@@ -926,10 +1031,14 @@
         const meta = document.createElement("div");
         meta.className = "item-meta";
 
-        const priceSpan = document.createElement("span");
-        priceSpan.textContent = activeSection === "wholesale" && p.cartonPrice > 0
+        const priceSpan = document.createElement("button");
+        priceSpan.type = "button";
+        priceSpan.className = "price-edit-btn";
+        priceSpan.title = "تعديل السعر";
+        priceSpan.textContent = (activeSection === "wholesale" && p.cartonPrice > 0
           ? `${p.price} ج (كرتونة: ${p.cartonPrice} ج)`
-          : `${p.price} ج`;
+          : `${p.price} ج`) + " ✏️";
+        priceSpan.onclick = () => openEditPriceModal(p);
 
         const stockSpan = document.createElement("span");
         const isEmpty = p.stock !== null && p.stock <= 0;
