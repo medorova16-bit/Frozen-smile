@@ -1001,6 +1001,142 @@
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
+    .offers-image-banner {
+      margin-top: 10px;
+      width: 100%;
+      padding: 0;
+      border: 1.5px solid var(--border-light);
+      border-radius: 22px;
+      overflow: hidden;
+      background: var(--footer-bg);
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 10px 24px rgba(4, 29, 41, 0.32);
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .offers-image-banner:hover { transform: translateY(-1.5px); border-color: var(--primary); }
+    .offers-image-banner:active { transform: scale(0.988); }
+    .offers-banner-full-img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1200 / 420;
+      max-height: 235px;
+      object-fit: cover;
+      display: block;
+      pointer-events: none;
+    }
+    .offers-list-wrap { display: flex; flex-direction: column; gap: 11px; }
+    .offer-deal-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-light);
+      border-radius: 20px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(4, 29, 41, 0.06);
+    }
+    .offer-deal-top { display: flex; gap: 11px; align-items: flex-start; }
+    .offer-deal-img {
+      width: 82px; height: 82px; border-radius: 15px; object-fit: cover;
+      border: 1px solid var(--border-light); background: var(--card-bg);
+      flex-shrink: 0; pointer-events: none;
+    }
+    .offer-deal-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; text-align: right; }
+    .offer-deal-title { font-size: 13.5px; font-weight: 900; color: var(--text-main); line-height: 1.35; }
+    .offer-deal-desc { font-size: 11.5px; font-weight: 700; color: #475569; line-height: 1.45; word-break: break-word; }
+    .offer-deal-pricing {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; padding-top: 8px; border-top: 1px dashed var(--border-light);
+    }
+    .offer-price-group { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .offer-new-price {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff; padding: 3px 10px; border-radius: 10px; font-size: 12.5px; font-weight: 900;
+    }
+    .offer-old-price { font-size: 11px; font-weight: 800; color: #94a3b8; text-decoration: line-through; }
+    .offer-save-tag {
+      background: var(--card-bg); color: var(--primary-dark);
+      border: 1px solid var(--border-light); border-radius: 999px;
+      padding: 2px 8px; font-size: 10px; font-weight: 900;
+    }
+    .offer-add-cart-btn {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.7);
+      border-radius: 12px; padding: 7px 12px; font-size: 11.5px; font-weight: 900;
+      cursor: pointer; white-space: nowrap; box-shadow: 0 3px 9px rgba(0, 0, 0, 0.14);
+    }
+    .offer-add-cart-btn:active { transform: scale(0.96); }
+
+    .bottom-clear-cart-btn {
+      width: 40px; height: 40px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16); color: #ffffff;
+      border: 1.5px solid var(--border-light); font-size: 16px; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25); flex-shrink: 0;
+      transition: transform 0.15s ease, opacity 0.18s ease;
+    }
+    .bottom-clear-cart-btn:active:not(:disabled) { transform: scale(0.94); }
+    .bottom-clear-cart-btn:disabled { opacity: 0.35; cursor: not-allowed; box-shadow: none; }
+
+    .confirm-split-card {
+      background: var(--card-bg); border: 1.5px solid var(--border-light);
+      border-radius: 18px; padding: 10px 11px; display: flex;
+      align-items: center; gap: 11px; text-align: right;
+    }
+    .confirm-single-img-box {
+      width: 84px; height: 84px; border-radius: 15px; background: #ffffff;
+      border: 1.5px solid var(--border-light); overflow: hidden; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .confirm-single-img-box img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+    .confirm-split-divider { width: 1px; align-self: stretch; background: rgba(8, 37, 52, 0.16); flex-shrink: 0; }
+    .confirm-split-details {
+      flex: 1; min-width: 0; display: flex; flex-direction: column;
+      gap: 6px; font-size: 12px; font-weight: 800; color: var(--text-main);
+    }
+    .modal-qty-stepper {
+      display: inline-flex; align-items: center; gap: 6px; background: #ffffff;
+      border: 1.5px solid var(--border-light); border-radius: 13px; padding: 3px 5px;
+    }
+    .modal-stepper-btn {
+      width: 26px; height: 26px; border-radius: 9px; border: none;
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff; font-size: 15px; font-weight: 900; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+    }
+    .modal-stepper-btn.minus { background: var(--card-bg); color: var(--primary-dark); border: 1px solid var(--border-light); }
+    .modal-stepper-val { min-width: 24px; text-align: center; font-size: 13px; font-weight: 900; color: var(--text-main); }
+    .confirm-price-pill {
+      background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff; padding: 2px 10px; border-radius: 10px; font-size: 12px; font-weight: 900; white-space: nowrap;
+    }
+    .prepare-items-list {
+      display: flex; flex-direction: column; gap: 8px; max-height: 240px;
+      overflow-y: auto; padding-left: 2px; text-align: right;
+    }
+    .prepare-item-row {
+      background: #ffffff; border: 1.5px solid var(--border-light); border-radius: 16px;
+      padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; gap: 9px;
+    }
+    .prepare-item-thumb {
+      width: 50px; height: 50px; border-radius: 12px; object-fit: cover;
+      border: 1px solid var(--border-light); background: var(--card-bg); flex-shrink: 0; pointer-events: none;
+    }
+    .prepare-item-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .prepare-item-name {
+      font-size: 12px; font-weight: 900; color: var(--text-main);
+      line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .prepare-item-meta { font-size: 10.5px; font-weight: 800; color: #64748b; }
+    .prepare-item-line-price { font-size: 11.5px; font-weight: 900; color: var(--primary-dark); }
+    .prepare-summary-box {
+      background: var(--card-bg); border: 1.5px solid var(--border-light); border-radius: 16px;
+      padding: 9px 12px; display: flex; flex-direction: column; gap: 5px;
+      font-size: 11.5px; font-weight: 800; color: var(--text-main); text-align: right;
+    }
+    .prepare-summary-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
     .review-order-btn {
       background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
       color: #ffffff;
@@ -2473,7 +2609,7 @@
           <span class="drawer-arrow">‹</span>
         </button>
 
-        <button type="button" class="drawer-menu-item danger" onclick="closeSideDrawer(false); lockWholesaleSession();">
+        <button type="button" class="drawer-menu-item danger" onclick="confirmLogoutSession()">
           <span class="drawer-item-left">
             <span>🔒</span>
             <span>تسجيل الخروج</span>
@@ -2551,6 +2687,15 @@
       </div>
     </div>
 
+    <button type="button" class="offers-image-banner" id="offersBannerBtn" onclick="openOffersModal()" aria-label="العروض الخاصة">
+      <img
+        id="offersBannerImg"
+        src="./offers-banner.png"
+        alt="العروض الخاصة"
+        class="offers-banner-full-img"
+      />
+    </button>
+
     <div class="categories-bar" id="categoriesBar"></div>
 
     <div class="controls-toolbar">
@@ -2590,10 +2735,13 @@
         <span id="bottomCartText">0 ج</span>
       </div>
     </div>
-    <button class="review-order-btn" type="button" onclick="openCartModal()">
-      <span>السلة</span>
-      <span>←</span>
-    </button>
+    <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+      <button class="bottom-clear-cart-btn" id="bottomClearCartBtn" type="button" onclick="clearCart()" title="إفراغ السلة" aria-label="إفراغ السلة" disabled>🗑</button>
+      <button class="review-order-btn" type="button" onclick="openCartModal()">
+        <span>السلة</span>
+        <span>←</span>
+      </button>
+    </div>
   </div>
 
   <div class="modal-overlay" id="cartModal" onclick="closeModalOnBg(event)">
@@ -2683,11 +2831,37 @@
       <div class="confirm-dialog-icon" id="confirmDialogIcon">📦</div>
       <div class="confirm-dialog-title" id="confirmPrepareTitle">هل أنت متأكد من إرسال الطلب لتجهيزه؟</div>
       <div class="confirm-dialog-sub" id="confirmDialogSub">سيتم تسجيل الطلب في «الطلبات السابقة» وتفريغ السلة وإرساله للتجهيز.</div>
+      <div id="confirmPrepareVisualBody"></div>
       <div class="confirm-dialog-summary" id="confirmPrepareSummary"></div>
       <div class="confirm-dialog-actions">
         <button type="button" class="confirm-cancel-btn" id="confirmCancelBtn" onclick="closeOrderPrepareConfirmModal(true)">مراجعة / تراجع</button>
         <button type="button" class="confirm-proceed-btn" id="confirmSendPrepareBtn" onclick="executeConfirmedAction()">نعم، إرسال للتجهيز</button>
       </div>
+    </div>
+  </div>
+
+  <div class="confirm-modal-overlay" id="liveSyncAlertModal" onclick="if(event.target.id==='liveSyncAlertModal') closeLiveSyncAlertModal()">
+    <div class="confirm-dialog-card" role="dialog" aria-modal="true" aria-labelledby="liveSyncAlertTitle">
+      <div class="confirm-dialog-icon">⚠️</div>
+      <div class="confirm-dialog-title" id="liveSyncAlertTitle">تم تحديث الأسعار والمخزون</div>
+      <div class="confirm-dialog-sub" id="liveSyncAlertSub">تم تحديث السلة تلقائياً بالأسعار والكميات المتاحة حالياً، يرجى المراجعة قبل الإرسال.</div>
+      <div id="liveSyncAlertBody" style="background:var(--card-bg); border:1.5px solid var(--border-light); border-radius:14px; padding:10px 12px; margin:4px 0 6px; text-align:right; font-size:12px; font-weight:800; line-height:1.7; color:var(--text-main); max-height:200px; overflow-y:auto;"></div>
+      <div class="confirm-dialog-actions" style="grid-template-columns:1fr;">
+        <button type="button" class="confirm-proceed-btn" onclick="closeLiveSyncAlertModal()" style="width:100%;">حسناً، مراجعة السلة</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="offersModal" onclick="closeOffersModalOnBg(event)">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div class="modal-header-right">
+          <div class="modal-title">🎁 العروض الخاصة</div>
+          <span class="cart-count-pill" id="offersModalCountBadge">0</span>
+        </div>
+        <button class="close-modal" type="button" onclick="closeOffersModal(true)">✕</button>
+      </div>
+      <div id="offersListContainer" class="offers-list-wrap"></div>
     </div>
   </div>
 
@@ -2808,6 +2982,7 @@
   <script>
     const CONFIG = {
       SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/export?format=csv",
+      OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyx5hAc_0-m5nF0kL7ImxpgAUlSiuAJd--JaR6bJRkp5D4N9qo7qrnI27Ykp5y5pw8c0w/exec",
       SINGLE_DEVICE_PER_CODE: true,
       BAN_POLL_MS: 10000,
@@ -2838,7 +3013,8 @@
       PRODUCTS_CACHE: "frozen_smile_wholesale_products_cache_v1",
       UI_SETTINGS: "frozen_smile_wholesale_ui_settings_v1",
       PAST_ORDERS: "frozen_smile_wholesale_whatsapp_confirmed_orders_v1",
-      FAVORITES: "frozen_smile_wholesale_favorites_v1"
+      FAVORITES: "frozen_smile_wholesale_favorites_v1",
+      OFFERS_CACHE: "frozen_smile_wholesale_offers_cache_v1"
     };
 
     const THEMES = {
@@ -2898,6 +3074,185 @@
     const DEFAULT_UI_SETTINGS = { theme: "frozen-left" };
 
     let allProducts = [];
+    let allOffers = [];
+    let lastProductsFetchAt = 0;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isOfferCartItem(item) {
+      return Boolean(item && (item.unit === "offer" || String(item.key || "").startsWith("offer__")));
+    }
+
+    function loadCachedOffers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.OFFERS_CACHE);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) { return []; }
+    }
+
+    function saveCachedOffers(list) {
+      try { localStorage.setItem(STORAGE_KEYS.OFFERS_CACHE, JSON.stringify(Array.isArray(list) ? list : [])); } catch (_) {}
+    }
+
+    function updateOffersBannerUI() {
+      const banner = document.getElementById("offersBannerBtn");
+      const badgeEl = document.getElementById("offersModalCountBadge");
+      if (badgeEl) badgeEl.textContent = String(allOffers.length);
+      if (banner) banner.style.display = allOffers.length > 0 ? "block" : "none";
+    }
+
+    async function loadOffersFromSheet() {
+      const cached = loadCachedOffers();
+      if (cached.length > 0) {
+        allOffers = cached;
+        updateOffersBannerUI();
+      }
+      const url = String(CONFIG.OFFERS_SHEET_CSV_URL || "").trim();
+      if (!url) return;
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}_t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const text = await res.text();
+        if (text.trim().startsWith("<")) return;
+        const rows = parseCSV(text);
+        if (!Array.isArray(rows) || rows.length < 2) {
+          allOffers = [];
+          saveCachedOffers([]);
+          updateOffersBannerUI();
+          return;
+        }
+        const headers = rows[0].map((h) => String(h || "").replace(/^\uFEFF/, "").trim().toLowerCase());
+        const findIdx = (cands) => {
+          for (const c of cands) {
+            const idx = headers.indexOf(c.toLowerCase());
+            if (idx >= 0) return idx;
+          }
+          return -1;
+        };
+        const idxId = findIdx(["id", "offer_id", "الكود"]);
+        const idxTitle = findIdx(["title", "name", "العرض", "اسم العرض", "العنوان"]);
+        const idxDesc = findIdx(["desc", "description", "details", "الوصف", "التفاصيل"]);
+        const idxPrice = findIdx(["price", "offerprice", "newprice", "السعر", "سعر العرض"]);
+        const idxOldPrice = findIdx(["oldprice", "beforeprice", "السعر القديم", "قبل الخصم"]);
+        const idxImage = findIdx(["image", "img", "الصورة"]);
+        const idxAvail = findIdx(["available", "active", "متاح"]);
+
+        const parsed = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!Array.isArray(r)) continue;
+          const title = idxTitle >= 0 ? String(r[idxTitle] || "").trim() : "";
+          const price = idxPrice >= 0 ? parseNumber(r[idxPrice]) : 0;
+          if (!title || price <= 0) continue;
+          const availVal = idxAvail >= 0 ? String(r[idxAvail] || "").trim().toLowerCase() : "";
+          if (["false", "0", "لا", "no", "غير متاح"].includes(availVal)) continue;
+          parsed.push({
+            id: idxId >= 0 && r[idxId] ? String(r[idxId]).trim() : `off_${i}`,
+            title,
+            description: idxDesc >= 0 ? String(r[idxDesc] || "").trim() : "",
+            price,
+            oldPrice: idxOldPrice >= 0 ? parseNumber(r[idxOldPrice]) : 0,
+            image: idxImage >= 0 ? String(r[idxImage] || "").trim() : ""
+          });
+        }
+        allOffers = parsed;
+        saveCachedOffers(parsed);
+        updateOffersBannerUI();
+        if (document.getElementById("offersModal")?.classList.contains("open")) {
+          renderOffersModalList();
+        }
+      } catch (_) {}
+    }
+
+    function openOffersModal() {
+      renderOffersModalList();
+      const modal = document.getElementById("offersModal");
+      if (modal && !modal.classList.contains("open")) {
+        modal.classList.add("open");
+        const sheet = modal.querySelector(".modal-sheet");
+        if (sheet) sheet.scrollTop = 0;
+        pushOverlayHistoryState();
+      }
+      syncBodyScrollLock();
+    }
+
+    function closeOffersModal(fromUserAction = true) {
+      const el = document.getElementById("offersModal");
+      if (!el || !el.classList.contains("open")) return;
+      el.classList.remove("open");
+      syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(fromUserAction);
+    }
+
+    function closeOffersModalOnBg(e) {
+      if (e.target.id === "offersModal") closeOffersModal(true);
+    }
+
+    function renderOffersModalList() {
+      const container = document.getElementById("offersListContainer");
+      const badgeEl = document.getElementById("offersModalCountBadge");
+      if (badgeEl) badgeEl.textContent = String(allOffers.length);
+      if (!container) return;
+      if (allOffers.length === 0) {
+        container.innerHTML = '<div class="status-msg" style="color:#475569;">لا توجد عروض متاحة حالياً.</div>';
+        return;
+      }
+      container.innerHTML = "";
+      allOffers.forEach((offer) => {
+        const card = document.createElement("div");
+        card.className = "offer-deal-card";
+        const saveAmount = offer.oldPrice > offer.price ? offer.oldPrice - offer.price : 0;
+        const imgUrl = offer.image ? (offer.image.startsWith("http") || offer.image.startsWith("./") ? offer.image : `./${offer.image}`) : "./111.jpeg";
+        card.innerHTML = `
+          <div class="offer-deal-top">
+            <img class="offer-deal-img" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(offer.title)}" onerror="this.src='./111.jpeg';this.onerror=null;" />
+            <div class="offer-deal-info">
+              <div class="offer-deal-title">${escapeHtml(offer.title)}</div>
+              ${offer.description ? `<div class="offer-deal-desc">${escapeHtml(offer.description)}</div>` : ""}
+            </div>
+          </div>
+          <div class="offer-deal-pricing">
+            <div class="offer-price-group">
+              <span class="offer-new-price">${formatPrice(offer.price)} ج</span>
+              ${offer.oldPrice > offer.price ? `<span class="offer-old-price">${formatPrice(offer.oldPrice)} ج</span>` : ""}
+              ${saveAmount > 0 ? `<span class="offer-save-tag">وفر ${formatPrice(saveAmount)} ج</span>` : ""}
+            </div>
+            <button type="button" class="offer-add-cart-btn">+ أضف للسلة</button>
+          </div>
+        `;
+        card.querySelector(".offer-add-cart-btn").onclick = () => addOfferToCart(offer);
+        container.appendChild(card);
+      });
+    }
+
+    function addOfferToCart(offer) {
+      const key = `offer__${offer.id}`;
+      const existing = cart[key];
+      const nextQty = (existing ? Number(existing.qty) || 0 : 0) + 1;
+      cart[key] = {
+        key,
+        id: offer.id,
+        name: offer.title,
+        image: offer.image || "",
+        unit: "offer",
+        unitLabel: "عرض خاص",
+        price: offer.price,
+        qty: nextQty
+      };
+      localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(cart));
+      playAddSound();
+      updateBottomCartBar();
+      showAppToast(`تمت إضافة «${offer.title}» إلى السلة.`, "success");
+    }
     let selectedCategory = "الكل";
     let cart = JSON.parse(localStorage.getItem(STORAGE_KEYS.CART) || "{}");
     let favoriteIds = loadFavorites();
@@ -2999,6 +3354,7 @@
       Object.keys(cart).forEach((key) => {
         const item = cart[key];
         if (!item) return;
+        if (isOfferCartItem(item)) return;
         const prod = allProducts.find((p) => String(p.id) === String(item.id));
         if (!prod) return;
 
@@ -3237,6 +3593,7 @@
       icon = "📦",
       title = "هل أنت متأكد؟",
       sub = "",
+      visualBodyHtml = "",
       summaryHtml = "",
       cancelText = "تراجع",
       proceedText = "تأكيد",
@@ -3250,6 +3607,7 @@
       const iconEl = document.getElementById("confirmDialogIcon");
       const titleEl = document.getElementById("confirmPrepareTitle");
       const subEl = document.getElementById("confirmDialogSub");
+      const visualEl = document.getElementById("confirmPrepareVisualBody");
       const summaryEl = document.getElementById("confirmPrepareSummary");
       const cancelBtn = document.getElementById("confirmCancelBtn");
       const proceedBtn = document.getElementById("confirmSendPrepareBtn");
@@ -3260,6 +3618,10 @@
       if (subEl) {
         subEl.textContent = sub;
         subEl.style.display = sub ? "block" : "none";
+      }
+      if (visualEl) {
+        visualEl.innerHTML = visualBodyHtml || "";
+        visualEl.style.display = visualBodyHtml ? "block" : "none";
       }
       if (summaryEl) {
         summaryEl.innerHTML = summaryHtml;
@@ -3281,35 +3643,97 @@
 
       const key = getCartKey(product.id, unit);
       const remStock = getRemainingStockQty(product, key);
-      if (remStock !== null) {
-        const factor = getUnitFactorInStock(product, unit);
-        if (Math.floor(remStock / factor) <= 0) {
-          showCardInlineAlert(product.id, "الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn");
-          return;
-        }
+      const factor = getUnitFactorInStock(product, unit);
+      const maxAllowed = remStock !== null ? Math.floor(remStock / factor) : null;
+      if (maxAllowed !== null && maxAllowed <= 0) {
+        showCardInlineAlert(product.id, "الكمية المطلوبة غير متوفرة في المخزن حالياً.", "warn");
+        return;
       }
 
       const unitText = unit === "carton"
         ? (product.cartonQty > 0 ? `كرتونة (${product.cartonQty})` : "كرتونة")
         : "قطعة";
       const unitPrice = getUnitPriceValue(product, unit);
+      let modalQty = 1;
+
+      const visualBodyHtml = `
+        <div class="confirm-split-card">
+          <div class="confirm-single-img-box">
+            <img id="confirmAddProductImg" alt="${escapeHtml(product.name)}" />
+          </div>
+          <div class="confirm-split-divider"></div>
+          <div class="confirm-split-details">
+            <div style="font-size:13px;font-weight:900;">${escapeHtml(product.name)}</div>
+            <div style="font-size:11px;color:#475569;">${unitText} • سعر الوحدة: ${formatPrice(unitPrice)} ج</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;">
+              <div class="modal-qty-stepper">
+                <button type="button" class="modal-stepper-btn" id="addModalPlusBtn">+</button>
+                <span class="modal-stepper-val" id="addModalQtyVal">1</span>
+                <button type="button" class="modal-stepper-btn minus" id="addModalMinusBtn">−</button>
+              </div>
+              <span class="confirm-price-pill" id="addModalTotalPill">${formatPrice(unitPrice)} ج</span>
+            </div>
+          </div>
+        </div>
+      `;
 
       openConfirmDialog({
         icon: "🛒",
-        title: `هل تريد إضافة ${product.name} (${unitText}) للسلة؟`,
-        sub: `السعر: ${formatPrice(unitPrice)} ج`,
-        cancelText: "لا",
-        proceedText: "نعم",
+        title: "إضافة صنف إلى السلة",
+        sub: "حدد الكمية المطلوبة ثم اضغط «إضافة للسلة»",
+        visualBodyHtml,
+        cancelText: "إلغاء",
+        proceedText: "إضافة للسلة",
         danger: false,
         onProceed: () => {
           closeOrderPrepareConfirmModal(true);
-          const added = updateCartQty(product, unit, 1);
+          const added = updateCartQty(product, unit, modalQty);
           if (added) {
-            showAppToast("تم الإضافة", "success", 1200);
-            showCardInlineAlert(product.id, "تم الإضافة", "success", 1400);
+            showAppToast("تمت الإضافة للسلة", "success", 1200);
+            showCardInlineAlert(product.id, "تمت الإضافة", "success", 1400);
           }
         }
       });
+
+      const imgEl = document.getElementById("confirmAddProductImg");
+      if (imgEl) {
+        const candidates = buildImageCandidates(product.id, product.image);
+        let cIdx = 0;
+        imgEl.src = candidates[cIdx++];
+        imgEl.onerror = function () {
+          if (cIdx < candidates.length) this.src = candidates[cIdx++];
+          else { this.onerror = null; this.src = "./111.jpeg"; }
+        };
+      }
+
+      const syncStepperUI = () => {
+        const valEl = document.getElementById("addModalQtyVal");
+        const totEl = document.getElementById("addModalTotalPill");
+        if (valEl) valEl.textContent = String(modalQty);
+        if (totEl) totEl.textContent = `${formatPrice(unitPrice * modalQty)} ج`;
+      };
+
+      const plusBtn = document.getElementById("addModalPlusBtn");
+      const minusBtn = document.getElementById("addModalMinusBtn");
+      if (plusBtn) {
+        plusBtn.onclick = () => {
+          if (maxAllowed !== null && modalQty >= maxAllowed) {
+            showAppToast(`أقصى كمية متاحة في المخزن هي ${maxAllowed}.`, "warn");
+            return;
+          }
+          modalQty += 1;
+          playAddSound();
+          syncStepperUI();
+        };
+      }
+      if (minusBtn) {
+        minusBtn.onclick = () => {
+          if (modalQty <= 1) return;
+          modalQty -= 1;
+          playRemoveSound();
+          syncStepperUI();
+        };
+      }
     }
 
     function executeConfirmedAction() {
@@ -3334,11 +3758,29 @@
       const profile = getCustomerProfile();
       const addr = (profile.address || profile.place || "").trim();
       const breakdown = getCartQuantitiesBreakdown(built.items);
+
+      const rowsHtml = built.items.map((it) => {
+        const imgUrl = resolveCartItemImageUrl(it);
+        const lineTotal = (Number(it.price) || 0) * (Number(it.qty) || 0);
+        const unitBadge = it.unitLabel ? cleanUnitLabel(it.unitLabel) : "قطعة";
+        return `
+          <div class="prepare-item-row">
+            <img class="prepare-item-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(it.name)}" onerror="this.src='./111.jpeg';this.onerror=null;" />
+            <div class="prepare-item-info">
+              <div class="prepare-item-name">${escapeHtml(it.name)}</div>
+              <div class="prepare-item-meta">${escapeHtml(unitBadge)} • الكمية: ${it.qty} × ${formatPrice(it.price)} ج</div>
+            </div>
+            <div class="prepare-item-line-price">${formatPrice(lineTotal)} ج</div>
+          </div>
+        `;
+      }).join("");
+
+      const visualBodyHtml = `<div class="prepare-items-list" id="prepareAllItemsList">${rowsHtml}</div>`;
       const summaryHtml = `
         <div class="confirm-dialog-summary-row"><span>رقم الطلب:</span><span>#${built.orderRef}</span></div>
         <div class="confirm-dialog-summary-row"><span>نوع الطلب:</span><span>${built.orderTypeLabel}</span></div>
         <div class="confirm-dialog-summary-row"><span>الأصناف والوحدات:</span><span>${built.items.length} صنف (${breakdown.text})</span></div>
-        ${selectedOrderType === "delivery" && addr ? `<div class="confirm-dialog-summary-row"><span>العنوان:</span><span>${addr}</span></div>` : ""}
+        ${selectedOrderType === "delivery" && addr ? `<div class="confirm-dialog-summary-row"><span>العنوان:</span><span>${escapeHtml(addr)}</span></div>` : ""}
         <div class="confirm-dialog-summary-row" style="color:var(--primary-dark);font-size:13px;"><span>الإجمالي:</span><span>${formatPrice(built.total)} ج</span></div>
       `;
 
@@ -3346,6 +3788,7 @@
         icon: "📦",
         title: "هل أنت متأكد من إرسال الطلب لتجهيزه؟",
         sub: "سيتم تسجيل الطلب في «الطلبات السابقة» وتفريغ السلة وإرساله للتجهيز.",
+        visualBodyHtml,
         summaryHtml,
         cancelText: "مراجعة / تراجع",
         proceedText: "نعم، إرسال للتجهيز",
@@ -3368,10 +3811,134 @@
       if (e.target.id === "orderPrepareConfirmModal") closeOrderPrepareConfirmModal(true);
     }
 
-    function confirmAndDispatchOrder() {
+    function showLiveSyncAlertModal(stockIssues = [], priceIssues = []) {
+      const modal = document.getElementById("liveSyncAlertModal");
+      const body = document.getElementById("liveSyncAlertBody");
+      const title = document.getElementById("liveSyncAlertTitle");
+      if (!modal || !body) return;
+      if (title) {
+        if (stockIssues.length > 0 && priceIssues.length > 0) title.textContent = "تم تحديث الأسعار والمخزون";
+        else if (priceIssues.length > 0) title.textContent = "تم تحديث الأسعار للتو";
+        else title.textContent = "تم تحديث المخزون للتو";
+      }
+      body.innerHTML = "";
+      const addSection = (heading, items) => {
+        if (!items || items.length === 0) return;
+        const h = document.createElement("div");
+        h.style.cssText = "color:var(--primary-dark); font-weight:900; margin-bottom:4px;";
+        h.textContent = heading;
+        body.appendChild(h);
+        items.forEach((line) => {
+          const row = document.createElement("div");
+          row.textContent = line;
+          body.appendChild(row);
+        });
+      };
+      addSection("📦 تنبيهات المخزون:", stockIssues);
+      if (stockIssues.length > 0 && priceIssues.length > 0) {
+        const sep = document.createElement("div");
+        sep.style.cssText = "height:1px; background:var(--border-light); margin:8px 0;";
+        body.appendChild(sep);
+      }
+      addSection("💰 تحديثات الأسعار:", priceIssues);
+      modal.classList.add("open");
+      syncBodyScrollLock();
+    }
+
+    function closeLiveSyncAlertModal() {
+      const modal = document.getElementById("liveSyncAlertModal");
+      if (modal) modal.classList.remove("open");
+      syncBodyScrollLock();
+    }
+
+    async function verifyLiveSessionBeforeOrder() {
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      if (!scriptUrl) return true;
+      const saved = getSavedAuthSession();
+      const profile = getCustomerProfile();
+      const phone = (saved?.phone || profile.phone || "").trim();
+      const code = (saved?.code || profile.code || "").trim();
+      if (!phone && !code) return true;
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "check_status", phone, code })
+        });
+        const data = await res.json();
+        if (data && (data.banned === true || data.status === "blocked")) {
+          showBanGateOverlay(data.message || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
+          return false;
+        }
+        return true;
+      } catch (_) {
+        return true;
+      }
+    }
+
+    async function confirmAndDispatchOrder() {
       const built = pendingOrderPayload || buildOrderMessage();
       if (!built) {
         closeOrderPrepareConfirmModal(true);
+        return;
+      }
+
+      const proceedBtn = document.getElementById("confirmSendPrepareBtn");
+      const prevBtnText = proceedBtn ? proceedBtn.textContent : "";
+      if (proceedBtn) {
+        proceedBtn.disabled = true;
+        proceedBtn.textContent = "جاري التحقق من الحساب...";
+      }
+
+      const isSessionValid = await verifyLiveSessionBeforeOrder();
+      if (!isSessionValid) {
+        if (proceedBtn) {
+          proceedBtn.disabled = false;
+          proceedBtn.textContent = prevBtnText || "نعم، إرسال للتجهيز";
+        }
+        return;
+      }
+
+      if (proceedBtn) {
+        proceedBtn.textContent = "جاري التحقق من الأسعار والمخزون...";
+      }
+      try {
+        await loadProducts();
+      } catch (_) {}
+
+      const stockIssues = [];
+      const priceIssues = [];
+      (built.items || []).forEach((it) => {
+        if (isOfferCartItem(it)) return;
+        const prod = allProducts.find((p) => String(p.id) === String(it.id));
+        if (!prod || prod.available === false) {
+          stockIssues.push(`• ${it.name}: نفذت الكمية حالياً`);
+          return;
+        }
+        const factor = getUnitFactorInStock(prod, it.unit);
+        const neededUnits = (Number(it.qty) || 0) * factor;
+        if (prod.stockQty !== null && prod.stockQty !== undefined && neededUnits > prod.stockQty) {
+          const maxAllowed = Math.floor(prod.stockQty / factor);
+          stockIssues.push(`• ${it.name}: المتاح حالياً ${maxAllowed} (${cleanUnitLabel(it.unitLabel) || "قطعة"}) فقط`);
+        } else {
+          const latestPrice = getUnitPriceValue(prod, it.unit);
+          if (latestPrice > 0 && Number(latestPrice) !== Number(it.price)) {
+            priceIssues.push(`• ${it.name} (${cleanUnitLabel(it.unitLabel) || "قطعة"}): تغيّر السعر إلى ${formatPrice(latestPrice)} ج`);
+          }
+        }
+      });
+
+      if (proceedBtn) {
+        proceedBtn.disabled = false;
+        proceedBtn.textContent = prevBtnText || "نعم، إرسال للتجهيز";
+      }
+
+      if (stockIssues.length > 0 || priceIssues.length > 0) {
+        syncCartWithLatestProducts();
+        closeOrderPrepareConfirmModal(true);
+        if (document.getElementById("cartModal")?.classList.contains("open")) renderCartItems();
+        safeRenderAll();
+        showLiveSyncAlertModal(stockIssues, priceIssues);
         return;
       }
 
@@ -3385,8 +3952,13 @@
       clearCartAndSelectionsAfterOrder();
       closeCartModal(false);
       syncBodyScrollLock();
+      popOverlayHistoryStateIfNeeded(true);
       showOrderConfirmToast(built.total, built.orderTypeLabel, built.orderRef);
-      window.open(`https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(built.text)}`, "_blank", "noopener,noreferrer");
+      const waUrl = `https://wa.me/${CONFIG.WHATSAPP_NUMBER}?text=${encodeURIComponent(built.text)}`;
+      const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (!win) {
+        window.location.href = waUrl;
+      }
     }
 
     function showOrderConfirmToast(totalAmount, orderTypeText, orderRef = "") {
@@ -3464,6 +4036,11 @@
         syncBodyScrollLock();
         return true;
       }
+      if (document.getElementById("offersModal")?.classList.contains("open")) {
+        document.getElementById("offersModal").classList.remove("open");
+        syncBodyScrollLock();
+        return true;
+      }
       if (document.getElementById("pastOrdersModal")?.classList.contains("open")) {
         document.getElementById("pastOrdersModal").classList.remove("open");
         syncBodyScrollLock();
@@ -3506,6 +4083,8 @@
         document.getElementById("orderPrepareConfirmModal")?.classList.contains("open") ||
         document.getElementById("cartModal")?.classList.contains("open") ||
         document.getElementById("profileModal")?.classList.contains("open") ||
+        document.getElementById("offersModal")?.classList.contains("open") ||
+        document.getElementById("liveSyncAlertModal")?.classList.contains("open") ||
         document.getElementById("pastOrdersModal")?.classList.contains("open") ||
         document.getElementById("settingsModal")?.classList.contains("open") ||
         document.getElementById("sideDrawerOverlay")?.classList.contains("open")
@@ -3812,7 +4391,7 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js?v=7").catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=8").catch(() => {});
       });
     }
 
@@ -3921,6 +4500,7 @@
     }
 
     async function loadProducts() {
+      lastProductsFetchAt = Date.now();
       const cached = loadCachedProducts();
       allProducts = cached ? [...cached] : [...FALLBACK_PRODUCTS];
       safeRenderAll();
@@ -4365,6 +4945,8 @@
       if (linesEl) linesEl.textContent = `${items.length} صنف`;
       if (unitsEl) unitsEl.textContent = breakdown.text;
       if (btnTotalEl) btnTotalEl.textContent = `• ${formattedTotal}`;
+      const bottomClearBtn = document.getElementById("bottomClearCartBtn");
+      if (bottomClearBtn) bottomClearBtn.disabled = items.length === 0;
       syncCartActionButtonsState();
     }
 
@@ -5137,7 +5719,13 @@
       checkWholesaleBanStatusNow();
       banPollTimer = setInterval(checkWholesaleBanStatusNow, CONFIG.BAN_POLL_MS || 10000);
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden) checkWholesaleBanStatusNow();
+        if (!document.hidden) {
+          checkWholesaleBanStatusNow();
+          if (isWholesaleUnlocked() && Date.now() - lastProductsFetchAt > 60000) {
+            loadProducts();
+            loadOffersFromSheet();
+          }
+        }
       });
     }
 
@@ -5319,7 +5907,24 @@
       }
     }
 
+    function confirmLogoutSession() {
+      closeSideDrawer(false);
+      openConfirmDialog({
+        icon: "🔒",
+        title: "هل تريد تسجيل الخروج؟",
+        sub: "ستحتاج لإدخال رقم الهاتف وكود التفعيل عند الدخول مرة أخرى.",
+        cancelText: "إلغاء",
+        proceedText: "نعم، تسجيل الخروج",
+        danger: true,
+        onProceed: () => {
+          closeOrderPrepareConfirmModal(true);
+          lockWholesaleSession();
+        }
+      });
+    }
+
     function lockWholesaleSession() {
+      document.getElementById("offersModal")?.classList.remove("open");
       revokeLegacyRegistrations();
       localStorage.removeItem(WHOLESALE_SESSION_KEY);
       setRegisteredBannerVisible(false);
@@ -5351,6 +5956,7 @@
         updatePastOrdersBadge();
         loadCustomerData();
         loadProducts();
+        loadOffersFromSheet();
         startHeaderSlider();
         if (!isWholesaleUnlocked()) {
           const profile = getCustomerProfile();
