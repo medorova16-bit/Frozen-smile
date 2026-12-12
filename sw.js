@@ -1,4 +1,4 @@
-const CACHE_NAME = "frozen-smile-wholesale-v2";
+const CACHE_NAME = "frozen-smile-wholesale-v3";
 
 const CORE_ASSETS = [
   "./",
@@ -11,7 +11,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(CORE_ASSETS))
+      .then((cache) => Promise.allSettled(CORE_ASSETS.map((u) => cache.add(u))))
       .then(() => self.skipWaiting())
   );
 });
@@ -37,19 +37,30 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(req.url);
 
-  if (url.hostname.includes("docs.google.com") || url.searchParams.has("t") || url.searchParams.has("_t")) {
+  if (
+    url.hostname.includes("docs.google.com") ||
+    url.hostname.includes("script.google.com") ||
+    url.searchParams.has("t") ||
+    url.searchParams.has("_t")
+  ) {
     return;
   }
 
   if (req.mode === "navigate" || url.pathname.endsWith(".html")) {
     event.respondWith(
-      fetch(req, { cache: "no-store" })
+      fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          }
           return res;
         })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
+        .catch(() =>
+          caches
+            .match("./index.html")
+            .then((cached) => cached || caches.match("./"))
+        )
     );
     return;
   }
