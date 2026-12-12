@@ -1340,7 +1340,7 @@
       flex-direction: column;
       gap: 12px;
       text-align: center;
-      animation: popInDialog 0.18s ease-out;
+      /* instant render without flicker */
     }
 
     .confirm-dialog-card.danger-theme .confirm-dialog-icon {
@@ -3692,13 +3692,7 @@
 
       const imgEl = document.getElementById("confirmAddProductImg");
       if (imgEl) {
-        const candidates = buildImageCandidates(product.id, product.image);
-        let cIdx = 0;
-        imgEl.src = candidates[cIdx++];
-        imgEl.onerror = function () {
-          if (cIdx < candidates.length) this.src = candidates[cIdx++];
-          else { this.onerror = null; this.src = "./111.jpeg"; }
-        };
+        attachProductImageWithFallback(imgEl, product.id, product.image);
       }
 
       const syncStepperUI = () => {
@@ -3760,7 +3754,7 @@
         const unitBadge = it.unitLabel ? cleanUnitLabel(it.unitLabel) : "قطعة";
         return `
           <div class="prepare-item-row">
-            <img class="prepare-item-thumb" src="${escapeHtml(imgUrl)}" alt="${escapeHtml(it.name)}" onerror="this.src='./111.jpeg';this.onerror=null;" />
+            <img class="prepare-item-thumb" width="40" height="40" decoding="async" data-pid="${escapeHtml(it.id)}" data-pimg="${escapeHtml(imgUrl)}" alt="${escapeHtml(it.name)}" />
             <div class="prepare-item-info">
               <div class="prepare-item-name">${escapeHtml(it.name)}</div>
               <div class="prepare-item-meta">${escapeHtml(unitBadge)} • الكمية: ${it.qty} × ${formatPrice(it.price)} ج</div>
@@ -3789,6 +3783,14 @@
         proceedText: "نعم، إرسال للتجهيز",
         danger: false,
         onProceed: () => confirmAndDispatchOrder()
+      });
+
+      document.querySelectorAll("#prepareAllItemsList .prepare-item-thumb").forEach((thumbEl) => {
+        attachProductImageWithFallback(
+          thumbEl,
+          thumbEl.getAttribute("data-pid"),
+          thumbEl.getAttribute("data-pimg")
+        );
       });
     }
 
@@ -4608,6 +4610,33 @@
       return unit === "carton" ? product.cartonPrice : product.unitPrice;
     }
 
+    const RESOLVED_IMAGE_URL_CACHE = Object.create(null);
+
+    function attachProductImageWithFallback(imgEl, productId, rawImageUrl) {
+      if (!imgEl) return;
+      const key = String(productId || "").trim();
+      const baseCandidates = buildImageCandidates(productId, rawImageUrl);
+      const cached = key ? RESOLVED_IMAGE_URL_CACHE[key] : "";
+      const candidates = cached
+        ? [cached, ...baseCandidates.filter((u) => u !== cached)]
+        : baseCandidates;
+      let idx = 0;
+      imgEl.onload = function () {
+        if (key && (this.currentSrc || this.src)) {
+          RESOLVED_IMAGE_URL_CACHE[key] = this.currentSrc || this.src;
+        }
+      };
+      imgEl.onerror = function () {
+        if (idx < candidates.length) {
+          this.src = candidates[idx++];
+          return;
+        }
+        this.onerror = null;
+        this.src = "./111.jpeg";
+      };
+      imgEl.src = candidates[idx++] || "./111.jpeg";
+    }
+
     function getCartKey(productId, unit) {
       return `${productId}__${unit}`;
     }
@@ -4713,17 +4742,7 @@
         img.decoding = "async";
         img.alt = p.name;
 
-        const uniqueCandidates = buildImageCandidates(p.id, p.image);
-        let fallbackIdx = 0;
-        img.src = uniqueCandidates[fallbackIdx++];
-        img.onerror = function () {
-          if (fallbackIdx < uniqueCandidates.length) {
-            this.src = uniqueCandidates[fallbackIdx++];
-            return;
-          }
-          this.onerror = null;
-          this.src = "./111.jpeg";
-        };
+        attachProductImageWithFallback(img, p.id, p.image);
         imgWrap.appendChild(img);
 
         const info = document.createElement("div");
@@ -5022,13 +5041,7 @@
         const thumb = document.createElement("img");
         thumb.className = "cart-item-thumb";
         thumb.alt = item.name;
-        const uniqueCandidates = buildImageCandidates(item.id, resolveCartItemImageUrl(item));
-        let cIdx = 0;
-        thumb.src = uniqueCandidates[cIdx++];
-        thumb.onerror = function () {
-          if (cIdx < uniqueCandidates.length) this.src = uniqueCandidates[cIdx++];
-          else { this.onerror = null; this.src = "./111.jpeg"; }
-        };
+        attachProductImageWithFallback(thumb, item.id, resolveCartItemImageUrl(item));
         rightCol.appendChild(thumb);
 
         const mainCol = document.createElement("div");
