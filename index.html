@@ -1010,7 +1010,7 @@
       overflow: hidden;
       background: var(--footer-bg);
       cursor: pointer;
-      display: none;
+      display: block;
       box-shadow: 0 10px 24px rgba(4, 29, 41, 0.32);
       transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
@@ -2678,21 +2678,13 @@
   </header>
 
   <div class="container">
-    <div class="marquee-strip" aria-label="شريط الإعلانات المتحرك">
-      <div class="marquee-track">
-        <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
-        <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
-        <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
-        <span class="marquee-text">كل اللي تحتاجه في مكان واحد . مجمدات .صوصات . عيش توست .عيش تورتيلا .عيش سوري .عيش كريب .عيش برجر</span>
-      </div>
-    </div>
-
-    <button type="button" class="offers-image-banner" id="offersBannerBtn" onclick="openOffersModal()" aria-label="العروض الخاصة">
+    <button type="button" class="offers-image-banner" id="offersBannerBtn" onclick="openOffersModal()" aria-label="ادخل شوف عرض اليوم">
       <img
         id="offersBannerImg"
-        src="./offers-banner.png"
-        alt="العروض الخاصة"
+        src="./Daily-offer-banner.jpeg"
+        alt="ادخل شوف عرض اليوم"
         class="offers-banner-full-img"
+        onerror="this.src='./offers-banner.png'; this.onerror=function(){this.src='./111.jpeg'; this.onerror=null;};"
       />
     </button>
 
@@ -3103,10 +3095,8 @@
     }
 
     function updateOffersBannerUI() {
-      const banner = document.getElementById("offersBannerBtn");
       const badgeEl = document.getElementById("offersModalCountBadge");
       if (badgeEl) badgeEl.textContent = String(allOffers.length);
-      if (banner) banner.style.display = allOffers.length > 0 ? "block" : "none";
     }
 
     async function loadOffersFromSheet() {
