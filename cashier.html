@@ -271,13 +271,13 @@
 
     .avail-btn:disabled { opacity: 0.5; cursor: wait; }
     .price-edit-btn {
-      padding: 2px 8px;
+      padding: 1px 8px;
       border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.12);
-      color: #fff;
+      font-size: 10.5px;
+      font-weight: 900;
+      border: 1px solid var(--border);
+      background: var(--soft-bg);
+      color: var(--primary-dark);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -563,24 +563,20 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="editPriceModal">
+  <div id="editPriceOverlay" class="overlay hidden">
     <div class="modal-card">
-      <h2 id="editPriceTitle">✏️ تعديل السعر</h2>
-      <p id="editPriceSub" style="font-size:12px;opacity:.85;margin-bottom:8px;"></p>
-      <div class="form-grid">
-        <div class="form-row">
-          <label class="field-label" id="editPriceLabel">السعر (جنيه)</label>
-          <input id="editPriceInput" class="field-input" type="number" min="0" step="any" placeholder="السعر الجديد" />
-        </div>
-        <div class="form-row" id="editCartonPriceRow" style="display:none;">
-          <label class="field-label">سعر الكرتونة (جنيه)</label>
-          <input id="editCartonPriceInput" class="field-input" type="number" min="0" step="any" placeholder="سعر الكرتونة (اختياري)" />
-        </div>
+      <div class="setup-title" id="editPriceTitle">✏️ تعديل السعر</div>
+      <div id="editPriceSub" style="font-size:12px;font-weight:800;color:var(--muted);"></div>
+      <div>
+        <label class="field-label" id="editPriceLabel" for="editPriceInput">السعر (جنيه)</label>
+        <input id="editPriceInput" class="field-input" type="number" min="0" step="any" placeholder="السعر الجديد" />
       </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-secondary" onclick="closeEditPriceModal()">إلغاء</button>
-        <button type="button" class="btn-primary" id="saveEditPriceBtn" onclick="saveEditedPrice()">حفظ السعر</button>
+      <div id="editCartonPriceRow" class="hidden">
+        <label class="field-label" for="editCartonPriceInput">سعر الكرتونة (جنيه)</label>
+        <input id="editCartonPriceInput" class="field-input" type="number" min="0" step="any" placeholder="سعر الكرتونة (اختياري)" />
       </div>
+      <button type="button" class="primary-btn" id="saveEditPriceBtn" onclick="saveEditedPrice()">حفظ السعر</button>
+      <button type="button" class="secondary-btn" onclick="closeEditPriceModal()">إلغاء</button>
     </div>
   </div>
 
@@ -794,18 +790,18 @@
       const cartonRow = document.getElementById("editCartonPriceRow");
       const cartonInput = document.getElementById("editCartonPriceInput");
       if (activeSection === "wholesale") {
-        cartonRow.style.display = "block";
+        cartonRow.classList.remove("hidden");
         cartonInput.value = prod.cartonPrice > 0 ? prod.cartonPrice : "";
       } else {
-        cartonRow.style.display = "none";
+        cartonRow.classList.add("hidden");
         cartonInput.value = "";
       }
-      document.getElementById("editPriceModal").classList.add("open");
+      document.getElementById("editPriceOverlay").classList.remove("hidden");
     }
 
     function closeEditPriceModal() {
       editingPriceProd = null;
-      document.getElementById("editPriceModal").classList.remove("open");
+      document.getElementById("editPriceOverlay").classList.add("hidden");
     }
 
     async function saveEditedPrice() {
