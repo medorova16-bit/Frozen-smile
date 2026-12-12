@@ -2982,7 +2982,7 @@
       OFFERS_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/1hhjvkiU1Q5fN8_4Kj_FrX5ecyUxoOniCF33X-HcFXkQ/gviz/tq?tqx=out:csv&sheet=%D8%A7%D9%84%D8%B9%D8%B1%D9%88%D8%B6",
       AUTH_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyx5hAc_0-m5nF0kL7ImxpgAUlSiuAJd--JaR6bJRkp5D4N9qo7qrnI27Ykp5y5pw8c0w/exec",
       SINGLE_DEVICE_PER_CODE: true,
-      BAN_POLL_MS: 10000,
+      BAN_POLL_MS: 300000,
       WHATSAPP_NUMBER: "201065759613",
       SUPPORT_WHATSAPP_NUMBER: "201288336007",
       IMAGES_FOLDER: "images/",
@@ -3849,27 +3849,48 @@
     }
 
     async function verifyLiveSessionBeforeOrder() {
-      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
-      if (!scriptUrl) return true;
       const saved = getSavedAuthSession();
       const profile = getCustomerProfile();
       const phone = (saved?.phone || profile.phone || "").trim();
       const code = (saved?.code || profile.code || "").trim();
-      if (!phone && !code) return true;
+      const name = (profile.name || "").trim();
+      if (!saved || saved.unlocked !== true || !phone || !code) {
+        closeOrderPrepareConfirmModal(true);
+        lockWholesaleSession();
+        showAuthStatus("انتهت صلاحية الجلسة، برجاء تسجيل الدخول مرة أخرى.", false);
+        return false;
+      }
+      const scriptUrl = (CONFIG.AUTH_SCRIPT_URL || "").trim();
+      if (!scriptUrl) return true;
       try {
         const res = await fetch(scriptUrl, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({ action: "check_status", phone, code })
+          body: JSON.stringify({
+            action: "verify_and_bind",
+            code,
+            deviceId: saved.device || getDeviceId(),
+            browserFingerprint: getBrowserFingerprint(),
+            browserInfo: navigator.userAgent || "",
+            name,
+            phone
+          })
         });
         const data = await res.json();
         if (data && (data.banned === true || data.status === "blocked")) {
           showBanGateOverlay(data.message || "تم حظرك من استخدام التطبيق برجاء مراجعه الاداره");
           return false;
         }
+        if (!data || data.ok !== true) {
+          closeOrderPrepareConfirmModal(true);
+          lockWholesaleSession();
+          showAuthStatus((data && data.message) || "تم إلغاء أو حذف الحساب، برجاء إعادة التسجيل.", false);
+          return false;
+        }
         return true;
       } catch (_) {
-        return true;
+        showAppToast("تعذر التحقق من صلاحية الحساب، تأكد من الاتصال بالإنترنت وحاول مرة أخرى.", "error", 3000);
+        return false;
       }
     }
 
@@ -5737,7 +5758,7 @@
     function startWholesaleBanWatcher() {
       if (banPollTimer) clearInterval(banPollTimer);
       checkWholesaleBanStatusNow();
-      banPollTimer = setInterval(checkWholesaleBanStatusNow, CONFIG.BAN_POLL_MS || 10000);
+      banPollTimer = setInterval(checkWholesaleBanStatusNow, CONFIG.BAN_POLL_MS || 300000);
       document.addEventListener("visibilitychange", () => {
         if (!document.hidden) {
           checkWholesaleBanStatusNow();
