@@ -4089,7 +4089,9 @@
     })();
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./cashier-sw.js?v=2", { scope: "./cashier.html" }).catch(() => {});
+      navigator.serviceWorker.register("./cashier-sw.js?v=3", { scope: "./cashier.html" })
+        .then((reg) => { try { reg.update(); } catch (_) {} })
+        .catch(() => {});
     }
   </script>
 </body>
