@@ -1146,7 +1146,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysTScLmAg_SUAlANNw0it8jPHDCixGEHVfYQ_IYtVZtACwyMW_iWcr1aFssyz2MoaGMg/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
 
     let config = loadCfg();
@@ -1173,7 +1173,8 @@
         if (cfg && (
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzyWo5EMpOT2wVZv4XiXjq02DGfz_LOSyq9EZ3uJyMHMYDg7WlDtUKpfqBpERh3ag1P/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbwqcG3s-Js74rOxJkJjp5gUohpDYkKIVoD8r9ma99zEkaykHOkmZURrNgwcYnAPN5p-/exec" ||
-          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec"
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec" ||
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec"
         )) {
           cfg.scriptUrl = DEFAULT_SCRIPT_URL;
           localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
