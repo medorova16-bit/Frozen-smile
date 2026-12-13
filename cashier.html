@@ -585,17 +585,57 @@
 
     .acc-stat-label { font-size: 13.5px; font-weight: 800; color: var(--text); }
     .acc-stat-val { font-size: 17px; font-weight: 900; color: var(--primary); }
+    .acc-overview-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      margin-bottom: 12px;
+    }
+    .acc-overview-label { font-size: 14px; font-weight: 800; color: #1e293b; text-align: right; }
+    .acc-overview-val { font-size: 21px; font-weight: 900; color: #3b5978; text-align: center; letter-spacing: 0.2px; }
 
+    .acc-agg-sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--primary-dark);
+      padding: 8px 12px 0;
+      margin: -12px -14px 12px;
+    }
+    .acc-agg-sub-tab {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 6px 10px 9px;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      text-align: center;
+    }
+    .acc-agg-sub-tab.active {
+      color: #ffffff;
+      border-bottom-color: #ffffff;
+    }
     .acc-period-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 12px;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 14px rgba(15, 23, 42, 0.06);
     }
 
     .acc-period-select {
@@ -833,11 +873,546 @@
     }
     .report-kpi-val { font-size: 17px; font-weight: 900; color: var(--primary-dark); }
     .report-kpi-lbl { font-size: 11px; font-weight: 800; color: var(--muted); }
+
+    /* ===== Warehouse Table (Screenshot 1000453591) ===== */
+    .wh-table-wrap {
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      margin-bottom: 76px;
+    }
+    .wh-table-head {
+      display: grid;
+      grid-template-columns: 1fr 78px 82px;
+      background: #3b5978;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 11px 12px;
+      align-items: center;
+    }
+    .wh-sort-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+    }
+    .wh-sort-btn.center { justify-content: center; width: 100%; }
+    .wh-row {
+      display: grid;
+      grid-template-columns: 1fr 78px 82px;
+      padding: 13px 12px;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .wh-row:nth-child(even) { background: #f8fafc; }
+    .wh-row:nth-child(odd) { background: #ffffff; }
+    .wh-row:active { background: #f1f5f9; }
+    .wh-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .wh-unavail-dot {
+      font-size: 10px;
+      font-weight: 800;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .wh-qty {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .wh-qty.zero { color: #dc2626; }
+    .wh-price {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .wh-fab {
+      position: fixed;
+      bottom: 24px;
+      left: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #3b5978;
+      color: #ffffff;
+      border: none;
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(59, 89, 120, 0.42);
+      cursor: pointer;
+      z-index: 45;
+    }
+    .wh-fab:active { transform: scale(0.93); }
+
+    /* ===== Product Detail View (Screenshot 1000453664) ===== */
+    .pd-wrap {
+      padding-bottom: 120px;
+    }
+    .pd-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+      margin: 12px 0 6px;
+    }
+    .pd-sub-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .pd-card {
+      background: #f1f5f9;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+    }
+    .pd-card-head {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      background: #3b5978;
+      color: #ffffff;
+      padding: 11px 8px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .pd-card-vals {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      padding: 16px 8px;
+      text-align: center;
+      align-items: center;
+      background: #ffffff;
+    }
+    .pd-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0f172a;
+    }
+    .pd-val.stock { color: #dc2626; }
+    .pd-total-bar {
+      position: fixed;
+      bottom: 62px;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 44;
+    }
+    .pd-total-label {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .pd-total-pill {
+      border: 1.5px solid #3b5978;
+      border-radius: 999px;
+      padding: 4px 20px;
+      font-size: 16px;
+      font-weight: 900;
+      color: #dc2626;
+      background: #ffffff;
+    }
+    .pd-bottom-actions {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 62px;
+      background: #3b5978;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      z-index: 45;
+    }
+    .pd-act-btn {
+      background: none;
+      border: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .pd-act-btn:active { background: rgba(255, 255, 255, 0.12); }
+
+    /* ===== POS Invoice View (Screenshots 1000453668 & 1000453666) ===== */
+    .pos-add-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 6px;
+      display: block;
+    }
+    .pos-add-wrap {
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .pos-add-box {
+      display: flex;
+      align-items: stretch;
+      border: 1.5px solid #3b5978;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+    .pos-add-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      background: transparent;
+    }
+    .pos-add-btn {
+      background: #3b5978;
+      color: #ffffff;
+      border: none;
+      padding: 0 22px;
+      font-size: 14.5px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pos-add-btn:active { background: #2d4660; }
+    .pos-suggest-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+      max-height: 240px;
+      overflow-y: auto;
+      z-index: 60;
+    }
+    .pos-suggest-item {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .pos-suggest-item:last-child { border-bottom: none; }
+    .pos-suggest-item:active, .pos-suggest-item:hover { background: #f8fafc; }
+    .pos-inv-wrap {
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      margin-bottom: 130px;
+    }
+    .pos-inv-head {
+      display: grid;
+      grid-template-columns: 1fr 104px 68px;
+      background: #3b5978;
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .pos-inv-head div:first-child { text-align: right; }
+    .pos-inv-row {
+      display: grid;
+      grid-template-columns: 1fr 104px 68px;
+      padding: 10px 12px;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .pos-inv-row:nth-child(even) { background: #f8fafc; }
+    .pos-inv-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pos-inv-del {
+      border: none;
+      background: #fee2e2;
+      color: #b91c1c;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .pos-inv-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .pos-step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+    }
+    .pos-step-input {
+      width: 38px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 2px;
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .pos-inv-price {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    /* ===== Reports & Report Detail View ===== */
+    .rep-item-row {
+      width: 100%;
+      border: none;
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+      padding: 13px 16px;
+      text-align: right;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .rep-item-row:active { background: #f8fafc; }
+    .rep-item-muted { color: var(--muted); font-size: 12px; font-weight: 700; padding: 10px 16px; border-top: 1px solid var(--border); }
+
+    .rep-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .rep-pdf-btn {
+      border: 1.5px solid var(--primary);
+      background: #ffffff;
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .rep-search-wrap {
+      margin-bottom: 10px;
+    }
+    .rep-search-lbl {
+      display: block;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      text-align: right;
+    }
+    .rep-search-input, .rep-filter-select {
+      width: 100%;
+      border: 1.5px solid var(--primary);
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: #ffffff;
+      color: var(--text);
+      outline: none;
+    }
+    .rep-table-card {
+      background: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    }
+    .rep-table-head {
+      background: var(--primary-dark);
+      color: #ffffff;
+      padding: 10px 14px;
+      display: grid;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      align-items: center;
+    }
+    .rep-row {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      background: #ffffff;
+    }
+    .rep-row:nth-child(even) { background: #f8fafc; }
+    .rep-row-main {
+      display: grid;
+      gap: 8px;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .rep-row-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .rep-red-total {
+      color: #991b1b;
+      font-size: 14px;
+      font-weight: 900;
+      direction: rtl;
+    }
+    .rep-bottom-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 42;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.08);
+    }
+    .rep-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .rep-summary-extra {
+      padding: 0 16px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      border-top: 1px dashed var(--border);
+      padding-top: 8px;
+    }
+    .rep-period-inline {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: #ffffff;
+    }
+    @media print {
+      .app-header, .rep-top-bar, .rep-search-wrap, .rep-period-inline, #toast { display: none !important; }
+      .rep-bottom-wrap { position: static !important; box-shadow: none !important; margin-top: 12px; }
+    }
   </style>
 </head>
 <body>
 
-  <div id="toast" class="toast"></div>
+  <div id="quickAddQtyOverlay" class="overlay hidden" style="z-index:130;" onclick="if(event.target===this) closeQuickAddQtyModal()">
+  <div class="modal-card" style="max-width:340px;">
+    <h3 id="quickAddQtyTitle" style="margin:0 0 10px;font-size:16px;font-weight:900;color:#0f172a;">➕ إضافة كمية للمخزن</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label style="font-size:12px;font-weight:800;color:#475569;">الكمية المضافة</label>
+        <input id="quickAddQtyInput" type="number" min="0.1" step="any" placeholder="مثلاً: 10" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:800;" />
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:800;color:#475569;">سعر الشراء / التكلفة (اختياري)</label>
+        <input id="quickAddCostInput" type="number" min="0" step="any" placeholder="اتركه كما هو أو عدله" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:800;" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" id="quickAddQtySaveBtn" class="btn btn-primary" style="flex:1;" onclick="submitQuickAddQty()">حفظ الكمية</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeQuickAddQtyModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="deleteProdConfirmOverlay" class="overlay hidden" style="z-index:135;" onclick="if(event.target===this) closeDeleteProdConfirm()">
+  <div class="modal-card" style="max-width:340px;text-align:center;">
+    <div style="font-size:34px;margin-bottom:6px;">🗑️</div>
+    <h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#b91c1c;">حذف المنتج؟</h3>
+    <p id="deleteProdConfirmMsg" style="margin:0 0 16px;font-size:13px;font-weight:700;color:#475569;">هل أنت متأكد من حذف هذا الصنف نهائياً من الشيت؟</p>
+    <div style="display:flex;gap:10px;">
+      <button type="button" id="confirmDeleteProdBtn" class="btn btn-primary" style="flex:1;background:#dc2626;" onclick="confirmDeleteProduct()">نعم، حذف</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeDeleteProdConfirm()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="exitConfirmOverlay" class="overlay hidden" style="z-index:150;" onclick="if(event.target===this) closeExitConfirmModal()">
+  <div class="modal-card" style="max-width:340px;text-align:center;">
+    <div style="font-size:36px;margin-bottom:6px;">🚪</div>
+    <h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#4c0519;">هل تريد الخروج؟</h3>
+    <p style="margin:0 0 16px;font-size:13px;font-weight:700;color:#64748b;">هل أنت متأكد أنك تريد إغلاق تطبيق الكاشير؟</p>
+    <div style="display:flex;gap:10px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeExitConfirmModal()">البقاء</button>
+      <button type="button" class="btn btn-outline" style="flex:1;color:#b91c1c;border-color:#fecaca;" onclick="confirmAppExit()">نعم، خروج</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
 
   <!-- ===== Side Drawer (☰) ===== -->
   <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
@@ -1061,7 +1636,7 @@
         <button type="button" id="headerMenuBtn" class="menu-btn" onclick="openDrawer()" title="القائمة">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
-        <button type="button" id="headerBackBtn" class="back-btn hidden" onclick="goHome()" title="رجوع">
+        <button type="button" id="headerBackBtn" class="back-btn hidden" onclick="goBackFromHeader()" title="رجوع">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </button>
         <div class="app-title" id="headerTitle">Cashier • FROZEN SMILE</div>
@@ -1122,17 +1697,69 @@
 
   <!-- ===== VIEW 2: POS & Warehouse List View ===== -->
   <section id="listView" class="container hidden">
-    <div class="sub-toolbar">
+    <div id="warehouseToolbar" class="sub-toolbar">
       <div style="display:flex;gap:8px;">
-        <input id="searchInput" class="search-input" type="text" placeholder="ادخل اسم الصنف أو الكود..." oninput="renderList()" />
+        <input id="searchInput" class="search-input" type="text" placeholder="ادخل اسم المنتج..." oninput="renderList()" />
         <button type="button" id="warehouseAddBtn" class="secondary-btn hidden" style="white-space:nowrap;background:var(--primary);color:#fff;border-color:var(--primary);" onclick="openAddProductModal()">➕ صنف</button>
       </div>
       <div id="catsBar" class="cats-bar"></div>
     </div>
+
+    <div id="posToolbar" class="hidden">
+      <label class="pos-add-label">اضف منتج</label>
+      <div class="pos-add-wrap">
+        <div class="pos-add-box">
+          <input id="posSearchInput" class="pos-add-input" type="text" placeholder="ادخل اسم منتج بالفاتورة" oninput="renderPosSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault();addFirstPosMatch();}" />
+          <button type="button" class="pos-add-btn" onclick="addFirstPosMatch()">اضف</button>
+        </div>
+        <div id="posSuggestList" class="pos-suggest-list hidden"></div>
+      </div>
+    </div>
+
     <div id="productsGrid" class="products-grid">
       <div class="empty-msg">جاري تحميل الأصناف...</div>
     </div>
   </section>
+
+  <!-- ===== VIEW 4: Product Details View ===== -->
+  <section id="productDetailView" class="container pd-wrap hidden">
+    <div id="pdNameTitle" class="pd-title">اسم المنتج</div>
+    <div id="pdMetaRow" class="pd-sub-row"></div>
+    <div class="pd-card">
+      <div class="pd-card-head">
+        <div>رصيد المخزن</div>
+        <div>سعر الشراء</div>
+        <div>سعر البيع</div>
+      </div>
+      <div class="pd-card-vals">
+        <div id="pdStockVal" class="pd-val stock">0</div>
+        <div id="pdCostVal" class="pd-val">0.00</div>
+        <div id="pdPriceVal" class="pd-val">0.00</div>
+      </div>
+    </div>
+    <div id="pdExtraInfo" style="margin-top:12px;text-align:center;font-size:13px;font-weight:700;color:#475569;"></div>
+
+    <div class="pd-total-bar">
+      <div class="pd-total-label">الكمية الاجمالية بالمخزن</div>
+      <div id="pdTotalPill" class="pd-total-pill">0</div>
+    </div>
+    <div class="pd-bottom-actions">
+      <button type="button" class="pd-act-btn" onclick="openDetailEditPrice()">
+        <span style="font-size:17px;">✏️</span>
+        <span>سعر البيع</span>
+      </button>
+      <button type="button" class="pd-act-btn" onclick="openQuickAddQtyModal()">
+        <span style="font-size:18px;">➕</span>
+        <span>أضف كمية</span>
+      </button>
+      <button type="button" class="pd-act-btn" onclick="openDeleteProdConfirm()">
+        <span style="font-size:17px;">🗑️</span>
+        <span>حذف المنتج</span>
+      </button>
+    </div>
+  </section>
+
+  <button type="button" id="warehouseFabAdd" class="wh-fab hidden" onclick="openAddProductModal()" title="إضافة صنف جديد">+</button>
 
   <!-- ===== VIEW 3: Accounting & Reports (Screenshots 4-9 Style) ===== -->
   <section id="accountingView" class="container hidden">
@@ -1144,14 +1771,30 @@
 
     <div id="accSubTabs" class="acc-sub-tabs">
       <button type="button" class="acc-sub-tab active" id="accSubSales" onclick="switchAccSub('sales')">المبيعات</button>
-      <button type="button" class="acc-sub-tab" id="accSubProfit" onclick="switchAccSub('profit')">الأرباح</button>
-      <button type="button" class="acc-sub-tab" id="accSubSupply" onclick="switchAccSub('supply')">المشتريات</button>
-      <button type="button" class="acc-sub-tab" id="accSubTop" onclick="switchAccSub('top')">الأكثر مبيعاً</button>
+      <button type="button" class="acc-sub-tab" id="accSubProfit" onclick="switchAccSub('profit')">الارباح</button>
+      <button type="button" class="acc-sub-tab" id="accSubTop" onclick="switchAccSub('top')">المنتجات الأكثر مبيعاً</button>
+      <button type="button" class="acc-sub-tab" id="accSubTopProfit" onclick="switchAccSub('topProfit')">المنتجات الأكثر ربحاً</button>
+    </div>
+
+    <div id="accAggSubTabs" class="acc-agg-sub-tabs hidden">
+      <button type="button" class="acc-agg-sub-tab active" id="accAggSubSales" onclick="switchAccAggSub('sales')">المبيعات</button>
+      <button type="button" class="acc-agg-sub-tab" id="accAggSubSupply" onclick="switchAccAggSub('supply')">المشتريات</button>
     </div>
 
     <div id="accBody">
       <div class="empty-msg">جاري تحميل بيانات الحسابات...</div>
     </div>
+  </section>
+
+  <!-- ===== VIEW 4: Report Detail View ===== -->
+  <section id="reportDetailView" class="container hidden" style="padding-bottom: 130px;">
+    <div class="rep-top-bar">
+      <div id="repSubTitle" style="font-size:14px;font-weight:900;color:var(--primary-dark);">تقرير</div>
+      <button type="button" class="rep-pdf-btn" onclick="window.print()">pdf</button>
+    </div>
+    <div id="repFilterArea" class="rep-search-wrap"></div>
+    <div id="repTableBody"></div>
+    <div id="repBottomWrap" class="rep-bottom-wrap hidden"></div>
   </section>
 
   <!-- ===== Bottom POS Action Bar ===== -->
@@ -1162,15 +1805,15 @@
         <span id="summaryCount">0 صنف • 0 قطعة</span>
         <span class="summary-big" id="summaryTotal">الإجمالي: 0 ج</span>
       </div>
-      <div style="display:flex;gap:6px;">
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="submit-btn" id="submitBtn" style="background:#3b5978;" onclick="submitStockChange()" disabled>حفظ</button>
         <button type="button" class="clear-btn" onclick="clearSelection()">مسح</button>
-        <button type="button" class="submit-btn" id="submitBtn" onclick="submitStockChange()" disabled>تأكيد البيع والخصم</button>
       </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMSPpx-bd44KB-Yn-UeyCix3mC233hQw16xJjZARU0wtVQIUXivDj5T3Mn1EEXGUXKFg/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
 
     let config = loadCfg();
@@ -1200,7 +1843,8 @@
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbysTScLmAg_SUAlANNw0it8jPHDCixGEHVfYQ_IYtVZtACwyMW_iWcr1aFssyz2MoaGMg/exec" ||
-          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbw65vIDFvFAhzfJN0ibPwm3YURatbEbu-RtVSfCk_3rD5THdzYzcYMxcDxPU2Id3sH9EQ/exec"
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbw65vIDFvFAhzfJN0ibPwm3YURatbEbu-RtVSfCk_3rD5THdzYzcYMxcDxPU2Id3sH9EQ/exec" ||
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec"
         )) {
           cfg.scriptUrl = DEFAULT_SCRIPT_URL;
           localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
@@ -1242,14 +1886,21 @@
         home: "Cashier • FROZEN SMILE",
         pos: mode === "add" ? "فاتورة شراء / توريد" : "فاتورة بيع جديدة",
         warehouse: "مخزن المنتجات",
-        accounting: "إدارة الحسابات"
+        product_detail: "تفاصيل المنتج",
+        accounting: "إدارة الحسابات",
+        report_detail: (typeof REPORT_TITLES !== "undefined" && REPORT_TITLES[activeReportType]) || "التقرير"
       };
       document.getElementById("headerTitle").textContent = titles[activeView] || "Cashier";
 
       document.getElementById("homeView").classList.toggle("hidden", activeView !== "home");
       document.getElementById("listView").classList.toggle("hidden", activeView !== "pos" && activeView !== "warehouse");
+      document.getElementById("warehouseToolbar").classList.toggle("hidden", activeView !== "warehouse");
+      document.getElementById("posToolbar").classList.toggle("hidden", activeView !== "pos");
+      document.getElementById("productDetailView").classList.toggle("hidden", activeView !== "product_detail");
       document.getElementById("accountingView").classList.toggle("hidden", activeView !== "accounting");
-      document.getElementById("warehouseAddBtn").classList.toggle("hidden", activeView !== "warehouse");
+      document.getElementById("reportDetailView").classList.toggle("hidden", activeView !== "report_detail");
+      document.getElementById("warehouseAddBtn").classList.add("hidden");
+      document.getElementById("warehouseFabAdd").classList.toggle("hidden", activeView !== "warehouse");
 
       updateSummary();
     }
@@ -1264,6 +1915,9 @@
       activeView = "pos";
       draftQty = {};
       document.getElementById("searchInput").value = "";
+      const posInp = document.getElementById("posSearchInput");
+      if (posInp) posInp.value = "";
+      document.getElementById("posSuggestList")?.classList.add("hidden");
       selectedCat = "الكل";
       updateHeaderState();
       renderCats();
@@ -1285,11 +1939,15 @@
       openWarehouseView();
     }
 
+    let cachedDashboardBySection = { retail: null, wholesale: null };
+
     function openAccountingView(tabName) {
       activeView = "accounting";
-      accTab = tabName || "overview";
+      const nextTab = tabName || "overview";
+      cachedDashboard = cachedDashboardBySection[activeSection] || null;
       updateHeaderState();
-      fetchDashboardSummary();
+      switchAccTab(nextTab);
+      fetchDashboardSummary(Boolean(cachedDashboard));
     }
 
     function openSettings() {
@@ -1319,12 +1977,22 @@
 
     async function callApi(payload) {
       const url = (config.scriptUrl || DEFAULT_SCRIPT_URL || "").trim();
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ ...payload, pin: config.pin || "" })
-      });
-      return res.json();
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 14000) : null;
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ ...payload, pin: config.pin || "" }),
+          signal: controller ? controller.signal : undefined
+        });
+        return await res.json();
+      } catch (e) {
+        if (e && e.name === "AbortError") throw new Error("انتهت مهلة الاتصال بالسيرفر");
+        throw e;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
     }
 
     function setSection(sec) {
@@ -1456,6 +2124,9 @@
           fetchProducts(false);
         }
         closeEditPriceModal();
+        if (activeView === "product_detail" && detailProduct) {
+          renderProductDetailView();
+        }
         renderList();
         updateSummary();
         showToast("✅ تم تحديث السعر في الشيت", "ok");
@@ -1608,6 +2279,372 @@
       updateSummary();
     }
 
+    let warehouseSortCol = "name";
+    let warehouseSortDir = 1; // 1 asc, -1 desc
+    let detailProduct = null;
+
+    function goBackFromHeader() {
+      if (activeView === "product_detail") {
+        openWarehouseView();
+      } else if (activeView === "report_detail") {
+        openAccountingView("reports");
+      } else {
+        goHome();
+      }
+    }
+
+    function toggleWarehouseSort(col) {
+      if (warehouseSortCol === col) {
+        warehouseSortDir *= -1;
+      } else {
+        warehouseSortCol = col;
+        warehouseSortDir = col === "name" ? 1 : -1;
+      }
+      renderList();
+    }
+
+    function getDisplayPriceForWarehouse(p) {
+      return (activeSection === "wholesale" && Number(p.cartonPrice || 0) > 0)
+        ? Number(p.cartonPrice)
+        : Number(p.price || 0);
+    }
+
+    function renderPosSuggestions() {
+      const input = document.getElementById("posSearchInput");
+      const box = document.getElementById("posSuggestList");
+      if (!input || !box) return;
+      const q = (input.value || "").trim().toLowerCase();
+      if (!q) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const matches = getProducts()
+        .filter((p) => `${p.name} ${p.id}`.toLowerCase().includes(q))
+        .slice(0, 12);
+
+      if (matches.length === 0) {
+        box.innerHTML = '<div class="pos-suggest-item" style="color:#64748b;justify-content:center;">لا توجد أصناف مطابقة</div>';
+        box.classList.remove("hidden");
+        return;
+      }
+
+      box.innerHTML = "";
+      matches.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "pos-suggest-item";
+        row.onclick = () => addProductToPosInvoice(p);
+        const unitP = getDisplayPriceForWarehouse(p);
+        row.innerHTML = `
+          <div style="font-weight:800;font-size:13.5px;color:#0f172a;">${escapeHtml(p.name)}</div>
+          <div style="font-size:12px;font-weight:800;color:#475569;white-space:nowrap;">${unitP} ج • مخزن: ${Number(p.stock || 0)}</div>
+        `;
+        box.appendChild(row);
+      });
+      box.classList.remove("hidden");
+    }
+
+    function addFirstPosMatch() {
+      const input = document.getElementById("posSearchInput");
+      const q = (input?.value || "").trim().toLowerCase();
+      if (!q) {
+        input?.focus();
+        return;
+      }
+      const list = getProducts();
+      const exact = list.find((p) => String(p.name || "").trim().toLowerCase() === q || String(p.id).trim().toLowerCase() === q);
+      const match = exact || list.find((p) => `${p.name} ${p.id}`.toLowerCase().includes(q));
+      if (!match) {
+        showToast("لم يتم العثور على الصنف", "err");
+        return;
+      }
+      addProductToPosInvoice(match);
+    }
+
+    function addProductToPosInvoice(prod) {
+      if (!prod) return;
+      changeQty(prod.id, 1);
+      const input = document.getElementById("posSearchInput");
+      const box = document.getElementById("posSuggestList");
+      if (input) {
+        input.value = "";
+        input.focus();
+      }
+      if (box) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+      }
+    }
+
+    function renderPosInvoiceTable() {
+      const grid = document.getElementById("productsGrid");
+      const list = getProducts();
+      const entries = Object.entries(draftQty).filter(([, q]) => q > 0);
+
+      grid.className = "";
+      if (entries.length === 0) {
+        grid.innerHTML = '<div class="empty-msg">ابحث عن اسم المنتج بالأعلى واضغط <b>اضف</b> لإضافته للفاتورة.</div>';
+        return;
+      }
+
+      const wrap = document.createElement("div");
+      wrap.className = "pos-inv-wrap";
+      const head = document.createElement("div");
+      head.className = "pos-inv-head";
+      head.innerHTML = "<div>المنتج</div><div>الكمية</div><div>السعر</div>";
+      wrap.appendChild(head);
+
+      entries.forEach(([id, qVal]) => {
+        const p = list.find((item) => String(item.id) === String(id));
+        if (!p) return;
+        const unitP = getDisplayPriceForWarehouse(p);
+
+        const row = document.createElement("div");
+        row.className = "pos-inv-row";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "pos-inv-name";
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "pos-inv-del";
+        delBtn.textContent = "✕";
+        delBtn.onclick = () => { delete draftQty[p.id]; renderList(); updateSummary(); };
+        const titleSpan = document.createElement("span");
+        titleSpan.textContent = p.name;
+        nameEl.append(delBtn, titleSpan);
+
+        const stepper = document.createElement("div");
+        stepper.className = "pos-inv-stepper";
+        const plusBtn = document.createElement("button");
+        plusBtn.type = "button";
+        plusBtn.className = "pos-step-btn";
+        plusBtn.textContent = "+";
+        plusBtn.onclick = () => changeQty(p.id, 1);
+
+        const qtyInp = document.createElement("input");
+        qtyInp.type = "number";
+        qtyInp.min = "1";
+        qtyInp.className = "pos-step-input";
+        qtyInp.value = qVal;
+        qtyInp.onchange = (e) => { setExactQty(p.id, e.target.value); renderList(); };
+
+        const minusBtn = document.createElement("button");
+        minusBtn.type = "button";
+        minusBtn.className = "pos-step-btn";
+        minusBtn.textContent = "-";
+        minusBtn.onclick = () => changeQty(p.id, -1);
+
+        stepper.append(plusBtn, qtyInp, minusBtn);
+
+        const priceEl = document.createElement("div");
+        priceEl.className = "pos-inv-price";
+        priceEl.textContent = unitP;
+
+        row.append(nameEl, stepper, priceEl);
+        wrap.appendChild(row);
+      });
+
+      grid.innerHTML = "";
+      grid.appendChild(wrap);
+    }
+
+    function renderWarehouseTable(filtered) {
+      const grid = document.getElementById("productsGrid");
+      const sorted = [...filtered].sort((a, b) => {
+        if (warehouseSortCol === "stock") {
+          return (Number(a.stock || 0) - Number(b.stock || 0)) * warehouseSortDir;
+        }
+        if (warehouseSortCol === "price") {
+          return (getDisplayPriceForWarehouse(a) - getDisplayPriceForWarehouse(b)) * warehouseSortDir;
+        }
+        return String(a.name || "").localeCompare(String(b.name || ""), "ar") * warehouseSortDir;
+      });
+
+      grid.className = "";
+      const wrap = document.createElement("div");
+      wrap.className = "wh-table-wrap";
+
+      const head = document.createElement("div");
+      head.className = "wh-table-head";
+      head.innerHTML = `
+        <button type="button" class="wh-sort-btn" onclick="toggleWarehouseSort('name')">المنتج <span>⇅</span></button>
+        <button type="button" class="wh-sort-btn center" onclick="toggleWarehouseSort('stock')">الكمية <span>⇅</span></button>
+        <button type="button" class="wh-sort-btn center" onclick="toggleWarehouseSort('price')">السعر <span>⇅</span></button>
+      `;
+      wrap.appendChild(head);
+
+      sorted.forEach((p) => {
+        const row = document.createElement("div");
+        row.className = "wh-row";
+        row.onclick = () => openProductDetailView(p);
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "wh-name";
+        nameEl.textContent = p.name;
+        if (!p.available) {
+          const badge = document.createElement("span");
+          badge.className = "wh-unavail-dot";
+          badge.textContent = "غير متاح";
+          nameEl.appendChild(badge);
+        }
+
+        const qtyEl = document.createElement("div");
+        qtyEl.className = "wh-qty" + (Number(p.stock || 0) <= 0 ? " zero" : "");
+        qtyEl.textContent = Number(p.stock || 0);
+
+        const priceEl = document.createElement("div");
+        priceEl.className = "wh-price";
+        priceEl.textContent = getDisplayPriceForWarehouse(p);
+
+        row.append(nameEl, qtyEl, priceEl);
+        wrap.appendChild(row);
+      });
+
+      grid.innerHTML = "";
+      grid.appendChild(wrap);
+    }
+
+    function openProductDetailView(prod) {
+      detailProduct = prod;
+      activeView = "product_detail";
+      updateHeaderState();
+      renderProductDetailView();
+      armCashierBackTrap();
+    }
+
+    function renderProductDetailView() {
+      if (!detailProduct) return;
+      const list = getProducts();
+      const fresh = list.find(x => String(x.id) === String(detailProduct.id) && x.rowIndex === detailProduct.rowIndex) || detailProduct;
+      detailProduct = fresh;
+
+      document.getElementById("pdNameTitle").textContent = fresh.name || "";
+      document.getElementById("pdStockVal").textContent = Number(fresh.stock || 0).toFixed(2).replace(/\.00$/, "");
+      document.getElementById("pdCostVal").textContent = Number(fresh.costPrice || 0).toFixed(2);
+      const sellP = getDisplayPriceForWarehouse(fresh);
+      document.getElementById("pdPriceVal").textContent = Number(sellP || 0).toFixed(2);
+      document.getElementById("pdTotalPill").textContent = Number(fresh.stock || 0).toFixed(2).replace(/\.00$/, "");
+
+      const metaRow = document.getElementById("pdMetaRow");
+      metaRow.innerHTML = `
+        <span class="stock-pill">${escapeHtml(fresh.category || "المتنوعات")}</span>
+        <button type="button" class="avail-btn ${fresh.available ? "on" : "off"}" onclick="toggleDetailAvail(this)">
+          ${fresh.available ? "✅ متاح" : "❌ غير متاح"}
+        </button>
+      `;
+
+      const extra = document.getElementById("pdExtraInfo");
+      if (activeSection === "wholesale" && Number(fresh.cartonPrice || 0) > 0) {
+        extra.textContent = `سعر القطعة: ${fresh.price} ج • سعر الكرتونة: ${fresh.cartonPrice} ج (${fresh.cartonQty || 1} ق)`;
+      } else {
+        extra.textContent = `كود الصنف: ${fresh.id}`;
+      }
+    }
+
+    async function toggleDetailAvail(btn) {
+      if (!detailProduct) return;
+      await toggleAvailable(detailProduct, btn);
+      renderProductDetailView();
+    }
+
+    function openDetailEditPrice() {
+      if (!detailProduct) return;
+      openEditPriceModal(detailProduct);
+    }
+
+    function openQuickAddQtyModal() {
+      if (!detailProduct) return;
+      document.getElementById("quickAddQtyTitle").textContent = `➕ أضف كمية: ${detailProduct.name}`;
+      document.getElementById("quickAddQtyInput").value = "";
+      document.getElementById("quickAddCostInput").value = Number(detailProduct.costPrice || 0) > 0 ? detailProduct.costPrice : "";
+      document.getElementById("quickAddQtyOverlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("quickAddQtyInput").focus(), 80);
+    }
+
+    function closeQuickAddQtyModal() {
+      document.getElementById("quickAddQtyOverlay").classList.add("hidden");
+    }
+
+    async function submitQuickAddQty() {
+      if (!detailProduct) return;
+      const qty = Number(document.getElementById("quickAddQtyInput").value || 0);
+      if (!qty || qty <= 0) {
+        showToast("أدخل كمية صحيحة أكبر من صفر", "err");
+        return;
+      }
+      const costRaw = document.getElementById("quickAddCostInput").value.trim();
+      const costPrice = costRaw !== "" ? Math.max(0, Number(costRaw) || 0) : Number(detailProduct.costPrice || 0);
+      const btn = document.getElementById("quickAddQtySaveBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+      try {
+        const res = await callApi({
+          action: "update_stock",
+          section: activeSection,
+          mode: "add",
+          note: "إضافة كمية من تفاصيل المنتج",
+          items: [{
+            id: detailProduct.id,
+            rowIndex: detailProduct.rowIndex,
+            name: detailProduct.name,
+            qty: qty,
+            unitPrice: costPrice,
+            costPrice: costPrice
+          }]
+        });
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "فشل تحديث الكمية");
+        detailProduct.stock = Number(detailProduct.stock || 0) + qty;
+        if (costRaw !== "") detailProduct.costPrice = costPrice;
+        productsBySection.retail = null;
+        productsBySection.wholesale = null;
+        await fetchProducts(false);
+        closeQuickAddQtyModal();
+        renderProductDetailView();
+        showToast(`✅ تمت إضافة ${qty} للمخزن`, "ok");
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ الكمية";
+      }
+    }
+
+    function openDeleteProdConfirm() {
+      if (!detailProduct) return;
+      document.getElementById("deleteProdConfirmMsg").textContent = `هل أنت متأكد من حذف «${detailProduct.name}» نهائياً؟`;
+      document.getElementById("deleteProdConfirmOverlay").classList.remove("hidden");
+    }
+
+    function closeDeleteProdConfirm() {
+      document.getElementById("deleteProdConfirmOverlay").classList.add("hidden");
+    }
+
+    async function confirmDeleteProduct() {
+      if (!detailProduct) return;
+      const btn = document.getElementById("confirmDeleteProdBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحذف...";
+      try {
+        const res = await callApi({
+          action: "delete_product",
+          section: activeSection,
+          id: detailProduct.id,
+          rowIndex: detailProduct.rowIndex
+        });
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر حذف المنتج (تأكد من تحديث السكربت)");
+        productsBySection[activeSection] = Array.isArray(res.products) ? res.products : null;
+        closeDeleteProdConfirm();
+        detailProduct = null;
+        openWarehouseView();
+        showToast("🗑️ تم حذف المنتج بنجاح", "ok");
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "نعم، حذف";
+      }
+    }
+
     function renderList() {
       const grid = document.getElementById("productsGrid");
       const list = getProducts();
@@ -1624,8 +2661,18 @@
         return;
       }
 
+      if (activeView === "warehouse") {
+        renderWarehouseTable(filtered);
+        return;
+      }
+      if (activeView === "pos") {
+        renderPosInvoiceTable();
+        return;
+      }
+
+      grid.className = "products-grid";
       grid.innerHTML = "";
-      const isPos = activeView === "pos";
+      const isPos = false;
 
       filtered.forEach((p) => {
         const qVal = Number(draftQty[p.id]) || 0;
@@ -1713,7 +2760,8 @@
       entries.forEach(([id, q]) => {
         const prod = list.find((p) => String(p.id) === String(id));
         totalPieces += q;
-        totalMoney += (prod ? Number(prod.price) || 0 : 0) * q;
+        const unitP = prod ? getDisplayPriceForWarehouse(prod) : 0;
+        totalMoney += unitP * q;
       });
 
       document.getElementById("summaryCount").textContent = `${entries.length} صنف • ${totalPieces} قطعة`;
@@ -1724,7 +2772,7 @@
       const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = entries.length === 0;
       submitBtn.className = mode === "add" ? "submit-btn add-mode" : "submit-btn";
-      submitBtn.textContent = mode === "add" ? "تأكيد التوريد (للاثنين)" : "تأكيد البيع والخصم";
+      submitBtn.textContent = mode === "add" ? "حفظ التوريد" : "حفظ";
 
       const visible = showBar && entries.length > 0;
       if (bar) bar.classList.toggle("empty-cart", !visible);
@@ -1781,12 +2829,22 @@
     }
 
     // ===== Accounting & Reports View (Matching Screenshots 4-9) =====
+    let accAggSub = "sales";
+
     function switchAccTab(tab) {
       accTab = tab;
       document.getElementById("accTabOverview").classList.toggle("active", tab === "overview");
       document.getElementById("accTabAggregated").classList.toggle("active", tab === "aggregated");
       document.getElementById("accTabReports").classList.toggle("active", tab === "reports");
       document.getElementById("accSubTabs").classList.toggle("hidden", tab !== "overview");
+      document.getElementById("accAggSubTabs").classList.toggle("hidden", tab !== "aggregated");
+      renderAccountingBody();
+    }
+
+    function switchAccAggSub(sub) {
+      accAggSub = sub;
+      document.getElementById("accAggSubSales").classList.toggle("active", sub === "sales");
+      document.getElementById("accAggSubSupply").classList.toggle("active", sub === "supply");
       renderAccountingBody();
     }
 
@@ -1794,56 +2852,77 @@
       accSub = sub;
       document.getElementById("accSubSales").classList.toggle("active", sub === "sales");
       document.getElementById("accSubProfit").classList.toggle("active", sub === "profit");
-      document.getElementById("accSubSupply").classList.toggle("active", sub === "supply");
       document.getElementById("accSubTop").classList.toggle("active", sub === "top");
+      document.getElementById("accSubTopProfit").classList.toggle("active", sub === "topProfit");
       renderAccountingBody();
     }
 
-    async function fetchDashboardSummary() {
-      if (!config.pin) { openSettings(); return; }
+    async function fetchDashboardSummary(silent) {
+      if (!config.pin) {
+        renderAccountingBody();
+        if (!silent) openSettings();
+        return;
+      }
       const body = document.getElementById("accBody");
-      body.innerHTML = '<div class="empty-msg">جاري تحميل الحسابات...</div>';
+      if (!silent && accTab !== "reports") {
+        body.innerHTML = '<div class="empty-msg">جاري تحميل الحسابات...</div>';
+      }
       try {
         const res = await callApi({ action: "get_dashboard_summary", section: activeSection });
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل الحسابات");
+        cachedDashboardBySection[activeSection] = res;
         cachedDashboard = res;
         renderAccountingBody();
       } catch (err) {
-        body.innerHTML = `<div class="empty-msg">تعذر تحميل الحسابات: ${err.message}</div>`;
+        if (!silent && accTab !== "reports") {
+          body.innerHTML = `
+            <div class="empty-msg">
+              <div>تعذر تحميل الحسابات: ${err.message}</div>
+              <button type="button" class="primary-btn" style="margin-top:10px;width:auto;padding:8px 18px;" onclick="fetchDashboardSummary(false)">🔄 إعادة المحاولة</button>
+            </div>
+          `;
+        }
       }
     }
 
     function fmtNum(n) {
-      return (Math.round(Number(n || 0) * 100) / 100).toLocaleString("ar-EG");
+      const v = Number(String(n == null ? 0 : n).replace(/,/g, "").trim());
+      if (!isFinite(v)) return "0";
+      return String(Math.round(v * 100) / 100);
     }
 
     function renderAccountingBody() {
       const body = document.getElementById("accBody");
-      if (!cachedDashboard) {
+      if (!cachedDashboard && accTab !== "reports") {
         body.innerHTML = '<div class="empty-msg">جاري تحميل البيانات...</div>';
         return;
       }
-      const d = cachedDashboard;
+      const d = cachedDashboard || {};
 
       if (accTab === "overview") {
-        if (accSub === "top") {
-          const top = Array.isArray(d.topItems) ? d.topItems : [];
-          if (top.length === 0) {
+        if (accSub === "top" || accSub === "topProfit") {
+          const list = accSub === "topProfit"
+            ? (Array.isArray(d.topProfitItems) ? d.topProfitItems : (Array.isArray(d.topItems) ? d.topItems : []))
+            : (Array.isArray(d.topItems) ? d.topItems : []);
+          if (list.length === 0) {
             body.innerHTML = '<div class="empty-msg">لا توجد مبيعات مسجلة بعد.</div>';
             return;
           }
-          body.innerHTML = top.map((it, idx) => `
-            <div class="acc-stat-card">
-              <span class="acc-stat-label">${idx + 1}. ${it.name} (${fmtNum(it.qty)} قطعة)</span>
-              <span class="acc-stat-val">${fmtNum(it.total)} ج</span>
-            </div>
-          `).join("");
+          body.innerHTML = list.map((it, idx) => {
+            const val = accSub === "topProfit" ? (it.profit != null ? it.profit : it.total) : it.total;
+            return `
+              <div class="acc-stat-card">
+                <span class="acc-stat-label">${idx + 1}. ${it.name} (${fmtNum(it.qty)} قطعة)</span>
+                <span class="acc-stat-val">${fmtNum(val)} جنية</span>
+              </div>
+            `;
+          }).join("");
           return;
         }
-        const src = accSub === "profit" ? (d.overview && d.overview.profit) || {} : (accSub === "supply" ? (d.overview && d.overview.supply) || {} : (d.overview && d.overview.sales) || {});
+        const src = accSub === "profit" ? (d.overview && d.overview.profit) || {} : (d.overview && d.overview.sales) || {};
         const rows = [
           ["اليوم", src.today || 0],
-          ["أمس", src.yesterday || 0],
+          ["امس", src.yesterday || 0],
           ["الشهر الحالي", src.thisMonth || 0],
           ["الشهر الماضي", src.lastMonth || 0],
           ["العام الحالي", src.thisYear || 0],
@@ -1851,60 +2930,588 @@
           ["مدى العمل", src.allTime || 0]
         ];
         body.innerHTML = rows.map(([lbl, val]) => `
-          <div class="acc-stat-card">
-            <span class="acc-stat-label">${lbl}</span>
-            <span class="acc-stat-val">${fmtNum(val)} ج</span>
+          <div class="acc-overview-card">
+            <div class="acc-overview-label">${lbl}</div>
+            <div class="acc-overview-val">${fmtNum(val)} جنية</div>
           </div>
         `).join("");
         return;
       }
 
       if (accTab === "aggregated") {
-        const aggMap = (d.aggregated && d.aggregated[accPeriod]) || { sales: 0, returns: 0, supply: 0 };
-        const net = Math.max(0, (aggMap.sales || 0) - (aggMap.returns || 0));
+        const aggMap = (d.aggregated && d.aggregated[accPeriod]) || { sales: 0, returns: 0, profit: 0, supply: 0, expenses: 0 };
+        const sales = Number(aggMap.sales || 0);
+        const returns = Number(aggMap.returns || 0);
+        const net = Math.max(0, sales - returns);
+        const profit = Number(aggMap.profit || 0);
+        const expenses = Number(aggMap.expenses || 0);
+        const netProfitAfterExp = profit - expenses;
+        const profitPct = net > 0 ? Math.round((profit / net) * 1000) / 10 : 0;
+        const supply = Number(aggMap.supply || 0);
+        const paidSales = aggMap.paidSales != null ? Number(aggMap.paidSales) : net;
+        const remSales = aggMap.remainingSales != null ? Number(aggMap.remainingSales) : 0;
+        const paidSupply = aggMap.paidSupply != null ? Number(aggMap.paidSupply) : supply;
+        const remSupply = aggMap.remainingSupply != null ? Number(aggMap.remainingSupply) : 0;
+
+        const cardsHtml = accAggSub === "supply"
+          ? `
+            <div class="acc-stat-card"><span class="acc-stat-label">اجمالي المشتريات</span><span class="acc-stat-val">${fmtNum(supply)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">المسدد</span><span class="acc-stat-val">${fmtNum(paidSupply)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">المتبقي</span><span class="acc-stat-val">${fmtNum(remSupply)}</span></div>
+          `
+          : `
+            <div class="acc-stat-card"><span class="acc-stat-label">اجمالي المبيعات</span><span class="acc-stat-val">${fmtNum(sales)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">اجمالي المرتجعات</span><span class="acc-stat-val">${fmtNum(returns)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">صافي المبيعات</span><span class="acc-stat-val">${fmtNum(net)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">المسدد</span><span class="acc-stat-val">${fmtNum(paidSales)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">المتبقي</span><span class="acc-stat-val">${fmtNum(remSales)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">اجمالي الارباح</span><span class="acc-stat-val">${fmtNum(profit)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">اجمالي المصروفات</span><span class="acc-stat-val">${fmtNum(expenses)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">اجمالي الارباح شامل المصروفات</span><span class="acc-stat-val">${fmtNum(netProfitAfterExp)}</span></div>
+            <div class="acc-stat-card"><span class="acc-stat-label">نسبة الارباح</span><span class="acc-stat-val">${fmtNum(profitPct)} %</span></div>
+          `;
+
         body.innerHTML = `
+          <div style="padding-bottom: 72px;">
+            ${cardsHtml}
+          </div>
           <div class="acc-period-bar">
-            <span>📅 الفترة:</span>
+            <span style="color:var(--primary);font-size:17px;">📅</span>
             <select class="acc-period-select" onchange="accPeriod=this.value;renderAccountingBody();">
               <option value="today" ${accPeriod === "today" ? "selected" : ""}>اليوم</option>
+              <option value="yesterday" ${accPeriod === "yesterday" ? "selected" : ""}>امس</option>
               <option value="thisMonth" ${accPeriod === "thisMonth" ? "selected" : ""}>الشهر الحالي</option>
+              <option value="lastMonth" ${accPeriod === "lastMonth" ? "selected" : ""}>الشهر الماضي</option>
               <option value="thisYear" ${accPeriod === "thisYear" ? "selected" : ""}>العام الحالي</option>
+              <option value="lastYear" ${accPeriod === "lastYear" ? "selected" : ""}>العام الماضي</option>
               <option value="allTime" ${accPeriod === "allTime" ? "selected" : ""}>مدى العمل</option>
             </select>
           </div>
-          <div class="acc-stat-card"><span class="acc-stat-label">إجمالي المبيعات</span><span class="acc-stat-val">${fmtNum(aggMap.sales)} ج</span></div>
-          <div class="acc-stat-card"><span class="acc-stat-label">إجمالي المرتجعات</span><span class="acc-stat-val">${fmtNum(aggMap.returns)} ج</span></div>
-          <div class="acc-stat-card"><span class="acc-stat-label">صافي المبيعات</span><span class="acc-stat-val">${fmtNum(net)} ج</span></div>
-          <div class="acc-stat-card"><span class="acc-stat-label">إجمالي الأرباح</span><span class="acc-stat-val" style="color:#0f766e;">${fmtNum(aggMap.profit || 0)} ج</span></div>
-          <div class="acc-stat-card"><span class="acc-stat-label">إجمالي المشتريات (التوريد)</span><span class="acc-stat-val">${fmtNum(aggMap.supply)} ج</span></div>
         `;
         return;
       }
 
-      // Reports tab (Accordion cards + Yearly Archive)
+      // Reports tab (8 Accordion cards matching reference screenshots, preserving open state)
       const low = Array.isArray(d.lowStock) ? d.lowStock : [];
+      const isAccOpen = (k) => Boolean(openReportAccordions[k]);
       body.innerHTML = `
-        <div class="acc-accordion">
-          <button type="button" class="acc-accordion-head" onclick="this.nextElementSibling.classList.toggle('hidden')">
-            <span>⚠️ تنبيهات النواقص في المخزن (${low.length})</span><span>▾</span>
-          </button>
-          <div class="acc-accordion-body">
-            ${low.length === 0
-              ? '<div style="font-size:12px;color:#166534;font-weight:800;">كل الأصناف متوفرة بكمية جيدة.</div>'
-              : low.slice(0, 25).map((p) => `<div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;"><span>${p.name}</span><span style="color:#dc2626;">متبقي ${p.stock}</span></div>`).join("")}
-          </div>
-        </div>
-        <div class="acc-accordion">
-          <button type="button" class="acc-accordion-head" onclick="this.nextElementSibling.classList.toggle('hidden')">
-            <span>🧹 التنظيف والأرشفة السنوية للشيت</span><span>▾</span>
-          </button>
-          <div class="acc-accordion-body">
-            <div style="font-size:12px;color:var(--muted);font-weight:700;line-height:1.6;">
-              ينقل الطلبات وسجلات المبيعات الأقدم من سنة (365 يوم) إلى ملف أرشيف مستقل على Google Drive للحفاظ على سرعة الشيت وخفة حجمه.
+        <div style="padding-bottom: 72px;">
+          <div class="acc-accordion">
+            <button type="button" class="acc-accordion-head" onclick="toggleRepAccordion('sales', this)">
+              <span>المبيعات</span><span>${isAccOpen('sales') ? '▴' : '▾'}</span>
+            </button>
+            <div class="${isAccOpen('sales') ? '' : 'hidden'}" style="padding:0;">
+              <button type="button" class="rep-item-row" onclick="openReportDetail('sales_detail','sales')"><span>تقرير مبيعات مفصل</span><span>‹</span></button>
+              <button type="button" class="rep-item-row" onclick="openReportDetail('sales_summary','sales')"><span>تقرير مبيعات مجمل</span><span>‹</span></button>
+              <button type="button" class="rep-item-row" style="color:var(--muted);" onclick="showToast('تقرير مبيعات بالتصنيف غير مفعل حالياً','ok')"><span>تقرير مبيعات بالتصنيف</span></button>
+              <button type="button" class="rep-item-row" style="color:var(--muted);" onclick="showToast('تقرير الفواتير الغير مسددة غير مفعل حالياً','ok')"><span>تقرير الفواتير الغير مسددة</span></button>
             </div>
-            <button type="button" class="primary-btn" id="archiveRunBtn" onclick="runArchiveCleanup()">🧹 تشغيل الأرشفة السنوية الآن</button>
+          </div>
+
+          <div class="acc-accordion">
+            <button type="button" class="acc-accordion-head" onclick="toggleRepAccordion('profit', this)">
+              <span>الارباح</span><span>${isAccOpen('profit') ? '▴' : '▾'}</span>
+            </button>
+            <div class="${isAccOpen('profit') ? '' : 'hidden'}" style="padding:0;">
+              <button type="button" class="rep-item-row" onclick="openReportDetail('profit_detail','profit')"><span>تقرير ارباح مفصل</span><span>‹</span></button>
+              <button type="button" class="rep-item-row" onclick="openReportDetail('profit_summary','profit')"><span>تقرير ارباح مجمل</span><span>‹</span></button>
+              <button type="button" class="rep-item-row" onclick="openReportDetail('profit_invoices','profit')"><span>تقرير ارباح الفواتير</span><span>‹</span></button>
+            </div>
+          </div>
+
+          <div class="acc-accordion">
+            <button type="button" class="acc-accordion-head" onclick="toggleRepAccordion('customers', this)">
+              <span>العملاء</span><span>${isAccOpen('customers') ? '▴' : '▾'}</span>
+            </button>
+            <div class="${isAccOpen('customers') ? '' : 'hidden'}"><div class="rep-item-muted">غير مفعل حالياً</div></div>
+          </div>
+
+          <div class="acc-accordion">
+            <button type="button" class="acc-accordion-head" onclick="toggleRepAccordion('purchases', this)">
+              <span>المشتريات</span><span>${isAccOpen('purchases') ? '▴' : '▾'}</span>
+            </button>
+            <div class="${isAccOpen('purchases') ? '' : 'hidden'}"><div class="rep-item-muted">غير مفعل حالياً</div></div>
+          </div>
+
+          <div class="acc-accordion">
+            <button type="button" class="acc-accordion-head" onclick="toggleRepAccordion('suppliers', this)">
+              <span>الموردين</span><span>${isAccOpen('suppliers') ? '▴' : '▾'}</span>
+            </button>
+            <div class="${isAccOpen('suppliers') ? '' : 'hidden'}"><div class="rep-item-muted">غير مفعل حالياً</div></div>
+          </div>
+
+          <div class="acc-accordion">
+            <button type="button" class="acc-accordion-head" onclick="toggleRepAccordion('warehouse', this)">
+              <span>المخزن</span><span>${isAccOpen('warehouse') ? '▴' : '▾'}</span>
+            </button>
+            <div class="${isAccOpen('warehouse') ? '' : 'hidden'}" style="padding:0;">
+              <button type="button" class="rep-item-row" onclick="openReportDetail('inv_detail','warehouse')"><span>جرد المخزن مفصل</span><span>‹</span></button>
+              <button type="button" class="rep-item-row" onclick="openReportDetail('inv_summary','warehouse')"><span>جرد المخزن مجمل</span><span>‹</span></button>
+              <button type="button" class="rep-item-row" onclick="openReportDetail('price_changes','warehouse')"><span>حركة تغيير اسعار شراء منتج</span><span>‹</span></button>
+              <div style="padding:10px 14px;border-top:1px solid var(--border);background:#f8fafc;">
+                <div style="font-size:12px;font-weight:800;color:#dc2626;margin-bottom:6px;">⚠️ نواقص المخزن (${low.length})</div>
+                <button type="button" class="primary-btn" id="archiveRunBtn" style="padding:8px 10px;font-size:12px;" onclick="runArchiveCleanup()">🧹 تشغيل الأرشفة السنوية للشيت</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="acc-accordion">
+            <button type="button" class="acc-accordion-head" onclick="toggleRepAccordion('expenses', this)">
+              <span>المصروفات</span><span>${isAccOpen('expenses') ? '▴' : '▾'}</span>
+            </button>
+            <div class="${isAccOpen('expenses') ? '' : 'hidden'}" style="padding:0;">
+              <button type="button" class="rep-item-row" onclick="openReportDetail('expenses','expenses')"><span>تقرير المصروفات</span><span>‹</span></button>
+            </div>
+          </div>
+
+          <div class="acc-accordion">
+            <button type="button" class="acc-accordion-head" onclick="toggleRepAccordion('treasury', this)">
+              <span>الخزينة</span><span>${isAccOpen('treasury') ? '▴' : '▾'}</span>
+            </button>
+            <div class="${isAccOpen('treasury') ? '' : 'hidden'}" style="padding:0;">
+              <button type="button" class="rep-item-row" onclick="openReportDetail('treasury','treasury')"><span>حركات الخزينة</span><span>‹</span></button>
+            </div>
           </div>
         </div>
+
+        <div class="acc-period-bar">
+          <span style="color:var(--primary);font-size:17px;">📅</span>
+          <select class="acc-period-select" onchange="accPeriod=this.value;cachedReportsData[accPeriod]=null;renderAccountingBody();">
+            <option value="today" ${accPeriod === "today" ? "selected" : ""}>اليوم</option>
+            <option value="yesterday" ${accPeriod === "yesterday" ? "selected" : ""}>امس</option>
+            <option value="thisMonth" ${accPeriod === "thisMonth" ? "selected" : ""}>الشهر الحالي</option>
+            <option value="lastMonth" ${accPeriod === "lastMonth" ? "selected" : ""}>الشهر الماضي</option>
+            <option value="thisYear" ${accPeriod === "thisYear" ? "selected" : ""}>العام الحالي</option>
+            <option value="lastYear" ${accPeriod === "lastYear" ? "selected" : ""}>العام الماضي</option>
+            <option value="allTime" ${accPeriod === "allTime" ? "selected" : ""}>مدى العمل</option>
+          </select>
+        </div>
+      `;
+    }
+
+    // ===== Sub-Report Detail Views =====
+    const REPORT_TITLES = {
+      sales_detail: "تقرير مبيعات مفصل",
+      sales_summary: "تقرير مبيعات مجمل",
+      profit_detail: "تقرير ارباح مفصل",
+      profit_summary: "تقرير ارباح مجمل",
+      profit_invoices: "تقرير ارباح الفواتير",
+      inv_detail: "جرد المخزن مفصل",
+      inv_summary: "جرد المخزن مجمل",
+      price_changes: "حركة تغيير اسعار شراء منتج",
+      expenses: "تقرير المصروفات",
+      treasury: "حركات الخزينة"
+    };
+    let activeReportType = "sales_detail";
+    let reportSearchQuery = "";
+    let treasuryFilterMode = "all"; // "all" | "add" | "deduct"
+    let reportSummaryExpanded = false;
+    let cachedReportsData = {};
+    let openReportAccordions = {};
+
+    function toggleRepAccordion(key, btnEl) {
+      openReportAccordions[key] = !openReportAccordions[key];
+      const panel = btnEl.nextElementSibling;
+      if (panel) panel.classList.toggle("hidden", !openReportAccordions[key]);
+      const spans = btnEl.querySelectorAll("span");
+      if (spans.length > 1) spans[1].textContent = openReportAccordions[key] ? "▴" : "▾";
+    }
+
+    function openReportDetail(type, groupKey) {
+      if (groupKey) openReportAccordions[groupKey] = true;
+      activeReportType = type;
+      reportSearchQuery = "";
+      treasuryFilterMode = "all";
+      reportSummaryExpanded = false;
+      activeView = "report_detail";
+      updateHeaderState();
+      document.getElementById("repSubTitle").textContent = REPORT_TITLES[type] || "تقرير";
+
+      const isInventory = type === "inv_detail" || type === "inv_summary";
+      if (isInventory) {
+        if (!productsBySection[activeSection]) {
+          document.getElementById("repTableBody").innerHTML = '<div class="empty-msg">جاري تحميل الأصناف...</div>';
+          fetchProducts(false).then(() => renderReportDetail());
+        } else {
+          renderReportDetail();
+        }
+        return;
+      }
+
+      if (cachedReportsData[accPeriod]) {
+        renderReportDetail();
+      } else {
+        fetchReportsData(accPeriod);
+      }
+    }
+
+    async function fetchReportsData(period) {
+      if (!config.pin) { openSettings(); return; }
+      const body = document.getElementById("repTableBody");
+      body.innerHTML = '<div class="empty-msg">جاري تحميل التقرير...</div>';
+      try {
+        const res = await callApi({ action: "get_reports_data", section: activeSection, period: period || accPeriod });
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل التقرير");
+        cachedReportsData[period || accPeriod] = res;
+        renderReportDetail();
+      } catch (err) {
+        body.innerHTML = `<div class="empty-msg">تعذر تحميل التقرير: ${err.message}</div>`;
+      }
+    }
+
+    function periodSelectHtml(onChangeFn) {
+      return `
+        <div class="rep-period-inline">
+          <span style="color:var(--primary);font-size:17px;">📅</span>
+          <select class="acc-period-select" onchange="${onChangeFn}">
+            <option value="today" ${accPeriod === "today" ? "selected" : ""}>اليوم</option>
+            <option value="yesterday" ${accPeriod === "yesterday" ? "selected" : ""}>امس</option>
+            <option value="thisMonth" ${accPeriod === "thisMonth" ? "selected" : ""}>الشهر الحالي</option>
+            <option value="lastMonth" ${accPeriod === "lastMonth" ? "selected" : ""}>الشهر الماضي</option>
+            <option value="thisYear" ${accPeriod === "thisYear" ? "selected" : ""}>العام الحالي</option>
+            <option value="lastYear" ${accPeriod === "lastYear" ? "selected" : ""}>العام الماضي</option>
+            <option value="allTime" ${accPeriod === "allTime" ? "selected" : ""}>مدى العمل</option>
+          </select>
+        </div>
+      `;
+    }
+
+    function onReportPeriodChange(val) {
+      accPeriod = val;
+      if (cachedReportsData[accPeriod]) {
+        renderReportDetail();
+      } else {
+        fetchReportsData(accPeriod);
+      }
+    }
+
+    function renderReportDetail() {
+      const filterEl = document.getElementById("repFilterArea");
+      const tableEl = document.getElementById("repTableBody");
+      const bottomEl = document.getElementById("repBottomWrap");
+      const t = activeReportType;
+      const q = reportSearchQuery.trim().toLowerCase();
+
+      // Filter UI
+      if (t === "treasury") {
+        filterEl.innerHTML = `
+          <select class="rep-filter-select" onchange="treasuryFilterMode=this.value;renderReportRowsOnly();">
+            <option value="all" ${treasuryFilterMode === "all" ? "selected" : ""}>جميع الحركات</option>
+            <option value="add" ${treasuryFilterMode === "add" ? "selected" : ""}>اضافة فقط</option>
+            <option value="deduct" ${treasuryFilterMode === "deduct" ? "selected" : ""}>خصم فقط</option>
+          </select>
+        `;
+      } else {
+        const lbl = t === "profit_invoices" ? "بحث" : (t === "expenses" ? "جهة الصرف" : "بحث");
+        const ph = t === "profit_invoices" ? "اسم العميل" : (t === "expenses" ? "بحث" : "اسم المنتج");
+        filterEl.innerHTML = `
+          <label class="rep-search-lbl">${lbl}</label>
+          <input type="search" class="rep-search-input" placeholder="${ph}" value="${reportSearchQuery.replace(/"/g, '&quot;')}" oninput="reportSearchQuery=this.value;renderReportRowsOnly();" />
+        `;
+      }
+      renderReportRowsOnly();
+    }
+
+    function renderReportRowsOnly() {
+      const tableEl = document.getElementById("repTableBody");
+      const bottomEl = document.getElementById("repBottomWrap");
+      const t = activeReportType;
+      const q = reportSearchQuery.trim().toLowerCase();
+      const repData = cachedReportsData[accPeriod] || {};
+      const prods = Array.isArray(productsBySection[activeSection]) ? productsBySection[activeSection] : [];
+
+      let headCols = "";
+      let gridTpl = "1fr 64px 72px";
+      let rowsHtml = "";
+      let sumLabel = "";
+      let sumValHtml = "";
+      let extraHtml = "";
+      let showPeriodBar = true;
+
+      if (t === "sales_detail") {
+        const rows = (repData.salesRows || []).filter((r) => !q || String(r.name || "").toLowerCase().includes(q));
+        headCols = "<span>المنتج</span><span style='text-align:center;'>الكمية</span><span style='text-align:left;'>السعر</span>";
+        gridTpl = "1fr 64px 70px";
+        let sumTot = 0;
+        rowsHtml = rows.map((r) => {
+          sumTot += Number(r.total || 0);
+          return `
+            <div class="rep-row">
+              <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+                <span>${r.name}</span>
+                <span style="text-align:center;">${fmtNum(r.qty)}</span>
+                <span style="text-align:left;">${fmtNum(r.price)}</span>
+              </div>
+              <div class="rep-row-sub">
+                <span>فاتورة: ${r.invoiceId} &nbsp; ${r.date} ${r.time}</span>
+                <span class="rep-red-total">${fmtNum(r.total)} جنية</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "صافي المبيعات";
+        sumValHtml = `${fmtNum(sumTot)} جنية`;
+      } else if (t === "sales_summary") {
+        const map = {};
+        (repData.salesRows || []).forEach((r) => {
+          if (q && !String(r.name || "").toLowerCase().includes(q)) return;
+          if (!map[r.name]) map[r.name] = { name: r.name, qty: 0, total: 0 };
+          map[r.name].qty += Number(r.qty || 0);
+          map[r.name].total += Number(r.total || 0);
+        });
+        const rows = Object.values(map).sort((a, b) => b.total - a.total);
+        headCols = "<span>اسم المنتج</span><span style='text-align:left;'>الكمية</span>";
+        gridTpl = "1fr 80px";
+        let sumTot = 0;
+        rowsHtml = rows.map((r) => {
+          sumTot += r.total;
+          return `
+            <div class="rep-row">
+              <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+                <span>${r.name}</span>
+                <span style="text-align:left;">${fmtNum(r.qty)}</span>
+              </div>
+              <div class="rep-row-sub">
+                <span></span>
+                <span class="rep-red-total">${fmtNum(r.total)} جنية</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "صافي المبيعات";
+        sumValHtml = `${fmtNum(sumTot)} جنية`;
+      } else if (t === "profit_detail") {
+        const rows = (repData.profitRows || []).filter((r) => !q || String(r.name || "").toLowerCase().includes(q));
+        headCols = "<span>الكمية</span><span style='text-align:center;'>سعر الشراء</span><span style='text-align:left;'>سعر البيع</span>";
+        gridTpl = "1fr 80px 80px";
+        let sumProf = 0;
+        rowsHtml = rows.map((r) => {
+          sumProf += Number(r.profit || 0);
+          return `
+            <div class="rep-row">
+              <div style="font-size:13.5px;font-weight:900;color:var(--text);margin-bottom:4px;">${r.name}</div>
+              <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+                <span>${fmtNum(r.qty)}</span>
+                <span style="text-align:center;">${fmtNum(r.costPrice)}</span>
+                <span style="text-align:left;">${fmtNum(r.sellPrice)}</span>
+              </div>
+              <div class="rep-row-sub">
+                <span>فاتورة: ${r.invoiceId} &nbsp; ${r.date} ${r.time}</span>
+                <span class="rep-red-total">${fmtNum(r.profit)} جنية</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "اجمالي الارباح";
+        sumValHtml = `${fmtNum(sumProf)} جنية`;
+      } else if (t === "profit_summary") {
+        const map = {};
+        (repData.profitRows || []).forEach((r) => {
+          if (q && !String(r.name || "").toLowerCase().includes(q)) return;
+          if (!map[r.name]) map[r.name] = { name: r.name, qty: 0, totalCost: 0, total: 0, profit: 0 };
+          map[r.name].qty += Number(r.qty || 0);
+          map[r.name].totalCost += Number(r.totalCost || 0);
+          map[r.name].total += Number(r.total || 0);
+          map[r.name].profit += Number(r.profit || 0);
+        });
+        const rows = Object.values(map).sort((a, b) => b.profit - a.profit);
+        headCols = "<span>الكمية</span><span style='text-align:center;'>سعر الشراء</span><span style='text-align:left;'>سعر البيع</span>";
+        gridTpl = "1fr 80px 80px";
+        let sumProf = 0;
+        rowsHtml = rows.map((r) => {
+          sumProf += r.profit;
+          const pct = r.total > 0 ? Math.round((r.profit / r.total) * 10000) / 100 : 0;
+          return `
+            <div class="rep-row">
+              <div style="font-size:13.5px;font-weight:900;color:var(--text);margin-bottom:4px;">${r.name}</div>
+              <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+                <span>${fmtNum(r.qty)}</span>
+                <span style="text-align:center;">${fmtNum(r.totalCost)}</span>
+                <span style="text-align:left;">${fmtNum(r.total)}</span>
+              </div>
+              <div class="rep-row-sub">
+                <span></span>
+                <span class="rep-red-total">${fmtNum(r.profit)} جنية (${fmtNum(pct)} %)</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "اجمالي الارباح";
+        sumValHtml = `${fmtNum(sumProf)} جنية`;
+      } else if (t === "profit_invoices") {
+        const invMap = {};
+        (repData.profitRows || []).forEach((r) => {
+          const id = r.invoiceId || "-";
+          if (!invMap[id]) invMap[id] = { invoiceId: id, customerName: r.customerName || "بدون عميل", date: r.date, time: r.time, totalCost: 0, total: 0, profit: 0 };
+          invMap[id].totalCost += Number(r.totalCost || 0);
+          invMap[id].total += Number(r.total || 0);
+          invMap[id].profit += Number(r.profit || 0);
+        });
+        const rows = Object.values(invMap).filter((r) => !q || String(r.customerName || "").toLowerCase().includes(q));
+        headCols = "<span>اسم العميل</span><span style='text-align:center;'>اجمالي التكلفة</span><span style='text-align:left;'>اجمالي المبيعات</span>";
+        gridTpl = "1fr 86px 86px";
+        let sumProf = 0;
+        rowsHtml = rows.map((r) => {
+          sumProf += r.profit;
+          return `
+            <div class="rep-row">
+              <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+                <span>${r.customerName}</span>
+                <span style="text-align:center;">${fmtNum(r.totalCost)}</span>
+                <span style="text-align:left;">${fmtNum(r.total)}</span>
+              </div>
+              <div class="rep-row-sub">
+                <span>فاتورة: ${r.invoiceId} &nbsp; ${r.date} ${r.time}</span>
+                <span class="rep-red-total">${fmtNum(r.profit)} جنية</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "اجمالي الارباح";
+        sumValHtml = `${fmtNum(sumProf)} جنية`;
+      } else if (t === "inv_detail") {
+        showPeriodBar = false;
+        const rows = prods.filter((p) => !q || String(p.name || "").toLowerCase().includes(q));
+        headCols = "<span>اسم المنتج</span><span style='text-align:center;'>الكمية</span><span style='text-align:left;'>سعر الشراء</span>";
+        gridTpl = "1fr 64px 76px";
+        let totalCostVal = 0;
+        rowsHtml = rows.map((p) => {
+          const stk = Number(p.stock || 0);
+          const cost = Number(p.costPrice || 0);
+          const rowTot = stk * cost;
+          totalCostVal += rowTot;
+          return `
+            <div class="rep-row">
+              <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+                <span>${p.name}</span>
+                <span style="text-align:center;">${fmtNum(stk)}</span>
+                <span style="text-align:left;">${fmtNum(cost)}</span>
+              </div>
+              <div class="rep-row-sub">
+                <span>بدون فاتورة شراء</span>
+                <span class="rep-red-total">${fmtNum(rowTot)} جنية</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "تكلفة المنتجات بالمخزن";
+        sumValHtml = `${fmtNum(totalCostVal)} جنية`;
+      } else if (t === "inv_summary") {
+        showPeriodBar = false;
+        const rows = prods.filter((p) => !q || String(p.name || "").toLowerCase().includes(q));
+        headCols = "<span>اسم المنتج</span><span style='text-align:center;'>الكمية</span><span style='text-align:left;'>سعر البيع</span>";
+        gridTpl = "1fr 64px 76px";
+        let totalSellVal = 0;
+        rowsHtml = rows.map((p) => {
+          const stk = Number(p.stock || 0);
+          const sell = Number(p.price || 0);
+          const rowTot = stk * sell;
+          totalSellVal += rowTot;
+          return `
+            <div class="rep-row">
+              <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+                <span>${p.name}</span>
+                <span style="text-align:center;">${fmtNum(stk)}</span>
+                <span style="text-align:left;">${fmtNum(sell)}</span>
+              </div>
+              <div class="rep-row-sub">
+                <span></span>
+                <span class="rep-red-total">${fmtNum(rowTot)} جنية</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "اجمالي بيع المنتجات";
+        sumValHtml = `${fmtNum(totalSellVal)} جنية`;
+      } else if (t === "price_changes") {
+        const rows = (repData.priceChangeRows || []).filter((r) => !q || String(r.name || "").toLowerCase().includes(q));
+        headCols = "<span>اسم المنتج</span><span style='text-align:left;'>السعر الجديد</span>";
+        gridTpl = "1fr 90px";
+        rowsHtml = rows.map((r) => `
+          <div class="rep-row">
+            <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+              <span>${r.name}</span>
+              <span style="text-align:left;">${fmtNum(r.newCost)} جنية</span>
+            </div>
+            <div class="rep-row-sub">
+              <span>${r.note || ""}</span>
+              <span>${r.date} ${r.time}</span>
+            </div>
+          </div>
+        `).join("");
+        sumLabel = "عدد التعديلات";
+        sumValHtml = `${rows.length}`;
+      } else if (t === "expenses") {
+        const rows = (repData.expenseRows || []).filter((r) => !q || String(r.category || "").toLowerCase().includes(q));
+        headCols = "<span>جهة الصرف</span>";
+        gridTpl = "1fr";
+        let sumExp = 0;
+        rowsHtml = rows.map((r) => {
+          sumExp += Number(r.amount || 0);
+          return `
+            <div class="rep-row">
+              <div class="rep-row-main" style="grid-template-columns:1fr;"><span>${r.category}</span></div>
+              <div class="rep-row-sub">
+                <span>${r.date} ${r.time}</span>
+                <span class="rep-red-total">${fmtNum(r.amount)} جنية</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "اجمالي المصروفات";
+        sumValHtml = `${fmtNum(sumExp)} جنية`;
+      } else if (t === "treasury") {
+        const allRows = repData.treasuryRows || [];
+        const rows = allRows.filter((r) => {
+          if (treasuryFilterMode === "add") return Number(r.add || 0) > 0;
+          if (treasuryFilterMode === "deduct") return Number(r.deduct || 0) > 0;
+          return true;
+        });
+        headCols = "<span>التفاصيل</span><span style='text-align:center;'>اضافة</span><span style='text-align:left;'>خصم</span>";
+        gridTpl = "1fr 72px 72px";
+        let sumAdd = 0, sumDed = 0;
+        rowsHtml = rows.map((r) => {
+          sumAdd += Number(r.add || 0);
+          sumDed += Number(r.deduct || 0);
+          return `
+            <div class="rep-row">
+              <div class="rep-row-main" style="grid-template-columns:${gridTpl};">
+                <div>
+                  <div>${r.title}</div>
+                  <div style="font-size:11.5px;color:var(--muted);font-weight:700;">${r.subtitle}</div>
+                  <div style="font-size:11px;color:var(--muted);font-weight:700;">${r.date} ${r.time}</div>
+                </div>
+                <span style="text-align:center;color:#15803d;font-weight:900;">${fmtNum(r.add)}</span>
+                <span style="text-align:left;color:#b91c1c;font-weight:900;">${fmtNum(r.deduct)}</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+        sumLabel = "اجمالي الاضافة";
+        sumValHtml = `<span style="color:#15803d;">${fmtNum(sumAdd)} جنية</span>`;
+        extraHtml = `
+          <div class="rep-summary-extra ${reportSummaryExpanded ? "" : "hidden"}" id="repSummaryExtra">
+            <span>اجمالي الخصم: <b style="color:#b91c1c;">${fmtNum(sumDed)} جنية</b></span>
+            <span>الصافي: <b>${fmtNum(sumAdd - sumDed)} جنية</b></span>
+          </div>
+        `;
+      }
+
+      tableEl.innerHTML = `
+        <div class="rep-table-card">
+          <div class="rep-table-head" style="grid-template-columns:${gridTpl};">${headCols}</div>
+          ${rowsHtml || '<div class="empty-msg">لا توجد بيانات مطابقة في هذه الفترة.</div>'}
+        </div>
+      `;
+
+      bottomEl.classList.remove("hidden");
+      bottomEl.innerHTML = `
+        <div class="rep-summary-bar" onclick="if(document.getElementById('repSummaryExtra')){reportSummaryExpanded=!reportSummaryExpanded;document.getElementById('repSummaryExtra').classList.toggle('hidden',!reportSummaryExpanded);}">
+          <span>${sumLabel}</span>
+          <span>${sumValHtml}</span>
+        </div>
+        ${extraHtml}
+        ${showPeriodBar ? periodSelectHtml("onReportPeriodChange(this.value)") : ""}
       `;
     }
 
@@ -2347,8 +3954,132 @@
       }
     }
 
+    // ===== Back Button & Exit Confirmation =====
+    let allowCashierExit = false;
+
+    function armCashierBackTrap() {
+      if (allowCashierExit) return;
+      try {
+        if (!history.state || history.state.cashierTrap !== "active") {
+          history.pushState({ cashierTrap: "active" }, "");
+        }
+      } catch (_) {}
+    }
+
+    function openExitConfirmModal() {
+      document.getElementById("exitConfirmOverlay")?.classList.remove("hidden");
+    }
+
+    function closeExitConfirmModal() {
+      document.getElementById("exitConfirmOverlay")?.classList.add("hidden");
+    }
+
+    function confirmAppExit() {
+      allowCashierExit = true;
+      closeExitConfirmModal();
+      try {
+        history.go(-2);
+      } catch (_) {
+        window.close();
+      }
+    }
+
+    function isShownEl(id) {
+      const el = document.getElementById(id);
+      return Boolean(el && !el.classList.contains("hidden"));
+    }
+
+    window.addEventListener("popstate", () => {
+      if (allowCashierExit) return;
+
+      if (isShownEl("deleteProdConfirmOverlay")) {
+        closeDeleteProdConfirm();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("quickAddQtyOverlay")) {
+        closeQuickAddQtyModal();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("exitConfirmOverlay")) {
+        closeExitConfirmModal();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("driverPhoneOverlay")) {
+        closeDriverPhoneModal();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("editOrderOverlay")) {
+        closeEditOrderModal();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("offerFormBox") && isShownEl("offersOverlay")) {
+        if (typeof hideOfferForm === "function") hideOfferForm();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("offersOverlay")) {
+        closeOffersManageModal();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("ordersOverlay")) {
+        closeOrdersModal();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("addProductOverlay")) {
+        closeAddProductModal();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("editPriceOverlay")) {
+        closeEditPriceModal();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("setupOverlay")) {
+        closeSettings();
+        armCashierBackTrap();
+        return;
+      }
+      if (isShownEl("sideDrawer")) {
+        closeDrawer();
+        armCashierBackTrap();
+        return;
+      }
+      if (activeView === "product_detail") {
+        openWarehouseView();
+        armCashierBackTrap();
+        return;
+      }
+      if (activeView === "report_detail") {
+        openAccountingView("reports");
+        armCashierBackTrap();
+        return;
+      }
+      if (activeView !== "home") {
+        goHome();
+        armCashierBackTrap();
+        return;
+      }
+
+      armCashierBackTrap();
+      openExitConfirmModal();
+    });
+
+    document.addEventListener("pointerdown", armCashierBackTrap, { passive: true });
+
     // ===== Init =====
     (function init() {
+      try {
+        history.replaceState({ cashierTrap: "root" }, "");
+        history.pushState({ cashierTrap: "active" }, "");
+      } catch (_) {}
       updateHeaderState();
       if (!config.pin) {
         openSettings();
