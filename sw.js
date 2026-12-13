@@ -1,4 +1,4 @@
-const CACHE_NAME = "frozen-smile-wholesale-v6";
+const CACHE_NAME = "frozen-smile-wholesale-v7";
 
 const CORE_ASSETS = [
   "./",
