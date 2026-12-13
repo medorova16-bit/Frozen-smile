@@ -928,6 +928,10 @@
           <input id="newCartonQty" class="field-input" type="number" min="1" placeholder="12" />
         </div>
       </div>
+      <div>
+        <label class="field-label">سعر التكلفة / الشراء للقطعة (موحد للقطاعي والجملة)</label>
+        <input id="newProdCostPrice" class="field-input" type="number" min="0" step="0.5" placeholder="مثال: 165" />
+      </div>
       <div class="field-grid-2">
         <div>
           <label class="field-label">الكمية في المخزن</label>
@@ -959,6 +963,10 @@
       <div id="editCartonPriceWrap" class="hidden">
         <label class="field-label">سعر الكرتونة الجديد (جنيه)</label>
         <input id="editCartonPriceInput" class="field-input" type="number" min="0" step="0.5" />
+      </div>
+      <div>
+        <label class="field-label">سعر التكلفة / الشراء للقطعة (يُحفظ للقطاعي والجملة معاً)</label>
+        <input id="editCostPriceInput" class="field-input" type="number" min="0" step="0.5" placeholder="مثال: 165" />
       </div>
       <div style="display:flex;gap:8px;margin-top:4px;">
         <button type="button" class="primary-btn" id="saveEditPriceBtn" onclick="submitEditPrice()">حفظ السعر</button>
@@ -1121,6 +1129,7 @@
 
     <div id="accSubTabs" class="acc-sub-tabs">
       <button type="button" class="acc-sub-tab active" id="accSubSales" onclick="switchAccSub('sales')">المبيعات</button>
+      <button type="button" class="acc-sub-tab" id="accSubProfit" onclick="switchAccSub('profit')">الأرباح</button>
       <button type="button" class="acc-sub-tab" id="accSubSupply" onclick="switchAccSub('supply')">المشتريات</button>
       <button type="button" class="acc-sub-tab" id="accSubTop" onclick="switchAccSub('top')">الأكثر مبيعاً</button>
     </div>
@@ -1146,7 +1155,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbysTScLmAg_SUAlANNw0it8jPHDCixGEHVfYQ_IYtVZtACwyMW_iWcr1aFssyz2MoaGMg/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw65vIDFvFAhzfJN0ibPwm3YURatbEbu-RtVSfCk_3rD5THdzYzcYMxcDxPU2Id3sH9EQ/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
 
     let config = loadCfg();
@@ -1174,7 +1183,8 @@
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzyWo5EMpOT2wVZv4XiXjq02DGfz_LOSyq9EZ3uJyMHMYDg7WlDtUKpfqBpERh3ag1P/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbwqcG3s-Js74rOxJkJjp5gUohpDYkKIVoD8r9ma99zEkaykHOkmZURrNgwcYnAPN5p-/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec" ||
-          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec"
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec" ||
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbysTScLmAg_SUAlANNw0it8jPHDCixGEHVfYQ_IYtVZtACwyMW_iWcr1aFssyz2MoaGMg/exec"
         )) {
           cfg.scriptUrl = DEFAULT_SCRIPT_URL;
           localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
@@ -1378,6 +1388,7 @@
       document.getElementById("editPriceProdName").textContent = prod.name;
       document.getElementById("editPriceMainLabel").textContent = isW ? "سعر القطعة الجديد (جنيه)" : "السعر الجديد (جنيه)";
       document.getElementById("editPriceInput").value = Number(prod.price || 0);
+      document.getElementById("editCostPriceInput").value = Number(prod.costPrice || 0) || "";
       const cWrap = document.getElementById("editCartonPriceWrap");
       if (isW) {
         cWrap.classList.remove("hidden");
@@ -1404,12 +1415,14 @@
       btn.disabled = true;
       btn.textContent = "جاري الحفظ...";
       try {
+        const costRaw = document.getElementById("editCostPriceInput").value.trim();
         const payload = {
           action: "update_price",
           section: activeSection,
           id: editingPriceProd.id,
           rowIndex: editingPriceProd.rowIndex,
-          price: newPrice
+          price: newPrice,
+          costPrice: costRaw !== "" ? Math.max(0, Number(costRaw) || 0) : undefined
         };
         if (activeSection === "wholesale") {
           payload.cartonPrice = Number(document.getElementById("editCartonPriceInput").value || 0);
@@ -1419,6 +1432,12 @@
         editingPriceProd.price = res.price !== undefined ? Number(res.price) : newPrice;
         if (activeSection === "wholesale" && res.cartonPrice !== undefined) {
           editingPriceProd.cartonPrice = Number(res.cartonPrice);
+        }
+        if (res.costPrice !== undefined) {
+          editingPriceProd.costPrice = Number(res.costPrice || 0);
+          productsBySection.retail = null;
+          productsBySection.wholesale = null;
+          fetchProducts(false);
         }
         closeEditPriceModal();
         renderList();
@@ -1474,6 +1493,7 @@
       document.getElementById("newUnitPrice").value = "";
       document.getElementById("newCartonPrice").value = "";
       document.getElementById("newCartonQty").value = "";
+      document.getElementById("newProdCostPrice").value = "";
       document.getElementById("newProdStock").value = "0";
       document.getElementById("newProdAvail").value = "true";
       document.getElementById("addProductOverlay").classList.remove("hidden");
@@ -1490,7 +1510,8 @@
       const stock = Math.max(0, Number(document.getElementById("newProdStock").value || 0));
       const available = document.getElementById("newProdAvail").value === "true";
 
-      const payload = { action: "add_product", section: activeSection, name, category, stock, available };
+      const costPrice = Math.max(0, Number(document.getElementById("newProdCostPrice").value || 0));
+      const payload = { action: "add_product", section: activeSection, name, category, stock, costPrice, available };
       if (!name || !category) {
         showToast("اكتب اسم الصنف والتصنيف.", "err");
         return;
@@ -1624,7 +1645,14 @@
         availBtn.textContent = p.available ? "✅ متاح" : "❌ غير متاح";
         availBtn.onclick = () => toggleAvailable(p, availBtn);
 
-        meta.append(priceSpan, stockSpan, availBtn);
+        meta.append(priceSpan);
+        if (Number(p.costPrice || 0) > 0) {
+          const costSpan = document.createElement("span");
+          costSpan.className = "stock-pill";
+          costSpan.textContent = `تكلفة: ${p.costPrice} ج`;
+          meta.append(costSpan);
+        }
+        meta.append(stockSpan, availBtn);
         info.append(name, meta);
         card.appendChild(info);
 
@@ -1749,6 +1777,7 @@
     function switchAccSub(sub) {
       accSub = sub;
       document.getElementById("accSubSales").classList.toggle("active", sub === "sales");
+      document.getElementById("accSubProfit").classList.toggle("active", sub === "profit");
       document.getElementById("accSubSupply").classList.toggle("active", sub === "supply");
       document.getElementById("accSubTop").classList.toggle("active", sub === "top");
       renderAccountingBody();
@@ -1795,7 +1824,7 @@
           `).join("");
           return;
         }
-        const src = accSub === "supply" ? (d.overview && d.overview.supply) || {} : (d.overview && d.overview.sales) || {};
+        const src = accSub === "profit" ? (d.overview && d.overview.profit) || {} : (accSub === "supply" ? (d.overview && d.overview.supply) || {} : (d.overview && d.overview.sales) || {});
         const rows = [
           ["اليوم", src.today || 0],
           ["أمس", src.yesterday || 0],
@@ -1830,6 +1859,7 @@
           <div class="acc-stat-card"><span class="acc-stat-label">إجمالي المبيعات</span><span class="acc-stat-val">${fmtNum(aggMap.sales)} ج</span></div>
           <div class="acc-stat-card"><span class="acc-stat-label">إجمالي المرتجعات</span><span class="acc-stat-val">${fmtNum(aggMap.returns)} ج</span></div>
           <div class="acc-stat-card"><span class="acc-stat-label">صافي المبيعات</span><span class="acc-stat-val">${fmtNum(net)} ج</span></div>
+          <div class="acc-stat-card"><span class="acc-stat-label">إجمالي الأرباح</span><span class="acc-stat-val" style="color:#0f766e;">${fmtNum(aggMap.profit || 0)} ج</span></div>
           <div class="acc-stat-card"><span class="acc-stat-label">إجمالي المشتريات (التوريد)</span><span class="acc-stat-val">${fmtNum(aggMap.supply)} ج</span></div>
         `;
         return;
