@@ -1,8 +1,9 @@
 {
+  "id": "./cashier.html",
   "name": "كاشير فروزن سمايل | FROZEN SMILE POS",
   "short_name": "كاشير فروزن",
   "start_url": "./cashier.html",
-  "scope": "./",
+  "scope": "./cashier.html",
   "display": "standalone",
   "background_color": "#4c0519",
   "theme_color": "#881337",
