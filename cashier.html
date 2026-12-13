@@ -607,6 +607,97 @@
       color: #fff;
       border-color: transparent;
     }
+
+    .order-deducted-badge {
+      font-size: 10px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+    .order-tools-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .order-tool-btn {
+      border: 1px solid var(--border);
+      background: #fff7f8;
+      color: var(--primary-dark);
+      border-radius: 9px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .report-kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .report-kpi-card {
+      background: #fff7f8;
+      border: 1px solid #fecdd3;
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+    }
+    .report-kpi-val {
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+    .report-kpi-lbl {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+    .report-section-title {
+      font-size: 12.5px;
+      font-weight: 900;
+      color: var(--ink);
+      margin-top: 6px;
+    }
+    .report-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    .report-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .offer-manage-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .edit-order-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
   </style>
 </head>
 <body>
@@ -721,6 +812,64 @@
     </div>
   </div>
 
+  <div id="editOrderOverlay" class="overlay hidden">
+    <div class="modal-card orders-modal-card">
+      <div class="topbar-row" style="margin-bottom:0;">
+        <div class="setup-title" id="editOrderTitle">✏️ تعديل أصناف الطلب</div>
+        <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;" onclick="closeEditOrderModal()">إغلاق</button>
+      </div>
+      <div id="editOrderItemsList" class="orders-list" style="max-height:46vh;"></div>
+      <div id="editOrderTotalPreview" style="font-size:13.5px;font-weight:900;color:var(--primary-dark);text-align:center;">الإجمالي الجديد: 0 ج</div>
+      <button type="button" class="primary-btn" id="saveEditedOrderBtn" onclick="saveEditedOrderItems()">حفظ التعديل</button>
+    </div>
+  </div>
+
+  <div id="offersManageOverlay" class="overlay hidden">
+    <div class="modal-card orders-modal-card">
+      <div class="topbar-row" style="margin-bottom:0;">
+        <div class="setup-title" id="offersManageTitle">🏷️ إدارة العروض</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;" onclick="resetOfferForm()">➕ عرض جديد</button>
+          <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;" onclick="closeOffersManageModal()">إغلاق</button>
+        </div>
+      </div>
+      <div id="offerFormBox" style="background:#fff7f8;border:1px solid #fecdd3;border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:7px;">
+        <input id="offerTitleInput" class="field-input" type="text" placeholder="عنوان العرض (مثال: عرض البانيه العائلي)" />
+        <input id="offerDescInput" class="field-input" type="text" placeholder="وصف العرض (اختياري)" />
+        <div class="grid-2">
+          <input id="offerPriceInput" class="field-input" type="number" min="0" step="any" placeholder="سعر العرض (ج)" />
+          <input id="offerOldPriceInput" class="field-input" type="number" min="0" step="any" placeholder="السعر قبل الخصم" />
+        </div>
+        <div class="grid-2">
+          <input id="offerImageInput" class="field-input" type="text" placeholder="اسم الصورة (مثال: ./111.jpeg)" />
+          <select id="offerAvailInput" class="field-input">
+            <option value="true">✅ متاح</option>
+            <option value="false">❌ متوقف</option>
+          </select>
+        </div>
+        <button type="button" class="primary-btn" id="saveOfferBtn" onclick="submitOfferForm()">حفظ العرض</button>
+      </div>
+      <div id="offersManageList" class="orders-list" style="max-height:38vh;">
+        <div class="empty-msg">جاري تحميل العروض...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="reportsOverlay" class="overlay hidden">
+    <div class="modal-card orders-modal-card">
+      <div class="topbar-row" style="margin-bottom:0;">
+        <div class="setup-title" id="reportsTitle">📊 ملخص اليوم والنواقص</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;" onclick="fetchDashboardSummary()">🔄 تحديث</button>
+          <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;" onclick="closeReportsModal()">إغلاق</button>
+        </div>
+      </div>
+      <div id="reportsBody" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="empty-msg">جاري تحميل التقارير...</div>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-row">
@@ -730,6 +879,8 @@
         </div>
         <div class="top-actions">
           <button type="button" class="icon-btn" onclick="openOrdersModal()">📋 الطلبات</button>
+          <button type="button" class="icon-btn" onclick="openOffersManageModal()">🏷️ العروض</button>
+          <button type="button" class="icon-btn" onclick="openReportsModal()">📊 التقارير</button>
           <button type="button" class="icon-btn add-prod" onclick="openAddProductModal()">➕ صنف جديد</button>
           <button type="button" class="icon-btn" onclick="fetchProducts(true)">🔄</button>
           <button type="button" class="icon-btn" onclick="openSettings()">⚙️</button>
@@ -772,7 +923,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
 
     let config = loadCfg();
@@ -790,7 +941,7 @@
     function loadCfg() {
       try {
         const cfg = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
-        if (cfg && (cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzyWo5EMpOT2wVZv4XiXjq02DGfz_LOSyq9EZ3uJyMHMYDg7WlDtUKpfqBpERh3ag1P/exec" || cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbwqcG3s-Js74rOxJkJjp5gUohpDYkKIVoD8r9ma99zEkaykHOkmZURrNgwcYnAPN5p-/exec")) {
+        if (cfg && (cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzyWo5EMpOT2wVZv4XiXjq02DGfz_LOSyq9EZ3uJyMHMYDg7WlDtUKpfqBpERh3ag1P/exec" || cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbwqcG3s-Js74rOxJkJjp5gUohpDYkKIVoD8r9ma99zEkaykHOkmZURrNgwcYnAPN5p-/exec" || cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec")) {
           cfg.scriptUrl = DEFAULT_SCRIPT_URL;
           localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
         }
@@ -1351,10 +1502,19 @@
         refSpan.className = "order-ref";
         refSpan.textContent = `#${ord.orderRef} • ${Number(ord.total || 0)} ج`;
 
+        const rightBadges = document.createElement("div");
+        rightBadges.style.cssText = "display:flex;gap:5px;align-items:center;flex-wrap:wrap;";
         const badge = document.createElement("span");
         badge.className = `order-status-badge ${getOrderStatusClass(ord.status)}`;
         badge.textContent = ord.status || "قيد المراجعة";
-        head.append(refSpan, badge);
+        rightBadges.appendChild(badge);
+        if (ord.stockDeducted) {
+          const ded = document.createElement("span");
+          ded.className = "order-deducted-badge";
+          ded.textContent = "تم خصم المخزون ✓";
+          rightBadges.appendChild(ded);
+        }
+        head.append(refSpan, rightBadges);
 
         const meta = document.createElement("div");
         meta.className = "order-meta";
@@ -1379,7 +1539,24 @@
           actions.appendChild(b);
         });
 
-        card.append(head, meta, itemsBox, actions);
+        const toolsRow = document.createElement("div");
+        toolsRow.className = "order-tools-row";
+        if (!ord.stockDeducted && Array.isArray(ord.items) && ord.items.length > 0) {
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "order-tool-btn";
+          editBtn.textContent = "✏️ تعديل الأصناف";
+          editBtn.onclick = () => openEditOrderModal(ord);
+          toolsRow.appendChild(editBtn);
+        }
+        const invBtn = document.createElement("button");
+        invBtn.type = "button";
+        invBtn.className = "order-tool-btn";
+        invBtn.textContent = "🖨️ طباعة / مشاركة فاتورة";
+        invBtn.onclick = () => printOrderInvoice(ord);
+        toolsRow.appendChild(invBtn);
+
+        card.append(head, meta, itemsBox, toolsRow, actions);
         listEl.appendChild(card);
       });
     }
@@ -1403,11 +1580,321 @@
           target.updatedAt = data.updatedAt || target.updatedAt;
         }
         renderOrders();
-        showToast(`تم تحديث #${orderRef} إلى «${newStatus}»`, "ok");
+        if (data.stockChanged) {
+          showToast(`تم تحديث #${orderRef} إلى «${newStatus}» وتحديث المخزون تلقائياً`, "ok");
+          fetchProducts(true);
+        } else {
+          showToast(`تم تحديث #${orderRef} إلى «${newStatus}»`, "ok");
+        }
       } catch (_) {
         showToast("خطأ في الاتصال بالسكربت.", "err");
       } finally {
         if (btnEl) btnEl.disabled = false;
+      }
+    }
+
+
+    let editingOrderObj = null;
+    let editingOrderItems = [];
+
+    function openEditOrderModal(ord) {
+      editingOrderObj = ord;
+      editingOrderItems = (ord.items || []).map((it) => ({ ...it }));
+      document.getElementById("editOrderTitle").textContent = `✏️ تعديل طلب #${ord.orderRef}`;
+      renderEditOrderItems();
+      document.getElementById("editOrderOverlay").classList.remove("hidden");
+    }
+
+    function closeEditOrderModal() {
+      document.getElementById("editOrderOverlay").classList.add("hidden");
+      editingOrderObj = null;
+      editingOrderItems = [];
+    }
+
+    function renderEditOrderItems() {
+      const listEl = document.getElementById("editOrderItemsList");
+      listEl.innerHTML = "";
+      let total = 0;
+      editingOrderItems.forEach((it, idx) => {
+        total += (Number(it.qty) || 0) * (Number(it.price) || 0);
+        const row = document.createElement("div");
+        row.className = "edit-order-item-row";
+        row.innerHTML = `
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:12px;font-weight:900;">${escapeHtml(it.name || "")}</div>
+            <div style="font-size:11px;font-weight:700;color:var(--muted);">${escapeHtml(it.unitLabel || "قطعة")} • ${Number(it.price || 0)} ج</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" class="order-tool-btn" onclick="adjEditOrderQty(${idx}, -1)">-</button>
+            <span style="font-size:12.5px;font-weight:900;min-width:20px;text-align:center;">${Number(it.qty || 0)}</span>
+            <button type="button" class="order-tool-btn" onclick="adjEditOrderQty(${idx}, 1)">+</button>
+            <button type="button" class="order-tool-btn" style="color:#dc2626;" onclick="removeEditOrderItem(${idx})">🗑</button>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+      if (editingOrderItems.length === 0) {
+        listEl.innerHTML = '<div class="empty-msg">لا توجد أصناف في الطلب.</div>';
+      }
+      document.getElementById("editOrderTotalPreview").textContent = `الإجمالي الجديد: ${total} ج`;
+    }
+
+    function adjEditOrderQty(idx, delta) {
+      const it = editingOrderItems[idx];
+      if (!it) return;
+      const next = (Number(it.qty) || 0) + delta;
+      if (next <= 0) {
+        editingOrderItems.splice(idx, 1);
+      } else {
+        it.qty = next;
+      }
+      renderEditOrderItems();
+    }
+
+    function removeEditOrderItem(idx) {
+      editingOrderItems.splice(idx, 1);
+      renderEditOrderItems();
+    }
+
+    async function saveEditedOrderItems() {
+      if (!editingOrderObj || editingOrderItems.length === 0) {
+        showToast("أضف صنفاً واحداً على الأقل.", "err");
+        return;
+      }
+      const btn = document.getElementById("saveEditedOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+      try {
+        const data = await callApi({
+          action: "update_order_items",
+          section: activeSection,
+          orderRef: editingOrderObj.orderRef,
+          items: editingOrderItems
+        });
+        if (!data || data.ok !== true) {
+          showToast((data && (data.message || data.error)) || "تعذر حفظ التعديل.", "err");
+          return;
+        }
+        editingOrderObj.items = data.items || editingOrderItems;
+        editingOrderObj.itemsSummary = data.itemsSummary || editingOrderObj.itemsSummary;
+        editingOrderObj.total = data.total;
+        closeEditOrderModal();
+        renderOrders();
+        showToast("تم تعديل أصناف الطلب وحفظ الإجمالي.", "ok");
+      } catch (_) {
+        showToast("تعذر الاتصال بالسكربت.", "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ التعديل";
+      }
+    }
+
+    function printOrderInvoice(ord) {
+      const secWord = activeSection === "wholesale" ? "جملة" : "قطاعي";
+      const html = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>فاتورة #${escapeHtml(ord.orderRef)}</title>
+      <style>body{font-family:Tahoma,Arial,sans-serif;padding:20px;max-width:420px;margin:auto;color:#111}h2{margin:0 0 6px;color:#881337}hr{border:none;border-top:1px dashed #999;margin:10px 0}.row{font-size:13px;margin:4px 0}.items{white-space:pre-line;background:#f8fafc;padding:10px;border-radius:8px;font-size:13px;line-height:1.6}.tot{font-size:16px;font-weight:bold;margin-top:8px}button{margin-top:14px;padding:10px 18px;background:#881337;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer}@media print{button{display:none}}</style></head>
+      <body><h2>❄️ FROZEN SMILE (${secWord})</h2>
+      <div class="row"><b>رقم الطلب:</b> #${escapeHtml(ord.orderRef)}</div>
+      <div class="row"><b>التاريخ:</b> ${escapeHtml(ord.createdAt || "")}</div>
+      <div class="row"><b>العميل:</b> ${escapeHtml(ord.customerName || "-")} | ${escapeHtml(ord.customerPhone || "-")}</div>
+      <div class="row"><b>العنوان:</b> ${escapeHtml(ord.address || "-")}</div>
+      <div class="row"><b>الحالة:</b> ${escapeHtml(ord.status || "قيد المراجعة")}</div>
+      <hr><div class="items">${escapeHtml(ord.itemsSummary || "-")}</div><hr>
+      <div class="tot">الإجمالي: ${Number(ord.total || 0)} جنيه</div>
+      ${ord.notes ? `<div class="row"><b>ملاحظات:</b> ${escapeHtml(ord.notes)}</div>` : ""}
+      <button onclick="window.print()">🖨️ طباعة / حفظ PDF</button></body></html>`;
+      const w = window.open("", "_blank");
+      if (w) {
+        w.document.write(html);
+        w.document.close();
+      } else {
+        showToast("اسمح بفتح النوافذ المنبثقة للطباعة.", "err");
+      }
+    }
+
+    let offersManageData = [];
+    let editingOfferRowIndex = 0;
+    let editingOfferId = "";
+
+    function openOffersManageModal() {
+      const secWord = activeSection === "wholesale" ? "الجملة" : "القطاعي";
+      document.getElementById("offersManageTitle").textContent = `🏷️ عروض ${secWord}`;
+      resetOfferForm();
+      document.getElementById("offersManageOverlay").classList.remove("hidden");
+      fetchOffersManage();
+    }
+
+    function closeOffersManageModal() {
+      document.getElementById("offersManageOverlay").classList.add("hidden");
+    }
+
+    function resetOfferForm() {
+      editingOfferRowIndex = 0;
+      editingOfferId = "";
+      document.getElementById("offerTitleInput").value = "";
+      document.getElementById("offerDescInput").value = "";
+      document.getElementById("offerPriceInput").value = "";
+      document.getElementById("offerOldPriceInput").value = "";
+      document.getElementById("offerImageInput").value = "./111.jpeg";
+      document.getElementById("offerAvailInput").value = "true";
+      document.getElementById("saveOfferBtn").textContent = "حفظ العرض";
+    }
+
+    function editOfferIntoForm(of) {
+      editingOfferRowIndex = Number(of.rowIndex || 0);
+      editingOfferId = of.id || "";
+      document.getElementById("offerTitleInput").value = of.title || "";
+      document.getElementById("offerDescInput").value = of.description || "";
+      document.getElementById("offerPriceInput").value = of.price || 0;
+      document.getElementById("offerOldPriceInput").value = of.oldPrice || 0;
+      document.getElementById("offerImageInput").value = of.image || "./111.jpeg";
+      document.getElementById("offerAvailInput").value = of.available ? "true" : "false";
+      document.getElementById("saveOfferBtn").textContent = "تحديث العرض";
+    }
+
+    async function fetchOffersManage() {
+      const listEl = document.getElementById("offersManageList");
+      listEl.innerHTML = '<div class="empty-msg">جاري تحميل العروض...</div>';
+      try {
+        const data = await callApi({ action: "get_offers", section: activeSection });
+        if (!data || data.ok !== true) {
+          listEl.innerHTML = '<div class="empty-msg">تأكد من تحديث سكربت الكاشير.</div>';
+          return;
+        }
+        offersManageData = Array.isArray(data.offers) ? data.offers : [];
+        renderOffersManage();
+      } catch (_) {
+        listEl.innerHTML = '<div class="empty-msg">تعذر الاتصال بالسكربت.</div>';
+      }
+    }
+
+    function renderOffersManage() {
+      const listEl = document.getElementById("offersManageList");
+      if (offersManageData.length === 0) {
+        listEl.innerHTML = '<div class="empty-msg">لا توجد عروض مضافة حالياً.</div>';
+        return;
+      }
+      listEl.innerHTML = "";
+      offersManageData.forEach((of) => {
+        const card = document.createElement("div");
+        card.className = "offer-manage-card";
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:12.5px;font-weight:900;">${escapeHtml(of.title)}</span>
+            <span class="order-status-badge ${of.available ? "st-done" : "st-cancel"}">${of.available ? "متاح" : "متوقف"}</span>
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);">${escapeHtml(of.description || "-")} • السعر: ${Number(of.price || 0)} ج ${of.oldPrice ? `(بدلاً من ${Number(of.oldPrice)} ج)` : ""}</div>
+        `;
+        const row = document.createElement("div");
+        row.className = "order-tools-row";
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "order-tool-btn";
+        editBtn.textContent = "✏️ تعديل";
+        editBtn.onclick = () => editOfferIntoForm(of);
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "order-tool-btn";
+        delBtn.style.color = "#dc2626";
+        delBtn.textContent = "🗑 حذف";
+        delBtn.onclick = () => deleteOfferItem(of.rowIndex);
+        row.append(editBtn, delBtn);
+        card.appendChild(row);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function submitOfferForm() {
+      const title = document.getElementById("offerTitleInput").value.trim();
+      if (!title) { showToast("أدخل عنوان العرض أولاً.", "err"); return; }
+      const btn = document.getElementById("saveOfferBtn");
+      btn.disabled = true;
+      try {
+        const data = await callApi({
+          action: "save_offer",
+          section: activeSection,
+          rowIndex: editingOfferRowIndex,
+          id: editingOfferId,
+          title,
+          description: document.getElementById("offerDescInput").value.trim(),
+          price: Number(document.getElementById("offerPriceInput").value || 0),
+          oldPrice: Number(document.getElementById("offerOldPriceInput").value || 0),
+          image: document.getElementById("offerImageInput").value.trim() || "./111.jpeg",
+          available: document.getElementById("offerAvailInput").value === "true"
+        });
+        if (!data || data.ok !== true) {
+          showToast("تعذر حفظ العرض.", "err");
+          return;
+        }
+        offersManageData = Array.isArray(data.offers) ? data.offers : [];
+        resetOfferForm();
+        renderOffersManage();
+        showToast("تم حفظ العرض في الشيت بنجاح.", "ok");
+      } catch (_) {
+        showToast("تعذر الاتصال بالسكربت.", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function deleteOfferItem(rowIndex) {
+      try {
+        const data = await callApi({ action: "delete_offer", section: activeSection, rowIndex });
+        if (data && data.ok === true) {
+          offersManageData = Array.isArray(data.offers) ? data.offers : [];
+          renderOffersManage();
+          showToast("تم حذف العرض.", "ok");
+        }
+      } catch (_) {
+        showToast("تعذر حذف العرض.", "err");
+      }
+    }
+
+    function openReportsModal() {
+      const secWord = activeSection === "wholesale" ? "الجملة" : "القطاعي";
+      document.getElementById("reportsTitle").textContent = `📊 تقارير ${secWord}`;
+      document.getElementById("reportsOverlay").classList.remove("hidden");
+      fetchDashboardSummary();
+    }
+
+    function closeReportsModal() {
+      document.getElementById("reportsOverlay").classList.add("hidden");
+    }
+
+    async function fetchDashboardSummary() {
+      const bodyEl = document.getElementById("reportsBody");
+      bodyEl.innerHTML = '<div class="empty-msg">جاري تحميل الملخص...</div>';
+      try {
+        const data = await callApi({ action: "get_dashboard_summary", section: activeSection });
+        if (!data || data.ok !== true) {
+          bodyEl.innerHTML = '<div class="empty-msg">تأكد من تحديث سكربت الكاشير.</div>';
+          return;
+        }
+        const topHtml = (data.topItems || []).length
+          ? data.topItems.map((it) => `<div class="report-row"><span>${escapeHtml(it.name)} (${it.qty})</span><span style="color:var(--primary-dark);">${it.total} ج</span></div>`).join("")
+          : '<div class="empty-msg" style="padding:8px;">لا توجد مبيعات مسجلة اليوم بعد.</div>';
+        const lowHtml = (data.lowStock || []).length
+          ? data.lowStock.map((p) => `<div class="report-row"><span>${escapeHtml(p.name)}</span><span style="color:#dc2626;">باقي ${Number(p.stock || 0)}</span></div>`).join("")
+          : '<div class="empty-msg" style="padding:8px;">المخزون ممتاز، لا توجد نواقص أقل من 5.</div>';
+
+        bodyEl.innerHTML = `
+          <div class="report-kpi-grid">
+            <div class="report-kpi-card">
+              <div class="report-kpi-val">${Number(data.todaySalesTotal || 0)} ج</div>
+              <div class="report-kpi-lbl">مبيعات اليوم (${escapeHtml(data.todayDate || "")})</div>
+            </div>
+            <div class="report-kpi-card">
+              <div class="report-kpi-val">${Number(data.todaySalesUnits || 0)}</div>
+              <div class="report-kpi-lbl">إجمالي القطع المباعة اليوم</div>
+            </div>
+          </div>
+          <div class="report-section-title">🔥 الأكثر مبيعاً اليوم</div>
+          <div class="report-list">${topHtml}</div>
+          <div class="report-section-title">⚠️ تنبيهات النواقص (5 أو أقل)</div>
+          <div class="report-list">${lowHtml}</div>
+        `;
+      } catch (_) {
+        bodyEl.innerHTML = '<div class="empty-msg">تعذر الاتصال بالسكربت.</div>';
       }
     }
 
