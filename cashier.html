@@ -990,6 +990,21 @@
     </div>
   </div>
 
+  <div id="driverPhoneOverlay" class="overlay hidden" style="z-index:120;">
+    <div class="setup-card">
+      <div class="setup-title">🛵 بيانات الدليفري للتوصيل</div>
+      <div class="setup-sub" id="driverModalSub">أدخل رقم هاتف الدليفري ليظهر للعميل في صفحة "طلباتي" للتواصل معه مباشرة.</div>
+      <div>
+        <label class="field-label">رقم هاتف الدليفري:</label>
+        <input id="driverPhoneInput" class="field-input" type="tel" inputmode="tel" placeholder="مثال: 01012345678" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" class="primary-btn" id="confirmDriverBtn" onclick="confirmDriverPhoneStatus()">✅ تأكيد وحفظ</button>
+        <button type="button" class="secondary-btn" onclick="cancelDriverPhoneModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
   <div id="editOrderOverlay" class="overlay hidden">
     <div class="setup-card" style="max-width:520px;max-height:88vh;">
       <div style="display:flex;align-items:center;justify-content:space-between;">
@@ -1155,7 +1170,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw65vIDFvFAhzfJN0ibPwm3YURatbEbu-RtVSfCk_3rD5THdzYzcYMxcDxPU2Id3sH9EQ/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
 
     let config = loadCfg();
@@ -1184,7 +1199,8 @@
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbwqcG3s-Js74rOxJkJjp5gUohpDYkKIVoD8r9ma99zEkaykHOkmZURrNgwcYnAPN5p-/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzBwqBopIV5LCFcRyRQ4QZ9lo98Zcs_-RJXLTXWvVga9FaGxCvM75lmv7Xl_EPxc6_1sw/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec" ||
-          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbysTScLmAg_SUAlANNw0it8jPHDCixGEHVfYQ_IYtVZtACwyMW_iWcr1aFssyz2MoaGMg/exec"
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbysTScLmAg_SUAlANNw0it8jPHDCixGEHVfYQ_IYtVZtACwyMW_iWcr1aFssyz2MoaGMg/exec" ||
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbw65vIDFvFAhzfJN0ibPwm3YURatbEbu-RtVSfCk_3rD5THdzYzcYMxcDxPU2Id3sH9EQ/exec"
         )) {
           cfg.scriptUrl = DEFAULT_SCRIPT_URL;
           localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
@@ -1959,7 +1975,11 @@
 
         const sel = document.createElement("select");
         sel.className = "status-select";
-        ORDER_STATUSES.forEach((st) => {
+        const isPickupOrd = String(ord.orderType || "").includes("استلام") || String(ord.orderType || "").includes("الفرع");
+        const allowedList = isPickupOrd
+          ? ["قيد المراجعة", "جاري التجهيز", "تم التسليم", "ملغي"]
+          : ORDER_STATUSES;
+        allowedList.forEach((st) => {
           const opt = document.createElement("option");
           opt.value = st;
           opt.textContent = st;
@@ -1975,6 +1995,13 @@
         meta.className = "order-meta";
         meta.textContent = `📞 ${ord.customerPhone || "-"} • ${ord.orderType || "توصيل"} • ${ord.createdAt || ""}${ord.address ? ` • 📍 ${ord.address}` : ""}`;
         card.appendChild(meta);
+
+        if (ord.driverPhone) {
+          const drvLine = document.createElement("div");
+          drvLine.style.cssText = "font-size:11.5px;font-weight:900;color:#166534;background:#dcfce7;padding:4px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;width:fit-content;";
+          drvLine.textContent = `🛵 رقم الدليفري: ${ord.driverPhone}`;
+          card.appendChild(drvLine);
+        }
 
         if (ord.itemsSummary) {
           const itemsEl = document.createElement("div");
@@ -2005,6 +2032,15 @@
           editBtn.onclick = () => openEditOrderModal(ord);
           actWrap.appendChild(editBtn);
         }
+        if (!isPickupOrd && ord.status !== "ملغي") {
+          const drvBtn = document.createElement("button");
+          drvBtn.type = "button";
+          drvBtn.className = "secondary-btn";
+          drvBtn.style.cssText = "padding:4px 9px;font-size:11px;";
+          drvBtn.textContent = ord.driverPhone ? "🛵 تعديل الدليفري" : "🛵 رقم الدليفري";
+          drvBtn.onclick = () => openDriverPhoneModal(ord, ord.status === "خرج للتوصيل" ? ord.status : "خرج للتوصيل", null);
+          actWrap.appendChild(drvBtn);
+        }
         const printBtn = document.createElement("button");
         printBtn.type = "button";
         printBtn.className = "secondary-btn";
@@ -2019,17 +2055,61 @@
       });
     }
 
-    async function updateOrderStatusFromCashier(ord, newStatus, selectEl) {
-      selectEl.disabled = true;
+    let pendingDriverCtx = null;
+    function openDriverPhoneModal(ord, targetStatus, selectEl) {
+      pendingDriverCtx = { ord, targetStatus, selectEl };
+      const lastDrv = localStorage.getItem("frozen_smile_last_driver_phone") || "";
+      document.getElementById("driverModalSub").textContent = `الطلب #${ord.orderRef} (${ord.customerName || "عميل"}) — أدخل رقم الدليفري ليظهر للعميل للتواصل المباشر:`;
+      document.getElementById("driverPhoneInput").value = ord.driverPhone || lastDrv;
+      document.getElementById("driverPhoneOverlay").classList.remove("hidden");
+    }
+
+    function cancelDriverPhoneModal() {
+      pendingDriverCtx = null;
+      document.getElementById("driverPhoneOverlay").classList.add("hidden");
+      renderOrdersList();
+    }
+
+    async function confirmDriverPhoneStatus() {
+      if (!pendingDriverCtx) return;
+      const ctx = pendingDriverCtx;
+      const drvPhone = document.getElementById("driverPhoneInput").value.trim();
+      if (drvPhone) localStorage.setItem("frozen_smile_last_driver_phone", drvPhone);
+      const btn = document.getElementById("confirmDriverBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
       try {
-        const res = await callApi({
+        await submitOrderStatusUpdate(ctx.ord, ctx.targetStatus, ctx.selectEl, drvPhone);
+        pendingDriverCtx = null;
+        document.getElementById("driverPhoneOverlay").classList.add("hidden");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "✅ تأكيد وحفظ";
+      }
+    }
+
+    async function updateOrderStatusFromCashier(ord, newStatus, selectEl) {
+      if (newStatus === "خرج للتوصيل") {
+        openDriverPhoneModal(ord, newStatus, selectEl);
+        return;
+      }
+      await submitOrderStatusUpdate(ord, newStatus, selectEl, undefined);
+    }
+
+    async function submitOrderStatusUpdate(ord, newStatus, selectEl, driverPhone) {
+      if (selectEl) selectEl.disabled = true;
+      try {
+        const payload = {
           action: "update_order_status",
           section: activeSection,
           orderRef: ord.orderRef,
           status: newStatus
-        });
+        };
+        if (driverPhone !== undefined) payload.driverPhone = driverPhone;
+        const res = await callApi(payload);
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "فشل تحديث الحالة");
         ord.status = newStatus;
+        if (res.driverPhone !== undefined) ord.driverPhone = res.driverPhone;
         if (res.stockDeducted !== undefined) ord.stockDeducted = res.stockDeducted;
         if (res.stockChanged) {
           productsBySection.retail = null;
@@ -2044,7 +2124,7 @@
         showToast("خطأ في تحديث الحالة: " + err.message, "err");
         renderOrdersList();
       } finally {
-        selectEl.disabled = false;
+        if (selectEl) selectEl.disabled = false;
       }
     }
 
