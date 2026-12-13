@@ -3094,8 +3094,12 @@
           <div class="modal-title" id="cartModalTitle">🛒 سلة المشتريات</div>
           <span class="cart-count-pill" id="cartItemsCountBadge">0</span>
         </div>
-        <div class="modal-header-right">
-          <button class="header-clear-btn" id="cartHeaderClearBtn" type="button" onclick="clearCart()">🗑 حذف الكل</button>
+        <div class="modal-header-right" style="gap:6px;">
+          <button class="refresh-orders-status-btn" id="cartHeaderOrdersBtn" type="button" onclick="closeCartModal(false); openPastOrdersModal();" style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+            <span>طلباتي</span>
+          </button>
+          <button class="header-clear-btn" id="cartHeaderClearBtn" type="button" onclick="clearCart()" style="white-space:nowrap;padding:6px 9px;">🗑 حذف</button>
           <button class="close-modal" type="button" onclick="closeCartModal(true)">✕</button>
         </div>
       </div>
