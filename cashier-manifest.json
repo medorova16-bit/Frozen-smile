@@ -1,18 +1,25 @@
 {
-  "id": "/Frozen-smile/cashier.html",
-  "name": "كاشير FROZEN SMILE",
+  "name": "كاشير فروزن سمايل | FROZEN SMILE POS",
   "short_name": "كاشير فروزن",
-  "start_url": "/Frozen-smile/cashier.html",
-  "scope": "/Frozen-smile/cashier.html",
+  "start_url": "./cashier.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#2e0510",
+  "background_color": "#4c0519",
   "theme_color": "#881337",
+  "dir": "rtl",
+  "lang": "ar",
   "icons": [
     {
-      "src": "https://medorova16-bit.github.io/Market-Frozen-smile-/icon-512.png",
+      "src": "cashier-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "cashier-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }
