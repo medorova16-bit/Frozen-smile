@@ -698,7 +698,7 @@
       z-index: 50;
       color: #ffffff;
     }
-    .bottom-bar.empty-cart { display: none; }
+    .bottom-bar.empty-cart, body.pos-searching .bottom-bar { display: none !important; }
 
     .mini-input {
       width: 100%;
@@ -812,9 +812,9 @@
 
     .toast {
       position: fixed;
-      top: 14px;
+      top: 66px;
       left: 50%;
-      transform: translateX(-50%) translateY(-20px);
+      transform: translateX(-50%) translateY(-14px);
       background: #0f766e;
       color: #ffffff;
       padding: 9px 16px;
@@ -1124,7 +1124,7 @@
       box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
       max-height: 240px;
       overflow-y: auto;
-      z-index: 60;
+      z-index: 95;
     }
     .pos-suggest-item {
       padding: 10px 12px;
@@ -1651,6 +1651,10 @@
 
   <!-- ===== VIEW 1: Home Dashboard (Screenshot 1 Style) ===== -->
   <main id="homeView" class="container">
+    <div id="offlineSyncBanner" class="hidden" style="background:#fef3c7;border:1px solid #f59e0b;color:#92400e;border-radius:12px;padding:9px 12px;margin-bottom:10px;display:none;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;">
+      <span id="offlineSyncText">وضع بدون إنترنت</span>
+      <button type="button" id="offlineSyncBtn" onclick="syncOfflineQueue(true)" style="border:none;background:#d97706;color:#fff;border-radius:8px;padding:5px 10px;font-size:11.5px;font-weight:900;cursor:pointer;">🔄 مزامنة الآن</button>
+    </div>
     <div class="home-search-wrap">
       <svg class="home-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="homeSearchInput" class="home-search-input" type="text" placeholder="بحث سريع في المخزن..." onkeydown="if(event.key==='Enter'){openWarehouseWithSearch(this.value);}" />
@@ -1709,7 +1713,7 @@
       <label class="pos-add-label">اضف منتج</label>
       <div class="pos-add-wrap">
         <div class="pos-add-box">
-          <input id="posSearchInput" class="pos-add-input" type="text" placeholder="ادخل اسم منتج بالفاتورة" oninput="renderPosSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault();addFirstPosMatch();}" />
+          <input id="posSearchInput" class="pos-add-input" type="text" placeholder="ادخل اسم منتج بالفاتورة" onfocus="document.body.classList.add('pos-searching');renderPosSuggestions();" onblur="setTimeout(()=>{document.body.classList.remove('pos-searching');document.getElementById('posSuggestList')?.classList.add('hidden');},220)" oninput="renderPosSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault();addFirstPosMatch();}" />
           <button type="button" class="pos-add-btn" onclick="addFirstPosMatch()">اضف</button>
         </div>
         <div id="posSuggestList" class="pos-suggest-list hidden"></div>
@@ -1815,6 +1819,109 @@
   <script>
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMSPpx-bd44KB-Yn-UeyCix3mC233hQw16xJjZARU0wtVQIUXivDj5T3Mn1EEXGUXKFg/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
+    const OFFLINE_PRODUCTS_KEY = "frozen_smile_offline_products_v1";
+    const OFFLINE_DASH_KEY = "frozen_smile_offline_dash_v1";
+    const OFFLINE_QUEUE_KEY = "frozen_smile_offline_queue_v1";
+
+    function loadOfflineCache() {
+      try {
+        const p = JSON.parse(localStorage.getItem(OFFLINE_PRODUCTS_KEY) || "null");
+        if (p && (Array.isArray(p.retail) || Array.isArray(p.wholesale))) {
+          productsBySection.retail = Array.isArray(p.retail) ? p.retail : null;
+          productsBySection.wholesale = Array.isArray(p.wholesale) ? p.wholesale : null;
+        }
+        const d = JSON.parse(localStorage.getItem(OFFLINE_DASH_KEY) || "null");
+        if (d && typeof d === "object") {
+          cachedDashboardBySection.retail = d.retail || null;
+          cachedDashboardBySection.wholesale = d.wholesale || null;
+        }
+      } catch (_) {}
+    }
+
+    function saveOfflineProducts() {
+      try {
+        localStorage.setItem(OFFLINE_PRODUCTS_KEY, JSON.stringify(productsBySection));
+      } catch (_) {}
+    }
+
+    function saveOfflineDash() {
+      try {
+        localStorage.setItem(OFFLINE_DASH_KEY, JSON.stringify(cachedDashboardBySection));
+      } catch (_) {}
+    }
+
+    function getOfflineQueue() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+
+    function saveOfflineQueue(arr) {
+      try {
+        localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(arr || []));
+      } catch (_) {}
+      updateOfflineBanner();
+    }
+
+    function updateOfflineBanner() {
+      const banner = document.getElementById("offlineSyncBanner");
+      const txt = document.getElementById("offlineSyncText");
+      const btn = document.getElementById("offlineSyncBtn");
+      if (!banner || !txt || !btn) return;
+      const q = getOfflineQueue();
+      const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+      if (q.length === 0 && !offline) {
+        banner.classList.add("hidden");
+        banner.style.display = "none";
+        return;
+      }
+      banner.classList.remove("hidden");
+      banner.style.display = "flex";
+      if (q.length > 0) {
+        txt.textContent = offline
+          ? `📴 بدون إنترنت • فواتير بانتظار المزامنة: ${q.length}`
+          : `⏳ فواتير بانتظار المزامنة: ${q.length}`;
+        btn.style.display = offline ? "none" : "inline-block";
+      } else {
+        txt.textContent = "📴 وضع بدون إنترنت — يتم استخدام القوائم المحفوظة";
+        btn.style.display = "none";
+      }
+    }
+
+    let isSyncingOffline = false;
+    async function syncOfflineQueue(manual) {
+      if (isSyncingOffline || !config.pin) return;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (manual) showToast("لا يوجد اتصال بالإنترنت حالياً.", "err");
+        return;
+      }
+      const q = getOfflineQueue();
+      if (q.length === 0) return;
+      isSyncingOffline = true;
+      let synced = 0;
+      const remaining = [];
+      for (let i = 0; i < q.length; i++) {
+        try {
+          const res = await callApi(q[i]);
+          if (res && res.ok === true) {
+            synced++;
+          } else {
+            remaining.push(q[i]);
+          }
+        } catch (_) {
+          remaining.push(q[i]);
+        }
+      }
+      saveOfflineQueue(remaining);
+      isSyncingOffline = false;
+      if (synced > 0) {
+        showToast(`✅ تمت مزامنة ${synced} فاتورة مع الشيت بنجاح`, "ok");
+        fetchProducts(false);
+      } else if (manual) {
+        showToast("تعذر رفع الفواتير الآن، حاول مرة أخرى.", "err");
+      }
+    }
 
     let config = loadCfg();
     let activeSection = "retail"; // "retail" | "wholesale"
@@ -2038,12 +2145,20 @@
           return false;
         }
         productsBySection[activeSection] = Array.isArray(data.products) ? data.products : [];
+        saveOfflineProducts();
         updateHomeBadges();
         renderCats();
         renderList();
         if (showSuccessToast) showToast("تم تحديث الأصناف بنجاح.", "ok");
         return true;
       } catch (_) {
+        if (productsBySection[activeSection] && productsBySection[activeSection].length > 0) {
+          updateHomeBadges();
+          renderCats();
+          renderList();
+          if (showSuccessToast) showToast("وضع بدون إنترنت: تم عرض القوائم المحفوظة.", "ok");
+          return true;
+        }
         showToast("تعذر الاتصال بالسكربت.", "err");
         return false;
       }
@@ -2236,7 +2351,28 @@
         renderList();
         showToast(`تمت إضافة "${name}" بنجاح!`, "ok");
       } catch (_) {
-        showToast("خطأ في الاتصال بالسكربت.", "err");
+        const q = getOfflineQueue();
+        q.push({
+          action: "update_stock",
+          section: activeSection,
+          mode,
+          items,
+          note: (document.getElementById("saleNoteInput").value.trim() || "") + " [أوفلاين]"
+        });
+        saveOfflineQueue(q);
+        const list = productsBySection[activeSection] || [];
+        items.forEach((it) => {
+          const p = list.find((x) => String(x.id) === String(it.id));
+          if (p) {
+            const cur = Number(p.stock || 0);
+            p.stock = mode === "add" ? cur + Number(it.qty || 0) : Math.max(0, cur - Number(it.qty || 0));
+          }
+        });
+        saveOfflineProducts();
+        clearSelection();
+        updateHomeBadges();
+        renderList();
+        showToast("✅ تم حفظ الفاتورة بدون إنترنت وستُرفع تلقائياً عند الاتصال.", "ok");
       } finally {
         btn.disabled = false;
         btn.textContent = "حفظ الصنف في الشيت";
@@ -2309,19 +2445,39 @@
         : Number(p.price || 0);
     }
 
+    function normArSearch(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function getPosMatches(rawQuery) {
+      const nq = normArSearch(rawQuery);
+      const words = nq ? nq.split(" ").filter(Boolean) : [];
+      const list = getProducts().filter((p) => {
+        if (words.length === 0) return Number(p.stock || 0) > 0 || mode === "add";
+        const hay = normArSearch(`${p.name} ${p.id}`);
+        return words.every((w) => hay.includes(w));
+      });
+      // Prioritize in-stock items when selling
+      list.sort((a, b) => {
+        const aIn = Number(a.stock || 0) > 0 ? 1 : 0;
+        const bIn = Number(b.stock || 0) > 0 ? 1 : 0;
+        if (mode !== "add" && aIn !== bIn) return bIn - aIn;
+        return String(a.name || "").localeCompare(String(b.name || ""), "ar");
+      });
+      return list;
+    }
+
     function renderPosSuggestions() {
       const input = document.getElementById("posSearchInput");
       const box = document.getElementById("posSuggestList");
       if (!input || !box) return;
-      const q = (input.value || "").trim().toLowerCase();
-      if (!q) {
-        box.classList.add("hidden");
-        box.innerHTML = "";
-        return;
-      }
-      const matches = getProducts()
-        .filter((p) => `${p.name} ${p.id}`.toLowerCase().includes(q))
-        .slice(0, 12);
+      const matches = getPosMatches(input.value || "").slice(0, 15);
 
       if (matches.length === 0) {
         box.innerHTML = '<div class="pos-suggest-item" style="color:#64748b;justify-content:center;">لا توجد أصناف مطابقة</div>';
@@ -2333,11 +2489,16 @@
       matches.forEach((p) => {
         const row = document.createElement("div");
         row.className = "pos-suggest-item";
-        row.onclick = () => addProductToPosInvoice(p);
+        row.onpointerdown = (e) => {
+          e.preventDefault();
+          addProductToPosInvoice(p);
+        };
         const unitP = getDisplayPriceForWarehouse(p);
+        const stk = Number(p.stock || 0);
+        const stkColor = stk <= 0 ? "#dc2626" : "#475569";
         row.innerHTML = `
           <div style="font-weight:800;font-size:13.5px;color:#0f172a;">${escapeHtml(p.name)}</div>
-          <div style="font-size:12px;font-weight:800;color:#475569;white-space:nowrap;">${unitP} ج • مخزن: ${Number(p.stock || 0)}</div>
+          <div style="font-size:12px;font-weight:800;color:${stkColor};white-space:nowrap;">${unitP} ج • مخزن: ${stk}</div>
         `;
         box.appendChild(row);
       });
@@ -2346,14 +2507,16 @@
 
     function addFirstPosMatch() {
       const input = document.getElementById("posSearchInput");
-      const q = (input?.value || "").trim().toLowerCase();
-      if (!q) {
+      const raw = (input?.value || "").trim();
+      const nq = normArSearch(raw);
+      if (!nq) {
         input?.focus();
+        renderPosSuggestions();
         return;
       }
-      const list = getProducts();
-      const exact = list.find((p) => String(p.name || "").trim().toLowerCase() === q || String(p.id).trim().toLowerCase() === q);
-      const match = exact || list.find((p) => `${p.name} ${p.id}`.toLowerCase().includes(q));
+      const matches = getPosMatches(raw);
+      const exact = matches.find((p) => normArSearch(p.name) === nq || normArSearch(p.id) === nq);
+      const match = exact || matches[0];
       if (!match) {
         showToast("لم يتم العثور على الصنف", "err");
         return;
@@ -2815,6 +2978,7 @@
         productsBySection.wholesale = null;
         if (Array.isArray(data.products)) {
           productsBySection[activeSection] = data.products;
+          saveOfflineProducts();
         }
         updateHomeBadges();
         renderCats();
@@ -2872,6 +3036,7 @@
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل الحسابات");
         cachedDashboardBySection[activeSection] = res;
         cachedDashboard = res;
+        saveOfflineDash();
         renderAccountingBody();
       } catch (err) {
         if (!silent && accTab !== "reports") {
@@ -4075,16 +4240,26 @@
     document.addEventListener("pointerdown", armCashierBackTrap, { passive: true });
 
     // ===== Init =====
+    window.addEventListener("online", () => {
+      updateOfflineBanner();
+      syncOfflineQueue(false);
+    });
+    window.addEventListener("offline", updateOfflineBanner);
+
     (function init() {
+      loadOfflineCache();
       try {
         history.replaceState({ cashierTrap: "root" }, "");
         history.pushState({ cashierTrap: "active" }, "");
       } catch (_) {}
       updateHeaderState();
+      updateHomeBadges();
+      updateOfflineBanner();
       if (!config.pin) {
         openSettings();
       } else {
         fetchProducts(false);
+        syncOfflineQueue(false);
       }
     })();
 
