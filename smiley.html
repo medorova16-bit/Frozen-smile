@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4c0519" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Smiley" />
+  <link rel="manifest" href="smiley-manifest.json" />
+  <link rel="icon" type="image/png" href="smiley-icon-192.png" />
+  <link rel="apple-touch-icon" href="smiley-icon-192.png" />
+  <title>Smiley • توصيل FROZEN SMILE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-grad: linear-gradient(180deg, #3b0714 0%, #4c0519 46%, #24030c 100%);
+      --primary: #9f1239;
+      --primary-dark: #4c0519;
+      --card: #ffffff;
+      --soft: #fff1f2;
+      --border: #fecdd3;
+      --text: #3b0714;
+      --muted: #64748b;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+    body {
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 12px 12px 30px;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: #ffffff;
+      padding: 6px 4px;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .panel-card {
+      background: linear-gradient(180deg, #ffffff 0%, #fff7f9 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 22px;
+      padding: 15px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; }
+    .field-label { font-size: 12px; font-weight: 800; color: var(--text); }
+    .field-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text);
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--primary); }
+
+    .primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 15px;
+      background: linear-gradient(180deg, #be123c 0%, #4c0519 100%);
+      color: #ffffff;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(76, 5, 25, 0.3);
+    }
+    .primary-btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .driver-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px dashed var(--border);
+      margin-bottom: 10px;
+    }
+    .driver-info-row { display: flex; align-items: center; gap: 9px; }
+    .driver-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #be123c, #4c0519);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .driver-name { font-size: 14.5px; font-weight: 900; color: var(--text); }
+    .driver-phone { font-size: 11.5px; font-weight: 700; color: var(--muted); }
+
+    .hdr-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-pill-btn {
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      color: var(--primary-dark);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .logout-pill {
+      border: 1px solid #fecaca;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .gps-banner {
+      border-radius: 13px;
+      padding: 8px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+      background: #f1f5f9;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+    .gps-banner.live {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border-color: #86efac;
+    }
+    .gps-banner.error {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #fcd34d;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi-box {
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 10px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 17px; font-weight: 900; color: var(--primary); }
+    .kpi-lbl { font-size: 11px; font-weight: 800; color: var(--muted); }
+
+    .sub-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .sub-tab-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 13px;
+      padding: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .sub-tab-btn.active {
+      background: linear-gradient(180deg, #be123c 0%, #4c0519 100%);
+      color: #fff;
+      border-color: var(--primary-dark);
+    }
+
+    .orders-list { display: flex; flex-direction: column; gap: 10px; }
+    .order-card {
+      background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(59, 7, 20, 0.06);
+    }
+    .order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .order-ref { font-size: 13.5px; font-weight: 900; color: var(--primary-dark); }
+    .badges-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .pill {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .pill-retail { background: #fce7f3; color: #9d174d; }
+    .pill-wholesale { background: var(--info-bg); color: var(--info); }
+    .pill-out { background: var(--warn-bg); color: var(--warn); }
+    .pill-done { background: var(--ok-bg); color: var(--ok); }
+    .pill-fail { background: var(--danger-bg); color: var(--danger); }
+
+    .cust-box {
+      background: var(--soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+    }
+    .cust-name { font-weight: 900; color: var(--text); }
+    .cust-addr { font-weight: 700; color: #475569; line-height: 1.45; }
+
+    .action-links {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.2fr;
+      gap: 6px;
+    }
+    .link-btn {
+      text-decoration: none;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      border-radius: 11px;
+      padding: 7px 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .link-btn.map-btn {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .items-box {
+      border-top: 1px dashed var(--border);
+      border-bottom: 1px dashed var(--border);
+      padding: 7px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12px;
+    }
+    .item-line {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .order-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+    .total-label { font-size: 11.5px; font-weight: 800; color: var(--muted); }
+    .total-amount { font-size: 15.5px; font-weight: 900; color: var(--primary); }
+
+    .driver-btn-row { display: flex; gap: 6px; }
+    .deliver-btn {
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      color: #fff;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(21, 128, 61, 0.28);
+    }
+    .fail-btn {
+      border: 1.5px solid #fecaca;
+      border-radius: 13px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 24px 12px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      background: var(--soft);
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 4, 9, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 200;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 350px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 16px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .btn-cancel {
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-confirm {
+      border: none;
+      background: #15803d;
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .btn-confirm.danger {
+      background: #b91c1c;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #15803d;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      z-index: 300;
+      max-width: 92vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="toastEl" class="toast hidden"></div>
+
+  <div id="confirmModal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div id="confirmIcon" style="font-size:36px;margin-bottom:4px;">✅</div>
+      <h3 id="confirmTitle" style="font-size:16px;font-weight:900;color:var(--primary-dark);margin-bottom:6px;"></h3>
+      <p id="confirmDesc" style="font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeConfirmModal()">تراجع</button>
+        <button type="button" id="confirmProceedBtn" class="btn-confirm" onclick="submitConfirmModal()">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <div class="brand-bar">
+      <div class="brand-title">
+        <span>🛵</span>
+        <span>Smiley</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;"><button type="button" id="installPwaBtn" class="hidden" onclick="installSmileyPwa()" style="border:none;background:#fff;color:#4c0519;padding:5px 10px;border-radius:999px;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;">📲 تثبيت التطبيق</button><div class="brand-sub">توصيل FROZEN SMILE</div></div>
+    </div>
+
+    <!-- Login View -->
+    <div id="loginCard" class="panel-card">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:40px;margin-bottom:4px;">🛵</div>
+        <h2 style="font-size:18px;font-weight:900;color:var(--primary-dark);">دخول المندوب</h2>
+        <p style="font-size:12px;font-weight:700;color:var(--muted);">أدخل رقم الموبايل وكود التفعيل المسجل في الكاشير</p>
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="drvPhoneInput">رقم الموبايل</label>
+        <input type="tel" id="drvPhoneInput" class="field-input" placeholder="01xxxxxxxxx" autocomplete="tel" />
+      </div>
+      <div class="field-group">
+        <label class="field-label" for="drvCodeInput">كود الدخول</label>
+        <input type="password" id="drvCodeInput" class="field-input" placeholder="••••" inputmode="numeric" />
+      </div>
+      <button type="button" id="loginSubmitBtn" class="primary-btn" onclick="handleLogin()">دخول</button>
+    </div>
+
+    <!-- Dashboard View -->
+    <div id="dashboardCard" class="panel-card hidden">
+      <div class="driver-header">
+        <div class="driver-info-row">
+          <div class="driver-avatar" id="driverVehicleIcon">🛵</div>
+          <div>
+            <div class="driver-name" id="driverNameEl">—</div>
+            <div class="driver-phone" id="driverPhoneEl">—</div>
+          </div>
+        </div>
+        <div class="hdr-actions">
+          <button type="button" class="icon-pill-btn" onclick="fetchDriverOrders(true)">🔄 تحديث</button>
+          <button type="button" class="logout-pill" onclick="logoutDriver()">خروج</button>
+        </div>
+      </div>
+
+      <div id="ntfyAlertBanner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:11.5px;font-weight:800;margin-bottom:8px;flex-wrap:wrap;">
+        <span>🔔 لتنبيهك والتطبيق مقفول: اشترك في قناة <strong>ntfy</strong></span>
+        <button type="button" onclick="openNtfySetup()" style="border:none;background:#2563eb;color:#fff;padding:5px 10px;border-radius:8px;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;">تفعيل التنبيهات</button>
+      </div>
+
+      <div id="gpsStatusBanner" class="gps-banner">
+        <span id="gpsStatusText">⚪ بث الموقع متوقف (لا توجد طلبات جارية)</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiActiveCount">0</div>
+          <div class="kpi-lbl">طلبات جارية معايا</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-val" id="kpiCollectedTotal">0 ج</div>
+          <div class="kpi-lbl">تحصيل المسلم</div>
+        </div>
+      </div>
+
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" id="tabActiveBtn" onclick="setSubTab('active')">📦 طلبات جارية</button>
+        <button type="button" class="sub-tab-btn" id="tabDoneBtn" onclick="setSubTab('done')">✅ سجل التسليم</button>
+      </div>
+
+      <div id="ordersListContainer" class="orders-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxt8W42A9WTecoph4QVL3Xo4w7jaSxCPT1AYRXAOaO8GRyDfnyjumPvfOVxgGFrkchgqw/exec";
+    const FIREBASE_DB_URL = "https://smiley-delivery-default-rtdb.firebaseio.com";
+    const AUTH_STORAGE_KEY = "fs_smiley_driver_auth_v1";
+    const AUTH_COOKIE_KEY = "fs_smiley_auth";
+
+    let driverSession = null;
+    let driverOrders = [];
+    let activeSubTab = "active";
+    let pendingActionCtx = null;
+    let pollTimer = null;
+    let gpsWatchId = null;
+    let lastGpsSentAt = 0;
+    let knownActiveRefs = new Set();
+    let toastTimer = null;
+
+    function normalizePhoneKey(p) {
+      const d = String(p || "").replace(/[^0-9]/g, "");
+      return d.length >= 10 ? d.slice(-10) : d;
+    }
+
+    function vehicleIcon(v) {
+      if (v === "car") return "🚗";
+      if (v === "tricycle") return "🛺";
+      return "🛵";
+    }
+
+    function showToast(msg, bg = "#15803d") {
+      const el = document.getElementById("toastEl");
+      el.textContent = msg;
+      el.style.background = bg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function saveSession(sess) {
+      driverSession = sess;
+      const raw = JSON.stringify(sess);
+      try { localStorage.setItem(AUTH_STORAGE_KEY, raw); } catch (_) {}
+      try {
+        document.cookie = `${AUTH_COOKIE_KEY}=${encodeURIComponent(raw)}; max-age=31536000; path=/; SameSite=Lax`;
+      } catch (_) {}
+    }
+
+    function loadSession() {
+      try {
+        const s = localStorage.getItem(AUTH_STORAGE_KEY);
+        if (s) {
+          const parsed = JSON.parse(s);
+          if (parsed && parsed.phone && parsed.code) return parsed;
+        }
+      } catch (_) {}
+      try {
+        const m = document.cookie.match(new RegExp("(?:^|; )" + AUTH_COOKIE_KEY + "=([^;]+)"));
+        if (m && m[1]) {
+          const parsed = JSON.parse(decodeURIComponent(m[1]));
+          if (parsed && parsed.phone && parsed.code) return parsed;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function clearSession() {
+      driverSession = null;
+      try { localStorage.removeItem(AUTH_STORAGE_KEY); } catch (_) {}
+      try { document.cookie = `${AUTH_COOKIE_KEY}=; max-age=0; path=/`; } catch (_) {}
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return res.json();
+    }
+
+    function playNewOrderBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+      } catch (_) {}
+    }
+
+    async function handleLogin() {
+      const phone = document.getElementById("drvPhoneInput").value.trim();
+      const code = document.getElementById("drvCodeInput").value.trim();
+      if (!phone || !code) {
+        showToast("أدخل رقم الموبايل وكود الدخول", "#b91c1c");
+        return;
+      }
+      const btn = document.getElementById("loginSubmitBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري التحقق...";
+      try {
+        const res = await callApi({ action: "driver_login", phone, code });
+        if (!res || !res.ok) {
+          showToast((res && res.message) || "بيانات الدخول غير صحيحة", "#b91c1c");
+          return;
+        }
+        saveSession({
+          phone: res.driver.phone,
+          code: code,
+          name: res.driver.name,
+          vehicle: res.driver.vehicle || "motorcycle"
+        });
+        showToast(`أهلاً يا ${res.driver.name}`);
+        enterDashboard();
+      } catch (_) {
+        showToast("تعذر الاتصال بالسيرفر، تأكد من الإنترنت", "#b91c1c");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "دخول";
+      }
+    }
+
+    function logoutDriver() {
+      stopGpsBroadcast();
+      if (pollTimer) clearInterval(pollTimer);
+      clearSession();
+      driverOrders = [];
+      knownActiveRefs.clear();
+      document.getElementById("dashboardCard").classList.add("hidden");
+      document.getElementById("loginCard").classList.remove("hidden");
+    }
+
+    let wakeLockObj = null;
+    async function syncWakeLock(shouldKeepAwake) {
+      if (!("wakeLock" in navigator)) return;
+      try {
+        if (shouldKeepAwake && !wakeLockObj) {
+          wakeLockObj = await navigator.wakeLock.request("screen");
+          wakeLockObj.addEventListener("release", () => { wakeLockObj = null; });
+        } else if (!shouldKeepAwake && wakeLockObj) {
+          await wakeLockObj.release();
+          wakeLockObj = null;
+        }
+      } catch (_) {}
+    }
+
+    function openNtfySetup() {
+      if (!driverSession || !driverSession.phone) return;
+      const topic = "frozen-smile-" + normalizePhoneKey(driverSession.phone);
+      if ("Notification" in window && Notification.permission === "default") {
+        try { Notification.requestPermission(); } catch (_) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(topic).catch(() => {});
+      }
+      showToast("قناة التنبيهات: " + topic + " (تم النسخ لتطبيق ntfy)", "#1d4ed8");
+      window.open("https://ntfy.sh/" + topic, "_blank", "noopener,noreferrer");
+    }
+
+    function showSystemNewOrderNotification(orderObj) {
+      try {
+        if (navigator.vibrate) navigator.vibrate([300, 120, 300, 120, 300]);
+      } catch (_) {}
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const title = "🛵 طلب توصيل جديد #" + (orderObj ? orderObj.orderRef : "");
+      const body = orderObj
+        ? `${orderObj.customerName || "عميل"} • ${orderObj.address || ""} • ${orderObj.total || 0} ج`
+        : "افتح تطبيق Smiley لتفاصيل التوصيل";
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistration().then((reg) => {
+          if (reg && reg.showNotification) {
+            reg.showNotification(title, { body, vibrate: [300, 120, 300], tag: "smiley-new-order" });
+          } else {
+            new Notification(title, { body });
+          }
+        }).catch(() => { try { new Notification(title, { body }); } catch (_) {} });
+      } else {
+        try { new Notification(title, { body }); } catch (_) {}
+      }
+    }
+
+    function enterDashboard() {
+      document.getElementById("loginCard").classList.add("hidden");
+      document.getElementById("dashboardCard").classList.remove("hidden");
+      document.getElementById("driverNameEl").textContent = driverSession.name || "مندوب";
+      document.getElementById("driverPhoneEl").textContent = driverSession.phone || "";
+      document.getElementById("driverVehicleIcon").textContent = vehicleIcon(driverSession.vehicle);
+      if ("Notification" in window && Notification.permission === "default") {
+        try { Notification.requestPermission(); } catch (_) {}
+      }
+      fetchDriverOrders(false);
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => fetchDriverOrders(false), 15000);
+    }
+
+    async function fetchDriverOrders(manual = false) {
+      if (!driverSession) return;
+      try {
+        const res = await callApi({
+          action: "get_driver_orders",
+          phone: driverSession.phone,
+          code: driverSession.code
+        });
+        if (!res || !res.ok) {
+          if (res && res.error === "unauthorized_driver") {
+            showToast("تم إيقاف الحساب أو تغيير الكود", "#b91c1c");
+            logoutDriver();
+          }
+          return;
+        }
+        if (res.driver) {
+          driverSession.name = res.driver.name;
+          driverSession.vehicle = res.driver.vehicle || "motorcycle";
+          document.getElementById("driverNameEl").textContent = driverSession.name;
+          document.getElementById("driverVehicleIcon").textContent = vehicleIcon(driverSession.vehicle);
+        }
+        const incoming = Array.isArray(res.orders) ? res.orders : [];
+        const newActives = incoming.filter((o) => o.status === "خرج للتوصيل");
+        let hasBrandNew = false;
+        newActives.forEach((o) => {
+          if (!knownActiveRefs.has(o.orderRef) && knownActiveRefs.size > 0) {
+            hasBrandNew = true;
+          }
+        });
+        knownActiveRefs = new Set(newActives.map((o) => o.orderRef));
+        if (hasBrandNew) {
+          playNewOrderBeep();
+          showToast("🛵 وصلك طلب توصيل جديد!", "#b45309");
+          showSystemNewOrderNotification(newActives[0]);
+        } else if (manual) {
+          showToast("تم تحديث الطلبات");
+        }
+        syncWakeLock(newActives.length > 0);
+
+        driverOrders = incoming;
+        renderOrders();
+        syncGpsBroadcastState();
+      } catch (_) {
+        if (manual) showToast("تعذر تحديث الطلبات", "#b91c1c");
+      }
+    }
+
+    function setSubTab(tab) {
+      activeSubTab = tab;
+      document.getElementById("tabActiveBtn").classList.toggle("active", tab === "active");
+      document.getElementById("tabDoneBtn").classList.toggle("active", tab === "done");
+      renderOrders();
+    }
+
+    function buildMapUrl(ord) {
+      if (ord.customerLat && ord.customerLng) {
+        return `https://www.google.com/maps/search/?api=1&query=${ord.customerLat},${ord.customerLng}`;
+      }
+      const q = encodeURIComponent(ord.address || "مصر");
+      return `https://www.google.com/maps/search/?api=1&query=${q}`;
+    }
+
+    function buildWaUrl(phone) {
+      const clean = String(phone || "").replace(/[^0-9]/g, "");
+      if (!clean) return "#";
+      const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
+      return `https://wa.me/${intl}`;
+    }
+
+    function renderOrders() {
+      const activeList = driverOrders.filter((o) => o.status === "خرج للتوصيل");
+      const doneList = driverOrders.filter((o) => o.status === "تم التسليم" || o.status === "تعذر التسليم");
+      const collected = doneList
+        .filter((o) => o.status === "تم التسليم")
+        .reduce((s, o) => s + Number(o.total || 0), 0);
+
+      document.getElementById("kpiActiveCount").textContent = String(activeList.length);
+      document.getElementById("kpiCollectedTotal").textContent = `${Math.round(collected)} ج`;
+
+      const list = activeSubTab === "active" ? activeList : doneList;
+      const box = document.getElementById("ordersListContainer");
+      if (list.length === 0) {
+        box.innerHTML = `<div class="empty-box">${
+          activeSubTab === "active"
+            ? "لا توجد طلبات جارية مسندة إليك حالياً."
+            : "لا توجد طلبات مكتملة بعد."
+        }</div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((ord) => {
+        const isWholesale = ord.section === "wholesale";
+        const secPill = isWholesale
+          ? `<span class="pill pill-wholesale">جملة</span>`
+          : `<span class="pill pill-retail">قطاعي</span>`;
+        const stPill = ord.status === "تم التسليم"
+          ? `<span class="pill pill-done">تم التسليم</span>`
+          : (ord.status === "تعذر التسليم"
+            ? `<span class="pill pill-fail">تعذر التسليم</span>`
+            : `<span class="pill pill-out">خرج للتوصيل</span>`);
+
+        const itemsHtml = Array.isArray(ord.items) && ord.items.length > 0
+          ? ord.items.map((it) => `
+              <div class="item-line">
+                <span>${escapeHtml(it.name)} × ${Number(it.qty || 1)}</span>
+                <span>${Math.round(Number(it.price || 0) * Number(it.qty || 1))} ج</span>
+              </div>
+            `).join("")
+          : `<div class="item-line"><span>${escapeHtml(ord.itemsSummary || "تفاصيل الطلب")}</span></div>`;
+
+        return `
+          <div class="order-card">
+            <div class="order-top">
+              <span class="order-ref">#${escapeHtml(ord.orderRef)}</span>
+              <div class="badges-row">${secPill}${stPill}</div>
+            </div>
+            <div class="cust-box">
+              <div class="cust-name">👤 ${escapeHtml(ord.customerName || "عميل")}</div>
+              <div class="cust-addr">📍 ${escapeHtml(ord.address || "بدون عنوان")}</div>
+              ${ord.notes ? `<div class="cust-addr" style="color:#9f1239;">📝 ${escapeHtml(ord.notes)}</div>` : ""}
+            </div>
+            <div class="action-links">
+              <a class="link-btn" href="tel:${escapeHtml(ord.customerPhone)}">📞 اتصال</a>
+              <a class="link-btn" href="${buildWaUrl(ord.customerPhone)}" target="_blank" rel="noopener">💬 واتساب</a>
+              <a class="link-btn map-btn" href="${buildMapUrl(ord)}" target="_blank" rel="noopener">🗺️ اللوكيشن</a>
+            </div>
+            <div class="items-box">${itemsHtml}</div>
+            <div class="order-footer">
+              <div>
+                <div class="total-label">المطلوب تحصيله</div>
+                <div class="total-amount">${Math.round(Number(ord.total || 0))} ج</div>
+              </div>
+              ${ord.status === "خرج للتوصيل" ? `
+                <div class="driver-btn-row">
+                  <button type="button" class="fail-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تعذر التسليم')">❌ تعذر</button>
+                  <button type="button" class="deliver-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تم التسليم')">✅ تم التسليم</button>
+                </div>
+              ` : `
+                <span class="pill ${ord.status === "تم التسليم" ? "pill-done" : "pill-fail"}">${escapeHtml(ord.updatedAt || ord.status)}</span>
+              `}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openStatusConfirm(section, orderRef, targetStatus) {
+      const ord = driverOrders.find((o) => o.orderRef === orderRef && o.section === section);
+      if (!ord) return;
+      pendingActionCtx = { section, orderRef, targetStatus };
+
+      const isDeliver = targetStatus === "تم التسليم";
+      document.getElementById("confirmIcon").textContent = isDeliver ? "✅" : "❌";
+      document.getElementById("confirmTitle").textContent = isDeliver ? "تأكيد تسليم الطلب" : "تأكيد تعذر التسليم";
+      document.getElementById("confirmDesc").textContent = isDeliver
+        ? `هل تم تسليم الطلب #${orderRef} للعميل «${ord.customerName}» وتحصيل ${Math.round(ord.total)} ج؟ سيتم تحديث الكاشير وخصم المخزون تلقائياً.`
+        : `هل تريد تسجيل الطلب #${orderRef} كـ «تعذر التسليم» وإرجاع حالته للكاشير؟`;
+      const btn = document.getElementById("confirmProceedBtn");
+      btn.classList.toggle("danger", !isDeliver);
+      btn.textContent = isDeliver ? "نعم، تم التسليم" : "تأكيد تعذر التسليم";
+      btn.disabled = false;
+
+      document.getElementById("confirmModal").classList.remove("hidden");
+    }
+
+    function closeConfirmModal() {
+      pendingActionCtx = null;
+      document.getElementById("confirmModal").classList.add("hidden");
+    }
+
+    async function submitConfirmModal() {
+      if (!pendingActionCtx || !driverSession) return;
+      const { section, orderRef, targetStatus } = pendingActionCtx;
+      const btn = document.getElementById("confirmProceedBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+      try {
+        const res = await callApi({
+          action: "driver_update_order",
+          phone: driverSession.phone,
+          code: driverSession.code,
+          section,
+          orderRef,
+          status: targetStatus
+        });
+        if (!res || !res.ok) {
+          showToast((res && res.message) || "تعذر تحديث حالة الطلب", "#b91c1c");
+          btn.disabled = false;
+          btn.textContent = "إعادة المحاولة";
+          return;
+        }
+        closeConfirmModal();
+        showToast(
+          targetStatus === "تم التسليم"
+            ? "✅ تم التسليم وتحديث الكاشير والمخزون"
+            : "تم تسجيل تعذر التسليم"
+        );
+        await fetchDriverOrders(false);
+      } catch (_) {
+        showToast("خطأ في الاتصال بالسيرفر", "#b91c1c");
+        btn.disabled = false;
+        btn.textContent = "إعادة المحاولة";
+      }
+    }
+
+    function updateGpsBanner(mode, text) {
+      const el = document.getElementById("gpsStatusBanner");
+      const txt = document.getElementById("gpsStatusText");
+      if (!el || !txt) return;
+      el.classList.remove("live", "error");
+      if (mode === "live") el.classList.add("live");
+      if (mode === "error") el.classList.add("error");
+      txt.textContent = text;
+    }
+
+    function sendCoordsToFirebase(lat, lng) {
+      if (!driverSession) return;
+      const now = Date.now();
+      if (now - lastGpsSentAt < 3500) return;
+      lastGpsSentAt = now;
+
+      const key = normalizePhoneKey(driverSession.phone);
+      if (!key) return;
+      fetch(`${FIREBASE_DB_URL}/tracking/${key}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lat: Number(lat),
+          lng: Number(lng),
+          name: driverSession.name || "",
+          vehicle: driverSession.vehicle || "motorcycle",
+          updatedAt: now
+        })
+      }).catch(() => {});
+    }
+
+    function stopGpsBroadcast() {
+      if (gpsWatchId !== null && navigator.geolocation) {
+        try { navigator.geolocation.clearWatch(gpsWatchId); } catch (_) {}
+        gpsWatchId = null;
+      }
+      updateGpsBanner("idle", "⚪ بث الموقع متوقف (لا توجد طلبات جارية)");
+    }
+
+    function syncGpsBroadcastState() {
+      const hasActive = driverOrders.some((o) => o.status === "خرج للتوصيل");
+      if (!hasActive) {
+        stopGpsBroadcast();
+        return;
+      }
+      if (!navigator.geolocation) {
+        updateGpsBanner("error", "⚠️ المتصفح لا يدعم تحديد الموقع GPS");
+        return;
+      }
+      if (gpsWatchId !== null) return;
+
+      updateGpsBanner("live", "🟢 بث الموقع المباشر نشط للعملاء");
+      gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          updateGpsBanner("live", "🟢 بث الموقع المباشر نشط للعملاء");
+          sendCoordsToFirebase(pos.coords.latitude, pos.coords.longitude);
+        },
+        () => {
+          updateGpsBanner("error", "⚠️ يرجى السماح بصلاحية الموقع (GPS) لبث مكانك للعميل");
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
+      );
+    }
+
+    (function init() {
+      const saved = loadSession();
+      if (saved) {
+        driverSession = saved;
+        enterDashboard();
+      }
+    })();
+
+    let deferredInstallPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installPwaBtn")?.classList.remove("hidden");
+    });
+    async function installSmileyPwa() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch (_) {}
+      deferredInstallPrompt = null;
+      document.getElementById("installPwaBtn")?.classList.add("hidden");
+    }
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./smiley-sw.js", { scope: "./" }).catch(() => {});
+    }
+
+  </script>
+</body>
+</html>
