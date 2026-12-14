@@ -1438,6 +1438,14 @@
         <span class="drawer-item-right"><span class="drawer-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span><span>تحديث الأصناف من الشيت</span></span>
         <span>‹</span>
       </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); forceRefreshAppCache();">
+        <span class="drawer-item-right"><span class="drawer-icon">🔄</span><span>تحديث التطبيق (مسح الكاش)</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" style="color:#dc2626;" onclick="closeDrawer(); openExitConfirmModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">🚪</span><span>خروج من التطبيق</span></span>
+        <span>‹</span>
+      </button>
       <div class="drawer-sep"></div>
       <button type="button" class="drawer-item" onclick="closeDrawer(); setSection('retail');">
         <span class="drawer-item-right"><span class="drawer-icon">🛍️</span><span>التبديل إلى قسم القطاعي</span></span>
@@ -2159,7 +2167,9 @@
           if (showSuccessToast) showToast("وضع بدون إنترنت: تم عرض القوائم المحفوظة.", "ok");
           return true;
         }
-        showToast("تعذر الاتصال بالسكربت.", "err");
+        if (showSuccessToast) showToast("تعذر الاتصال بالسكربت.", "err");
+        updateHomeBadges();
+        updateOfflineBanner();
         return false;
       }
     }
@@ -4238,6 +4248,8 @@
     });
 
     document.addEventListener("pointerdown", armCashierBackTrap, { passive: true });
+    document.addEventListener("touchstart", armCashierBackTrap, { passive: true });
+    document.addEventListener("click", armCashierBackTrap, { passive: true });
 
     // ===== Init =====
     window.addEventListener("online", () => {
@@ -4263,8 +4275,22 @@
       }
     })();
 
+    async function forceRefreshAppCache() {
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch (_) {}
+      location.reload();
+    }
+
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./cashier-sw.js?v=3", { scope: "./cashier.html" })
+      navigator.serviceWorker.register("./cashier-sw.js?v=3", { scope: "./" })
         .then((reg) => { try { reg.update(); } catch (_) {} })
         .catch(() => {});
     }
