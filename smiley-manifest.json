@@ -1,0 +1,27 @@
+{
+  "name": "Smiley • توصيل FROZEN SMILE",
+  "short_name": "Smiley",
+  "description": "تطبيق مناديب التوصيل والتتبع المباشر لمتجر FROZEN SMILE",
+  "start_url": "./smiley.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff1f2",
+  "theme_color": "#4c0519",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./smiley-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./smiley-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
