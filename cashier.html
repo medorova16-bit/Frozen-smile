@@ -1400,14 +1400,14 @@
   </div>
 </div>
 
-<div id="exitConfirmOverlay" class="overlay hidden" style="z-index:150;" onclick="if(event.target===this) closeExitConfirmModal()">
-  <div class="modal-card" style="max-width:340px;text-align:center;">
-    <div style="font-size:36px;margin-bottom:6px;">🚪</div>
-    <h3 style="margin:0 0 6px;font-size:17px;font-weight:900;color:#4c0519;">هل تريد الخروج؟</h3>
-    <p style="margin:0 0 16px;font-size:13px;font-weight:700;color:#64748b;">هل أنت متأكد أنك تريد إغلاق تطبيق الكاشير؟</p>
+<div id="exitConfirmOverlay" class="overlay hidden" style="z-index:250;" onclick="if(event.target===this) closeExitConfirmModal()">
+  <div class="modal" style="max-width:340px;text-align:center;padding:22px 18px;">
+    <div style="font-size:38px;margin-bottom:6px;">🚪</div>
+    <h3 style="margin:0 0 6px;font-size:18px;font-weight:900;color:#4c0519;">هل تريد الخروج؟</h3>
+    <p style="margin:0 0 18px;font-size:13px;font-weight:700;color:#64748b;">هل أنت متأكد أنك تريد إغلاق تطبيق الكاشير؟</p>
     <div style="display:flex;gap:10px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="closeExitConfirmModal()">البقاء</button>
-      <button type="button" class="btn btn-outline" style="flex:1;color:#b91c1c;border-color:#fecaca;" onclick="confirmAppExit()">نعم، خروج</button>
+      <button type="button" class="primary-btn" style="flex:1;" onclick="closeExitConfirmModal()">البقاء</button>
+      <button type="button" class="secondary-btn" style="flex:1;color:#b91c1c;border-color:#fecaca;background:#fef2f2;" onclick="confirmAppExit()">نعم، خروج</button>
     </div>
   </div>
 </div>
@@ -2654,12 +2654,18 @@
         const nameEl = document.createElement("div");
         nameEl.className = "wh-name";
         nameEl.textContent = p.name;
-        if (!p.available) {
-          const badge = document.createElement("span");
-          badge.className = "wh-unavail-dot";
-          badge.textContent = "غير متاح";
-          nameEl.appendChild(badge);
-        }
+        const availBtn = document.createElement("button");
+        availBtn.type = "button";
+        availBtn.className = "wh-unavail-dot";
+        availBtn.style.cssText = p.available
+          ? "border:1px solid #bbf7d0;background:#dcfce7;color:#166534;cursor:pointer;font-family:inherit;"
+          : "border:1px solid #fecaca;background:#fee2e2;color:#b91c1c;cursor:pointer;font-family:inherit;";
+        availBtn.textContent = p.available ? "متاح" : "غير متاح";
+        availBtn.onclick = (e) => {
+          e.stopPropagation();
+          toggleAvailable(p, availBtn);
+        };
+        nameEl.appendChild(availBtn);
 
         const qtyEl = document.createElement("div");
         qtyEl.className = "wh-qty" + (Number(p.stock || 0) <= 0 ? " zero" : "");
@@ -4262,7 +4268,6 @@
       loadOfflineCache();
       try {
         history.replaceState({ cashierTrap: "root" }, "");
-        history.pushState({ cashierTrap: "active" }, "");
       } catch (_) {}
       updateHeaderState();
       updateHomeBadges();
