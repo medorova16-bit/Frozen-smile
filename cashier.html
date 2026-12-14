@@ -1985,6 +1985,7 @@
     function openDrawer() {
       document.getElementById("drawerBackdrop").classList.remove("hidden");
       document.getElementById("sideDrawer").classList.remove("hidden");
+      pushCashierHistoryStep("drawer");
     }
 
     function closeDrawer() {
@@ -2028,6 +2029,7 @@
     function openPosView(nextMode) {
       mode = nextMode === "add" ? "add" : "deduct";
       activeView = "pos";
+      pushCashierHistoryStep("pos");
       draftQty = {};
       document.getElementById("searchInput").value = "";
       const posInp = document.getElementById("posSearchInput");
@@ -2040,8 +2042,9 @@
       if (!productsBySection[activeSection]) fetchProducts(false);
     }
 
-    function openWarehouseView() {
+    function openWarehouseView(fromBack = false) {
       activeView = "warehouse";
+      if (!fromBack) pushCashierHistoryStep("warehouse");
       selectedCat = "الكل";
       updateHeaderState();
       renderCats();
@@ -2056,8 +2059,9 @@
 
     let cachedDashboardBySection = { retail: null, wholesale: null };
 
-    function openAccountingView(tabName) {
+    function openAccountingView(tabName, fromBack = false) {
       activeView = "accounting";
+      if (!fromBack) pushCashierHistoryStep("accounting");
       const nextTab = tabName || "overview";
       cachedDashboard = cachedDashboardBySection[activeSection] || null;
       updateHeaderState();
@@ -2069,6 +2073,7 @@
       document.getElementById("scriptUrlInput").value = config.scriptUrl || DEFAULT_SCRIPT_URL;
       document.getElementById("adminPinInput").value = config.pin || "";
       document.getElementById("setupOverlay").classList.remove("hidden");
+      pushCashierHistoryStep("settings");
     }
 
     function closeSettings() {
@@ -2192,6 +2197,7 @@
     let editingPriceProd = null;
     function openEditPriceModal(prod) {
       editingPriceProd = prod;
+      pushCashierHistoryStep("edit_price");
       const isW = activeSection === "wholesale";
       document.getElementById("editPriceTitle").textContent = isW ? "✏️ تعديل أسعار الصنف (جملة)" : "✏️ تعديل سعر الصنف (قطاعي)";
       document.getElementById("editPriceProdName").textContent = prod.name;
@@ -2292,6 +2298,7 @@
 
     // ===== Add Product =====
     function openAddProductModal() {
+      pushCashierHistoryStep("add_product");
       const isW = activeSection === "wholesale";
       document.getElementById("addModalTitle").textContent = isW ? "➕ إضافة صنف جديد (الجملة)" : "➕ إضافة صنف جديد (القطاعي)";
       document.getElementById("newRetailFields").classList.toggle("hidden", isW);
@@ -2431,9 +2438,9 @@
 
     function goBackFromHeader() {
       if (activeView === "product_detail") {
-        openWarehouseView();
+        openWarehouseView(true);
       } else if (activeView === "report_detail") {
-        openAccountingView("reports");
+        openAccountingView("reports", true);
       } else {
         goHome();
       }
@@ -2688,7 +2695,7 @@
       activeView = "product_detail";
       updateHeaderState();
       renderProductDetailView();
-      armCashierBackTrap();
+      pushCashierHistoryStep("product_detail");
     }
 
     function renderProductDetailView() {
@@ -2733,6 +2740,7 @@
 
     function openQuickAddQtyModal() {
       if (!detailProduct) return;
+      pushCashierHistoryStep("quick_add_qty");
       document.getElementById("quickAddQtyTitle").textContent = `➕ أضف كمية: ${detailProduct.name}`;
       document.getElementById("quickAddQtyInput").value = "";
       document.getElementById("quickAddCostInput").value = Number(detailProduct.costPrice || 0) > 0 ? detailProduct.costPrice : "";
@@ -2790,6 +2798,7 @@
 
     function openDeleteProdConfirm() {
       if (!detailProduct) return;
+      pushCashierHistoryStep("delete_prod");
       document.getElementById("deleteProdConfirmMsg").textContent = `هل أنت متأكد من حذف «${detailProduct.name}» نهائياً؟`;
       document.getElementById("deleteProdConfirmOverlay").classList.remove("hidden");
     }
@@ -3299,6 +3308,7 @@
     }
 
     function openReportDetail(type, groupKey) {
+      pushCashierHistoryStep("report_detail");
       if (groupKey) openReportAccordions[groupKey] = true;
       activeReportType = type;
       reportSearchQuery = "";
@@ -3721,6 +3731,7 @@
 
     function openOrdersModal() {
       if (!config.pin) { openSettings(); return; }
+      pushCashierHistoryStep("orders");
       document.getElementById("ordersModalTitle").textContent =
         activeSection === "wholesale" ? "📋 طلبات الجملة" : "📋 طلبات القطاعي";
       document.getElementById("ordersOverlay").classList.remove("hidden");
@@ -3846,6 +3857,7 @@
     let pendingDriverCtx = null;
     function openDriverPhoneModal(ord, targetStatus, selectEl) {
       pendingDriverCtx = { ord, targetStatus, selectEl };
+      pushCashierHistoryStep("driver_phone");
       const lastDrv = localStorage.getItem("frozen_smile_last_driver_phone") || "";
       document.getElementById("driverModalSub").textContent = `الطلب #${ord.orderRef} (${ord.customerName || "عميل"}) — أدخل رقم الدليفري ليظهر للعميل للتواصل المباشر:`;
       document.getElementById("driverPhoneInput").value = ord.driverPhone || lastDrv;
@@ -3918,6 +3930,7 @@
 
     function openEditOrderModal(ord) {
       editingOrderObj = JSON.parse(JSON.stringify(ord));
+      pushCashierHistoryStep("edit_order");
       document.getElementById("editOrderTitle").textContent = `✏️ تعديل طلب #${ord.orderRef}`;
       renderEditOrderItems();
       document.getElementById("editOrderOverlay").classList.remove("hidden");
@@ -4020,6 +4033,7 @@
 
     function openOffersManageModal() {
       if (!config.pin) { openSettings(); return; }
+      pushCashierHistoryStep("offers");
       document.getElementById("offersModalTitle").textContent =
         activeSection === "wholesale" ? "🏷️ عروض الجملة" : "🏷️ عروض القطاعي";
       hideOfferForm();
@@ -4033,6 +4047,7 @@
 
     function openOfferForm(of) {
       editingOfferRowIndex = of ? Number(of.rowIndex || 0) : 0;
+      pushCashierHistoryStep("offer_form");
       document.getElementById("offerFormTitle").textContent = of ? `تعديل: ${of.title}` : "إضافة عرض جديد";
       document.getElementById("offerTitleInput").value = of ? of.title : "";
       document.getElementById("offerDescInput").value = of ? of.description : "";
@@ -4137,13 +4152,23 @@
 
     // ===== Back Button & Exit Confirmation =====
     let allowCashierExit = false;
+    let cashierTrapDepth = 0;
 
     function armCashierBackTrap() {
       if (allowCashierExit) return;
       try {
-        if (!history.state || history.state.cashierTrap !== "active") {
-          history.pushState({ cashierTrap: "active" }, "");
+        if (!history.state || !history.state.cashierTrap || history.state.cashierTrap === "root") {
+          cashierTrapDepth = Math.max(cashierTrapDepth, 1);
+          history.pushState({ cashierTrap: "guard", depth: cashierTrapDepth }, "");
         }
+      } catch (_) {}
+    }
+
+    function pushCashierHistoryStep(tag = "nav") {
+      if (allowCashierExit) return;
+      try {
+        cashierTrapDepth += 1;
+        history.pushState({ cashierTrap: "step", tag, depth: cashierTrapDepth }, "");
       } catch (_) {}
     }
 
@@ -4153,16 +4178,19 @@
 
     function closeExitConfirmModal() {
       document.getElementById("exitConfirmOverlay")?.classList.add("hidden");
+      armCashierBackTrap();
     }
 
     function confirmAppExit() {
       allowCashierExit = true;
-      closeExitConfirmModal();
+      document.getElementById("exitConfirmOverlay")?.classList.add("hidden");
       try {
-        history.go(-2);
-      } catch (_) {
-        window.close();
-      }
+        const stepsBack = Math.max(2, cashierTrapDepth + 2);
+        history.go(-stepsBack);
+      } catch (_) {}
+      setTimeout(() => {
+        try { window.close(); } catch (_) {}
+      }, 120);
     }
 
     function isShownEl(id) {
@@ -4172,90 +4200,76 @@
 
     window.addEventListener("popstate", () => {
       if (allowCashierExit) return;
+      cashierTrapDepth = Math.max(0, cashierTrapDepth - 1);
 
       if (isShownEl("deleteProdConfirmOverlay")) {
         closeDeleteProdConfirm();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("quickAddQtyOverlay")) {
         closeQuickAddQtyModal();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("exitConfirmOverlay")) {
-        closeExitConfirmModal();
-        armCashierBackTrap();
+        document.getElementById("exitConfirmOverlay")?.classList.add("hidden");
         return;
       }
       if (isShownEl("driverPhoneOverlay")) {
         closeDriverPhoneModal();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("editOrderOverlay")) {
         closeEditOrderModal();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("offerFormBox") && isShownEl("offersOverlay")) {
         if (typeof hideOfferForm === "function") hideOfferForm();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("offersOverlay")) {
         closeOffersManageModal();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("ordersOverlay")) {
         closeOrdersModal();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("addProductOverlay")) {
         closeAddProductModal();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("editPriceOverlay")) {
         closeEditPriceModal();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("setupOverlay")) {
         closeSettings();
-        armCashierBackTrap();
         return;
       }
       if (isShownEl("sideDrawer")) {
         closeDrawer();
-        armCashierBackTrap();
         return;
       }
       if (activeView === "product_detail") {
-        openWarehouseView();
-        armCashierBackTrap();
+        openWarehouseView(true);
         return;
       }
       if (activeView === "report_detail") {
-        openAccountingView("reports");
-        armCashierBackTrap();
+        openAccountingView("reports", true);
         return;
       }
       if (activeView !== "home") {
         goHome();
-        armCashierBackTrap();
         return;
       }
 
-      armCashierBackTrap();
       openExitConfirmModal();
     });
 
-    document.addEventListener("pointerdown", armCashierBackTrap, { passive: true });
-    document.addEventListener("touchstart", armCashierBackTrap, { passive: true });
-    document.addEventListener("click", armCashierBackTrap, { passive: true });
+    document.addEventListener("click", armCashierBackTrap, { passive: true, capture: true });
+    document.addEventListener("pointerup", armCashierBackTrap, { passive: true, capture: true });
+    document.addEventListener("touchend", armCashierBackTrap, { passive: true, capture: true });
+    document.addEventListener("keydown", armCashierBackTrap, { passive: true, capture: true });
 
     // ===== Init =====
     window.addEventListener("online", () => {
@@ -4268,6 +4282,8 @@
       loadOfflineCache();
       try {
         history.replaceState({ cashierTrap: "root" }, "");
+        history.pushState({ cashierTrap: "guard", depth: 1 }, "");
+        cashierTrapDepth = 1;
       } catch (_) {}
       updateHeaderState();
       updateHomeBadges();
