@@ -1426,6 +1426,10 @@
         <span class="drawer-item-right"><span class="drawer-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span><span>إدارة الحسابات والخزينة</span></span>
         <span>‹</span>
       </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); openDriversModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">🛵</span><span>مناديب التوصيل (Smiley)</span></span>
+        <span>‹</span>
+      </button>
       <button type="button" class="drawer-item" onclick="closeDrawer(); openSettings();">
         <span class="drawer-item-right"><span class="drawer-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>الإعدادات وكلمة السر</span></span>
         <span>‹</span>
@@ -1575,8 +1579,17 @@
 
   <div id="driverPhoneOverlay" class="overlay hidden" style="z-index:120;">
     <div class="setup-card">
-      <div class="setup-title">🛵 بيانات الدليفري للتوصيل</div>
-      <div class="setup-sub" id="driverModalSub">أدخل رقم هاتف الدليفري ليظهر للعميل في صفحة "طلباتي" للتواصل معه مباشرة.</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="setup-title">🛵 بيانات الدليفري للتوصيل</div>
+        <button type="button" class="secondary-btn" style="padding:4px 9px;font-size:11px;" onclick="openDriversModal()">⚙️ المناديب</button>
+      </div>
+      <div class="setup-sub" id="driverModalSub">اختر مندوب Smiley أو أدخل رقم شحن خارجي ليظهر للعميل.</div>
+      <div>
+        <label class="field-label">اختيار المندوب:</label>
+        <select id="driverSelectDropdown" class="field-input" onchange="onDriverSelectChange()">
+          <option value="">شحن خارجي / إدخال رقم يدوي</option>
+        </select>
+      </div>
       <div>
         <label class="field-label">رقم هاتف الدليفري:</label>
         <input id="driverPhoneInput" class="field-input" type="tel" inputmode="tel" placeholder="مثال: 01012345678" />
@@ -1585,6 +1598,42 @@
         <button type="button" class="primary-btn" id="confirmDriverBtn" onclick="confirmDriverPhoneStatus()">✅ تأكيد وحفظ</button>
         <button type="button" class="secondary-btn" onclick="cancelDriverPhoneModal()">إلغاء</button>
       </div>
+    </div>
+  </div>
+
+  <div id="driversOverlay" class="overlay hidden" style="z-index:125;">
+    <div class="setup-card" style="max-width:560px;max-height:88vh;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="setup-title">🛵 إدارة مناديب Smiley</div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="primary-btn" style="width:auto;padding:6px 12px;font-size:11.5px;" onclick="openDriverForm(null)">➕ مندوب جديد</button>
+          <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;" onclick="closeDriversModal()">إغلاق</button>
+        </div>
+      </div>
+      <div id="driverFormBox" class="hidden" style="background:var(--soft-bg);border:1px solid var(--border-accent);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+        <div class="setup-title" style="font-size:13.5px;" id="driverFormTitle">إضافة مندوب جديد</div>
+        <input id="driverNameFormInput" class="field-input" type="text" placeholder="اسم المندوب (مثال: أحمد علي)" />
+        <div class="field-grid-2">
+          <input id="driverPhoneFormInput" class="field-input" type="tel" inputmode="tel" placeholder="رقم الموبايل (010...)" />
+          <input id="driverCodeFormInput" class="field-input" type="text" inputmode="numeric" placeholder="كود الدخول (مثال: 1234)" />
+        </div>
+        <div class="field-grid-2">
+          <select id="driverVehicleFormInput" class="field-input">
+            <option value="motorcycle">🛵 موتوسيكل</option>
+            <option value="car">🚗 سيارة</option>
+            <option value="tricycle">🛺 تروسيكل</option>
+          </select>
+          <select id="driverActiveFormInput" class="field-input">
+            <option value="true">✅ نشط</option>
+            <option value="false">⏸️ موقوف</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="primary-btn" id="saveDriverFormBtn" onclick="submitDriverForm()">💾 حفظ المندوب</button>
+          <button type="button" class="secondary-btn" onclick="hideDriverForm()">إلغاء</button>
+        </div>
+      </div>
+      <div id="driversManageList" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -1825,7 +1874,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyMSPpx-bd44KB-Yn-UeyCix3mC233hQw16xJjZARU0wtVQIUXivDj5T3Mn1EEXGUXKFg/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxt8W42A9WTecoph4QVL3Xo4w7jaSxCPT1AYRXAOaO8GRyDfnyjumPvfOVxgGFrkchgqw/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
     const OFFLINE_PRODUCTS_KEY = "frozen_smile_offline_products_v1";
     const OFFLINE_DASH_KEY = "frozen_smile_offline_dash_v1";
@@ -1959,7 +2008,8 @@
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxGKAhQbERU74gftSdtAgWALyltbJqE3RyuGWTsFzlcx9fOkSyscoerGXWGIgGU5HtrAw/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbysTScLmAg_SUAlANNw0it8jPHDCixGEHVfYQ_IYtVZtACwyMW_iWcr1aFssyz2MoaGMg/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbw65vIDFvFAhzfJN0ibPwm3YURatbEbu-RtVSfCk_3rD5THdzYzcYMxcDxPU2Id3sH9EQ/exec" ||
-          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec"
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec" ||
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbyMSPpx-bd44KB-Yn-UeyCix3mC233hQw16xJjZARU0wtVQIUXivDj5T3Mn1EEXGUXKFg/exec"
         )) {
           cfg.scriptUrl = DEFAULT_SCRIPT_URL;
           localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
@@ -3727,7 +3777,7 @@
     // ===== Orders Management =====
     let cachedOrdersList = [];
     let editingOrderObj = null;
-    const ORDER_STATUSES = ["قيد المراجعة", "جاري التجهيز", "خرج للتوصيل", "تم التسليم", "ملغي"];
+    const ORDER_STATUSES = ["قيد المراجعة", "جاري التجهيز", "خرج للتوصيل", "تم التسليم", "تعذر التسليم", "ملغي"];
 
     function openOrdersModal() {
       if (!config.pin) { openSettings(); return; }
@@ -3840,6 +3890,15 @@
           drvBtn.onclick = () => openDriverPhoneModal(ord, ord.status === "خرج للتوصيل" ? ord.status : "خرج للتوصيل", null);
           actWrap.appendChild(drvBtn);
         }
+        if (ord.driverPhone && ord.status === "خرج للتوصيل") {
+          const waDrvBtn = document.createElement("button");
+          waDrvBtn.type = "button";
+          waDrvBtn.className = "secondary-btn";
+          waDrvBtn.style.cssText = "padding:4px 9px;font-size:11px;background:#dcfce7;color:#166534;border-color:#86efac;";
+          waDrvBtn.textContent = "📲 واتساب للمندوب";
+          waDrvBtn.onclick = () => sendOrderWhatsAppToDriver(ord);
+          actWrap.appendChild(waDrvBtn);
+        }
         const printBtn = document.createElement("button");
         printBtn.type = "button";
         printBtn.className = "secondary-btn";
@@ -3854,14 +3913,256 @@
       });
     }
 
+
+    function sendOrderWhatsAppToDriver(ord) {
+      const clean = String(ord.driverPhone || "").replace(/[^0-9]/g, "");
+      if (!clean) return;
+      const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
+      const lines = [
+        `🛵 *طلب توصيل جديد #${ord.orderRef}*`,
+        `👤 العميل: ${ord.customerName || "عميل"}`,
+        `📞 الهاتف: ${ord.customerPhone || "-"}`,
+        ord.address ? `📍 العنوان: ${ord.address}` : "",
+        `💰 الإجمالي: ${ord.total} ج`,
+        ord.itemsSummary ? `📦 الأصناف:
+${ord.itemsSummary}` : ""
+      ].filter(Boolean);
+      window.open(`https://wa.me/${intl}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+    }
+
+    let cachedDriversList = [];
+    let editingDriverRowIndex = 0;
+
+    function vehicleEmojiFor(v) {
+      if (v === "car") return "🚗";
+      if (v === "tricycle") return "🛺";
+      return "🛵";
+    }
+
+    function vehicleLabelFor(v) {
+      if (v === "car") return "سيارة";
+      if (v === "tricycle") return "تروسيكل";
+      return "موتوسيكل";
+    }
+
+    async function fetchDriversList(silent) {
+      const listEl = document.getElementById("driversManageList");
+      if (!silent && listEl) listEl.innerHTML = '<div class="empty-msg">جاري تحميل المناديب...</div>';
+      try {
+        const res = await callApi({ action: "get_drivers" });
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل المناديب");
+        cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+        if (listEl && !document.getElementById("driversOverlay").classList.contains("hidden")) {
+          renderDriversManageList();
+        }
+        populateDriverSelectDropdown();
+        return cachedDriversList;
+      } catch (err) {
+        if (!silent && listEl) listEl.innerHTML = `<div class="empty-msg">${err.message}</div>`;
+        return cachedDriversList;
+      }
+    }
+
+    function populateDriverSelectDropdown() {
+      const sel = document.getElementById("driverSelectDropdown");
+      if (!sel) return;
+      const curInput = (document.getElementById("driverPhoneInput")?.value || "").trim();
+      sel.innerHTML = '<option value="">شحن خارجي / إدخال رقم يدوي</option>';
+      const activeDrvs = cachedDriversList.filter((d) => d.active !== false);
+      let matched = false;
+      activeDrvs.forEach((d) => {
+        const opt = document.createElement("option");
+        opt.value = d.phone;
+        opt.textContent = `${vehicleEmojiFor(d.vehicle)} ${d.name} — ${d.phone}`;
+        if (curInput && curInput.slice(-10) === String(d.phone || "").replace(/\D/g, "").slice(-10)) {
+          opt.selected = true;
+          matched = true;
+        }
+        sel.appendChild(opt);
+      });
+      if (!matched) sel.value = "";
+    }
+
+    function onDriverSelectChange() {
+      const sel = document.getElementById("driverSelectDropdown");
+      const inp = document.getElementById("driverPhoneInput");
+      if (!sel || !inp) return;
+      if (sel.value) inp.value = sel.value;
+    }
+
+    function openDriversModal() {
+      if (!config.pin) { openSettings(); return; }
+      pushCashierHistoryStep("drivers");
+      hideDriverForm();
+      document.getElementById("driversOverlay").classList.remove("hidden");
+      fetchDriversList(false);
+    }
+
+    function closeDriversModal() {
+      document.getElementById("driversOverlay").classList.add("hidden");
+    }
+
+    function openDriverForm(drv) {
+      const box = document.getElementById("driverFormBox");
+      box.classList.remove("hidden");
+      box.style.display = "flex";
+      editingDriverRowIndex = drv ? Number(drv.rowIndex || 0) : 0;
+      document.getElementById("driverFormTitle").textContent = drv ? `تعديل بيانات: ${drv.name}` : "إضافة مندوب جديد";
+      document.getElementById("driverNameFormInput").value = drv ? (drv.name || "") : "";
+      document.getElementById("driverPhoneFormInput").value = drv ? (drv.phone || "") : "";
+      document.getElementById("driverCodeFormInput").value = drv ? (drv.code || "") : "";
+      document.getElementById("driverVehicleFormInput").value = drv ? (drv.vehicle || "motorcycle") : "motorcycle";
+      document.getElementById("driverActiveFormInput").value = drv && drv.active === false ? "false" : "true";
+    }
+
+    function hideDriverForm() {
+      const box = document.getElementById("driverFormBox");
+      if (!box) return;
+      box.classList.add("hidden");
+      box.style.display = "none";
+      editingDriverRowIndex = 0;
+    }
+
+    async function submitDriverForm() {
+      const name = document.getElementById("driverNameFormInput").value.trim();
+      const phone = document.getElementById("driverPhoneFormInput").value.trim();
+      const code = document.getElementById("driverCodeFormInput").value.trim();
+      const vehicle = document.getElementById("driverVehicleFormInput").value;
+      const active = document.getElementById("driverActiveFormInput").value === "true";
+      if (!name || !phone || !code) {
+        showToast("أدخل اسم المندوب ورقم الموبايل وكود الدخول", "err");
+        return;
+      }
+      const btn = document.getElementById("saveDriverFormBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+      try {
+        const res = await callApi({
+          action: "save_driver",
+          rowIndex: editingDriverRowIndex,
+          name,
+          phone,
+          code,
+          vehicle,
+          active
+        });
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "فشل الحفظ");
+        cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+        hideDriverForm();
+        renderDriversManageList();
+        populateDriverSelectDropdown();
+        showToast("تم حفظ بيانات المندوب", "ok");
+      } catch (err) {
+        showToast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 حفظ المندوب";
+      }
+    }
+
+    async function toggleDriverActive(drv) {
+      try {
+        const res = await callApi({
+          action: "save_driver",
+          rowIndex: drv.rowIndex,
+          name: drv.name,
+          phone: drv.phone,
+          code: drv.code,
+          vehicle: drv.vehicle || "motorcycle",
+          active: !(drv.active !== false)
+        });
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر التحديث");
+        cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+        renderDriversManageList();
+        populateDriverSelectDropdown();
+        showToast("تم تحديث حالة المندوب", "ok");
+      } catch (err) {
+        showToast(err.message, "err");
+      }
+    }
+
+    async function deleteDriverRow(drv) {
+      if (!confirm(`حذف المندوب "${drv.name}" نهائياً؟`)) return;
+      try {
+        const res = await callApi({ action: "delete_driver", rowIndex: drv.rowIndex });
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر الحذف");
+        cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+        renderDriversManageList();
+        populateDriverSelectDropdown();
+        showToast("تم حذف المندوب", "ok");
+      } catch (err) {
+        showToast(err.message, "err");
+      }
+    }
+
+    function renderDriversManageList() {
+      const listEl = document.getElementById("driversManageList");
+      if (!listEl) return;
+      if (cachedDriversList.length === 0) {
+        listEl.innerHTML = '<div class="empty-msg">لا يوجد مناديب مسجلين بعد. اضغط "➕ مندوب جديد" لإضافة أول مندوب.</div>';
+        return;
+      }
+      listEl.innerHTML = "";
+      cachedDriversList.forEach((drv) => {
+        const card = document.createElement("div");
+        card.className = "order-card";
+        card.style.gap = "6px";
+
+        const top = document.createElement("div");
+        top.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;";
+        const title = document.createElement("div");
+        title.style.cssText = "font-size:13px;font-weight:900;color:var(--text);";
+        title.textContent = `${vehicleEmojiFor(drv.vehicle)} ${drv.name}`;
+
+        const badge = document.createElement("span");
+        badge.className = drv.active !== false ? "stock-badge deducted" : "stock-badge restored";
+        badge.textContent = drv.active !== false ? "✅ نشط" : "⏸️ موقوف";
+        top.append(title, badge);
+
+        const meta = document.createElement("div");
+        meta.className = "order-meta";
+        meta.textContent = `📞 ${drv.phone} • 🔑 كود: ${drv.code} • ${vehicleLabelFor(drv.vehicle)}`;
+
+        const acts = document.createElement("div");
+        acts.style.cssText = "display:flex;gap:6px;flex-wrap:wrap;";
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "secondary-btn";
+        editBtn.style.cssText = "padding:4px 9px;font-size:11px;";
+        editBtn.textContent = "✏️ تعديل";
+        editBtn.onclick = () => openDriverForm(drv);
+
+        const toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "secondary-btn";
+        toggleBtn.style.cssText = "padding:4px 9px;font-size:11px;";
+        toggleBtn.textContent = drv.active !== false ? "⏸️ إيقاف" : "▶️ تفعيل";
+        toggleBtn.onclick = () => toggleDriverActive(drv);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "secondary-btn";
+        delBtn.style.cssText = "padding:4px 9px;font-size:11px;color:#dc2626;";
+        delBtn.textContent = "🗑️ حذف";
+        delBtn.onclick = () => deleteDriverRow(drv);
+
+        acts.append(editBtn, toggleBtn, delBtn);
+        card.append(top, meta, acts);
+        listEl.appendChild(card);
+      });
+    }
+
     let pendingDriverCtx = null;
     function openDriverPhoneModal(ord, targetStatus, selectEl) {
       pendingDriverCtx = { ord, targetStatus, selectEl };
       pushCashierHistoryStep("driver_phone");
       const lastDrv = localStorage.getItem("frozen_smile_last_driver_phone") || "";
-      document.getElementById("driverModalSub").textContent = `الطلب #${ord.orderRef} (${ord.customerName || "عميل"}) — أدخل رقم الدليفري ليظهر للعميل للتواصل المباشر:`;
+      document.getElementById("driverModalSub").textContent = `الطلب #${ord.orderRef} (${ord.customerName || "عميل"}) — اختر مندوب Smiley أو أدخل رقم شحن خارجي:`;
       document.getElementById("driverPhoneInput").value = ord.driverPhone || lastDrv;
+      populateDriverSelectDropdown();
       document.getElementById("driverPhoneOverlay").classList.remove("hidden");
+      if (cachedDriversList.length === 0) fetchDriversList(true);
     }
 
     function cancelDriverPhoneModal() {
@@ -4214,8 +4515,16 @@
         document.getElementById("exitConfirmOverlay")?.classList.add("hidden");
         return;
       }
+      if (isShownEl("driverFormBox") && isShownEl("driversOverlay")) {
+        hideDriverForm();
+        return;
+      }
+      if (isShownEl("driversOverlay")) {
+        closeDriversModal();
+        return;
+      }
       if (isShownEl("driverPhoneOverlay")) {
-        closeDriverPhoneModal();
+        cancelDriverPhoneModal();
         return;
       }
       if (isShownEl("editOrderOverlay")) {
