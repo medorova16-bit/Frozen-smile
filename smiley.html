@@ -913,8 +913,7 @@
     function unlockSmileyAudio() {
       try { getSmileyAudioCtx(); } catch (_) {}
     }
-    document.addEventListener("click", unlockSmileyAudio, { passive: true, capture: true });
-    document.addEventListener("touchend", unlockSmileyAudio, { passive: true, capture: true });
+    document.addEventListener("click", () => { setTimeout(unlockSmileyAudio, 60); }, { passive: true, once: true });
 
     function playNewOrderBeep() {
       try {
@@ -1848,10 +1847,11 @@
       openExitConfirmModal();
     });
 
-    document.addEventListener("click", armSmileyBackTrap, { passive: true, capture: true });
-    document.addEventListener("pointerup", armSmileyBackTrap, { passive: true, capture: true });
-    document.addEventListener("touchend", armSmileyBackTrap, { passive: true, capture: true });
-    document.addEventListener("keydown", armSmileyBackTrap, { passive: true, capture: true });
+    function scheduleBackTrap() {
+      setTimeout(armSmileyBackTrap, 80);
+    }
+    document.addEventListener("click", scheduleBackTrap, { passive: true });
+    document.addEventListener("keydown", scheduleBackTrap, { passive: true });
     try { history.replaceState({ smileyGuard: "base" }, "", "#base"); } catch (_) {}
 
   </script>
