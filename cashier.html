@@ -1438,7 +1438,8 @@
         <span class="drawer-item-right"><span class="drawer-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></span><span>النسخ الاحتياطي والأرشفة السنوية</span></span>
         <span>‹</span>
       </button>
-      <button type="button" class="drawer-item" onclick="closeDrawer(); fetchProducts(true);">
+      <button type="button" class="drawer-item" onclick="closeDrawer(); fetchProducts(true);
+      fetchDriversList(true);">
         <span class="drawer-item-right"><span class="drawer-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span><span>تحديث الأصناف من الشيت</span></span>
         <span>‹</span>
       </button>
@@ -1567,6 +1568,7 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div class="setup-title" id="ordersModalTitle">📋 طلبات العملاء</div>
         <div style="display:flex;gap:6px;">
+          <button type="button" class="primary-btn" style="width:auto;padding:6px 10px;font-size:11.5px;" onclick="openManualOrderModal()">➕ طلب يدوي</button>
           <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;" onclick="fetchOrdersList()">🔄 تحديث</button>
           <button type="button" class="secondary-btn" style="padding:6px 10px;font-size:11.5px;" onclick="closeOrdersModal()">إغلاق</button>
         </div>
@@ -1597,6 +1599,76 @@
       <div style="display:flex;gap:8px;margin-top:4px;">
         <button type="button" class="primary-btn" id="confirmDriverBtn" onclick="confirmDriverPhoneStatus()">✅ تأكيد وحفظ</button>
         <button type="button" class="secondary-btn" onclick="cancelDriverPhoneModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="manualOrderOverlay" class="overlay hidden" style="z-index:130;">
+    <div class="setup-card" style="max-width:460px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div class="setup-title">➕ إرسال طلب دليفري يدوي</div>
+        <button type="button" class="secondary-btn" style="padding:5px 10px;font-size:11px;" onclick="closeManualOrderModal()">إغلاق</button>
+      </div>
+      <div class="setup-sub">أضف طلب خاص أو خارجي ليصل فوراً لتطبيق المندوب بدون خصم من المخزون.</div>
+      <div>
+        <label class="field-label">اسم العميل / المستلم *</label>
+        <input id="manCustName" class="field-input" type="text" placeholder="مثال: أ. محمد أو طرد خاص" />
+      </div>
+      <div class="field-grid-2">
+        <div>
+          <label class="field-label">رقم موبايل العميل</label>
+          <input id="manCustPhone" class="field-input" type="tel" inputmode="tel" placeholder="010..." />
+        </div>
+        <div>
+          <label class="field-label">المبلغ المطلوب (ج)</label>
+          <input id="manOrderTotal" class="field-input" type="number" min="0" step="1" value="0" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label">العنوان *</label>
+        <input id="manCustAddr" class="field-input" type="text" placeholder="العنوان بالتفصيل" />
+      </div>
+      <div>
+        <label class="field-label">تفاصيل الطلب / المشوار *</label>
+        <input id="manOrderItems" class="field-input" type="text" placeholder="مثال: كرتونة مانجو + أوردر خاص" />
+      </div>
+      <div class="field-grid-2">
+        <div>
+          <label class="field-label">اختيار المندوب *</label>
+          <select id="manDriverSelect" class="field-input"></select>
+        </div>
+        <div>
+          <label class="field-label">الحالة المبدئية</label>
+          <select id="manOrderStatus" class="field-input">
+            <option value="جاري التجهيز">جاري التجهيز</option>
+            <option value="خرج للتوصيل">خرج للتوصيل</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="field-label">ملاحظات للمندوب</label>
+        <input id="manOrderNotes" class="field-input" type="text" placeholder="اختياري..." />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" class="primary-btn" id="saveManualOrderBtn" onclick="submitManualDriverOrder()">🚀 إرسال للمندوب</button>
+        <button type="button" class="secondary-btn" onclick="closeManualOrderModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="storeLocationOverlay" class="overlay hidden" style="z-index:130;">
+    <div class="setup-card" style="max-width:440px;">
+      <div class="setup-title">📍 موقع استلام الطلبات (المحل)</div>
+      <div class="setup-sub">يظهر للمندوب كزر «موقع الاستلام» ليصل إلى المحل بسهولة على خرائط جوجل.</div>
+      <button type="button" class="secondary-btn" style="background:#ecfdf5;color:#065f46;border-color:#6ee7b7;" onclick="detectCurrentStoreGps()">📍 تحديد موقعي الحالي تلقائياً (GPS)</button>
+      <div>
+        <label class="field-label">أو الصق رابط خرائط جوجل للمحل:</label>
+        <input id="storeLocUrlInput" class="field-input" type="url" placeholder="https://maps.google.com/?q=..." />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" class="primary-btn" id="saveStoreLocBtn" onclick="saveStoreLocationUrl()">💾 حفظ موقع المحل</button>
+        <button type="button" class="secondary-btn" onclick="closeStoreLocationModal()">إغلاق</button>
       </div>
     </div>
   </div>
@@ -1754,6 +1826,19 @@
         <span class="tile-label-pill">➕ صنف جديد</span>
       </button>
     </div>
+    <section id="homeDriversSection" style="margin-top:14px;background:#fff;border:1.5px solid var(--border);border-radius:18px;padding:12px;box-shadow:0 4px 12px rgba(15,23,42,0.04);">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:900;color:var(--primary-dark);">🛵 مناديب التوصيل</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="secondary-btn" style="padding:5px 10px;font-size:11px;background:#fff7ed;color:#9a3412;border-color:#fdba74;" onclick="openStoreLocationModal()">📍 موقع المحل</button>
+          <button type="button" class="secondary-btn" style="padding:5px 10px;font-size:11px;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" onclick="openManualOrderModal()">➕ طلب دليفري يدوي</button>
+          <button type="button" class="secondary-btn" style="padding:5px 10px;font-size:11px;" onclick="openDriversModal()">⚙️ إدارة</button>
+        </div>
+      </div>
+      <div id="homeDriversCards" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px;">
+        <div style="font-size:12px;color:#64748b;font-weight:700;">جاري تحميل المناديب...</div>
+      </div>
+    </section>
   </main>
 
   <!-- ===== VIEW 2: POS & Warehouse List View ===== -->
@@ -4009,6 +4094,7 @@ ${ord.itemsSummary}` : ""
         const res = await callApi({ action: "get_drivers" });
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل المناديب");
         cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+          renderHomeDriversCards();
         if (listEl && !document.getElementById("driversOverlay").classList.contains("hidden")) {
           renderDriversManageList();
         }
@@ -4045,6 +4131,192 @@ ${ord.itemsSummary}` : ""
       const inp = document.getElementById("driverPhoneInput");
       if (!sel || !inp) return;
       if (sel.value) inp.value = sel.value;
+    }
+
+
+    function renderHomeDriversCards() {
+      const box = document.getElementById("homeDriversCards");
+      if (!box) return;
+      if (!cachedDriversList || cachedDriversList.length === 0) {
+        box.innerHTML = '<div style="font-size:12px;color:#64748b;font-weight:700;">لا يوجد مناديب مسجلون بعد. اضغط «⚙️ إدارة» لإضافة مندوب.</div>';
+        return;
+      }
+      box.innerHTML = "";
+      cachedDriversList.forEach((drv) => {
+        const card = document.createElement("div");
+        card.style.cssText = "border:1.5px solid var(--border);border-radius:14px;padding:10px;background:#f8fafc;display:flex;flex-direction:column;gap:7px;";
+        const clean = String(drv.phone || "").replace(/[^0-9]/g, "");
+        const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
+        const isActive = drv.active !== false;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <div>
+              <div style="font-size:13px;font-weight:900;color:#0f172a;">${escapeHtml(drv.name)}</div>
+              <div style="font-size:11px;font-weight:700;color:#64748b;">📞 ${escapeHtml(drv.phone)}</div>
+            </div>
+            <span style="font-size:10.5px;font-weight:900;padding:3px 8px;border-radius:999px;background:${isActive ? "#dcfce7" : "#fee2e2"};color:${isActive ? "#166534" : "#991b1b"};">${isActive ? "🟢 نشط" : "🔴 غير نشط"}</span>
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <a class="secondary-btn" style="padding:4px 8px;font-size:11px;text-decoration:none;" href="tel:${escapeHtml(drv.phone)}">📞 اتصال</a>
+            <a class="secondary-btn" style="padding:4px 8px;font-size:11px;text-decoration:none;background:#dcfce7;color:#166534;border-color:#86efac;" href="https://wa.me/${intl}" target="_blank" rel="noopener">💬 واتساب</a>
+            <button type="button" class="secondary-btn" style="padding:4px 8px;font-size:11px;background:${isActive ? "#fff1f2" : "#eff6ff"};color:${isActive ? "#be123c" : "#1d4ed8"};" onclick="toggleDriverActiveHome(${Number(drv.rowIndex)})">${isActive ? "⏸️ إيقاف" : "▶️ تفعيل"}</button>
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    async function toggleDriverActiveHome(rowIdx) {
+      const drv = cachedDriversList.find((d) => Number(d.rowIndex) === Number(rowIdx));
+      if (!drv) return;
+      try {
+        const res = await callApi({
+          action: "save_driver",
+          rowIndex: drv.rowIndex,
+          name: drv.name,
+          phone: drv.phone,
+          code: drv.code,
+          vehicle: drv.vehicle || "motorcycle",
+          active: !(drv.active !== false)
+        });
+        if (res && res.ok) {
+          cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+          renderHomeDriversCards();
+          renderHomeDriversCards();
+          if (typeof renderDriversList === "function") renderDriversList();
+          showToast("✅ تم تحديث حالة المندوب", "ok");
+        } else {
+          showToast((res && res.message) || "تعذر التحديث", "err");
+        }
+      } catch (e) {
+        showToast("خطأ: " + e.message, "err");
+      }
+    }
+
+    async function openManualOrderModal() {
+      if (!cachedDriversList || cachedDriversList.length === 0) {
+        await fetchDriversList(true);
+      }
+      const sel = document.getElementById("manDriverSelect");
+      if (sel) {
+        const activeDrvs = cachedDriversList.filter((d) => d.active !== false);
+        sel.innerHTML = activeDrvs.length
+          ? activeDrvs.map((d) => `<option value="${escapeHtml(d.phone)}">${escapeHtml(d.name)} (${escapeHtml(d.phone)})</option>`).join("")
+          : '<option value="">لا يوجد مناديب نشطون</option>';
+      }
+      document.getElementById("manualOrderOverlay").classList.remove("hidden");
+    }
+
+    function closeManualOrderModal() {
+      document.getElementById("manualOrderOverlay").classList.add("hidden");
+    }
+
+    async function submitManualDriverOrder() {
+      const customerName = document.getElementById("manCustName").value.trim();
+      const customerPhone = document.getElementById("manCustPhone").value.trim();
+      const address = document.getElementById("manCustAddr").value.trim();
+      const itemsSummary = document.getElementById("manOrderItems").value.trim();
+      const total = Number(document.getElementById("manOrderTotal").value || 0);
+      const driverPhone = document.getElementById("manDriverSelect").value.trim();
+      const status = document.getElementById("manOrderStatus").value;
+      const notes = document.getElementById("manOrderNotes").value.trim();
+      if (!customerName || !address || !itemsSummary) {
+        showToast("أدخل اسم المستلم والعنوان وتفاصيل الطلب", "err");
+        return;
+      }
+      const btn = document.getElementById("saveManualOrderBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الإرسال...";
+      try {
+        const res = await callApi({
+          action: "save_manual_driver_order",
+          section: activeSection,
+          customerName,
+          customerPhone,
+          address,
+          itemsSummary,
+          total,
+          driverPhone,
+          status,
+          notes
+        });
+        if (res && res.ok) {
+          closeManualOrderModal();
+          showToast("✅ تم إرسال الطلب #" + res.orderRef + " للمندوب!", "ok");
+          document.getElementById("manCustName").value = "";
+          document.getElementById("manCustPhone").value = "";
+          document.getElementById("manCustAddr").value = "";
+          document.getElementById("manOrderItems").value = "";
+          document.getElementById("manOrderTotal").value = "0";
+          document.getElementById("manOrderNotes").value = "";
+          if (!document.getElementById("ordersOverlay").classList.contains("hidden")) {
+            fetchOrdersList();
+          }
+        } else {
+          showToast((res && res.message) || "تعذر إرسال الطلب", "err");
+        }
+      } catch (e) {
+        showToast("خطأ: " + e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 إرسال للمندوب";
+      }
+    }
+
+    async function openStoreLocationModal() {
+      document.getElementById("storeLocationOverlay").classList.remove("hidden");
+      try {
+        const res = await callApi({ action: "get_store_location" });
+        if (res && res.ok && res.url) {
+          document.getElementById("storeLocUrlInput").value = res.url;
+        }
+      } catch (_) {}
+    }
+
+    function closeStoreLocationModal() {
+      document.getElementById("storeLocationOverlay").classList.add("hidden");
+    }
+
+    function detectCurrentStoreGps() {
+      if (!navigator.geolocation) {
+        showToast("المتصفح لا يدعم تحديد الموقع", "err");
+        return;
+      }
+      showToast("جاري تحديد موقع المحل...", "ok");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const url = `https://www.google.com/maps?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          document.getElementById("storeLocUrlInput").value = url;
+          showToast("✅ تم التقاط الإحداثيات، اضغط حفظ", "ok");
+        },
+        () => showToast("تعذر التقاط الموقع، تأكد من تفعيل GPS", "err"),
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function saveStoreLocationUrl() {
+      const url = document.getElementById("storeLocUrlInput").value.trim();
+      if (!url) {
+        showToast("أدخل رابط الموقع أولاً", "err");
+        return;
+      }
+      const btn = document.getElementById("saveStoreLocBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+      try {
+        const res = await callApi({ action: "save_store_location", url });
+        if (res && res.ok) {
+          closeStoreLocationModal();
+          showToast("✅ تم حفظ موقع المحل للمناديب!", "ok");
+        } else {
+          showToast((res && res.message) || "تعذر الحفظ", "err");
+        }
+      } catch (e) {
+        showToast("خطأ: " + e.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 حفظ موقع المحل";
+      }
     }
 
     function openDriversModal() {
@@ -4105,6 +4377,7 @@ ${ord.itemsSummary}` : ""
         });
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "فشل الحفظ");
         cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+          renderHomeDriversCards();
         hideDriverForm();
         renderDriversManageList();
         populateDriverSelectDropdown();
@@ -4130,6 +4403,7 @@ ${ord.itemsSummary}` : ""
         });
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر التحديث");
         cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+          renderHomeDriversCards();
         renderDriversManageList();
         populateDriverSelectDropdown();
         showToast("تم تحديث حالة المندوب", "ok");
@@ -4144,6 +4418,7 @@ ${ord.itemsSummary}` : ""
         const res = await callApi({ action: "delete_driver", rowIndex: drv.rowIndex });
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر الحذف");
         cachedDriversList = Array.isArray(res.drivers) ? res.drivers : [];
+          renderHomeDriversCards();
         renderDriversManageList();
         populateDriverSelectDropdown();
         showToast("تم حذف المندوب", "ok");
