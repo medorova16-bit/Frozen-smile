@@ -1,4 +1,34 @@
-const CACHE_NAME = "smiley-pwa-v1";
+importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
+
+firebase.initializeApp({
+  apiKey: "AIzaSyBcmKnSWZzGg4G4FQITOvCK__aIO1k4l3o",
+  authDomain: "smiley-delivery.firebaseapp.com",
+  databaseURL: "https://smiley-delivery-default-rtdb.firebaseio.com",
+  projectId: "smiley-delivery",
+  storageBucket: "smiley-delivery.firebasestorage.app",
+  messagingSenderId: "17514692149",
+  appId: "1:17514692149:web:d0f5f5e97ca32347dabb7c"
+});
+
+const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage((payload) => {
+  const notif = (payload && payload.notification) || {};
+  const data = (payload && payload.data) || {};
+  const title = notif.title || data.title || "🛵 طلب جديد - Smiley";
+  const body = notif.body || data.body || "وصلك طلب توصيل جديد!";
+  return self.registration.showNotification(title, {
+    body,
+    icon: "./smiley-icon-192.png",
+    badge: "./smiley-icon-192.png",
+    vibrate: [250, 100, 250, 100, 250],
+    requireInteraction: true,
+    tag: data.orderRef ? `smiley-order-${data.orderRef}` : "smiley-new-order"
+  });
+});
+
+const CACHE_NAME = "smiley-pwa-v2";
 const ASSETS = ["./smiley.html", "./smiley-manifest.json", "./smiley-icon-192.png", "./smiley-icon-512.png"];
 
 self.addEventListener("install", (event) => {
