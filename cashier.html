@@ -4039,7 +4039,7 @@
     function sendOrderWhatsAppToCustomer(ord) {
       const clean = String(ord.customerPhone || "").replace(/[^0-9]/g, "");
       if (!clean) return;
-      const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
+      const c0 = clean.replace(/^0+/, ""); const intl = c0.startsWith("20") ? c0 : ("20" + c0);
       const isWh = String(ord.section || "").toLowerCase() === "wholesale";
       const baseTrackUrl = isWh
         ? "https://medorova16-bit.github.io/Frozen-smile/"
@@ -4067,7 +4067,7 @@
     function sendOrderWhatsAppToDriver(ord) {
       const clean = String(ord.driverPhone || "").replace(/[^0-9]/g, "");
       if (!clean) return;
-      const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
+      const c0 = clean.replace(/^0+/, ""); const intl = c0.startsWith("20") ? c0 : ("20" + c0);
       const lines = [
         `🛵 *طلب توصيل جديد #${ord.orderRef}*`,
         `👤 العميل: ${ord.customerName || "عميل"}`,
@@ -4162,7 +4162,7 @@ ${ord.itemsSummary}` : ""
         const card = document.createElement("div");
         card.style.cssText = "border:1.5px solid var(--border);border-radius:14px;padding:10px;background:#f8fafc;display:flex;flex-direction:column;gap:7px;";
         const clean = String(drv.phone || "").replace(/[^0-9]/g, "");
-        const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
+        const c0 = clean.replace(/^0+/, ""); const intl = c0.startsWith("20") ? c0 : ("20" + c0);
         const isActive = drv.active !== false;
         card.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
