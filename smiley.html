@@ -723,7 +723,7 @@
         <span>‹</span>
       </button>
     </div>
-    <div class="drawer-foot">Smiley Driver • FROZEN SMILE</div>
+    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v2.5</div>
   </aside>
 
   <div class="app-shell">
@@ -1804,7 +1804,7 @@
         }
         if ("serviceWorker" in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map((r) => r.update()));
+          await Promise.all(regs.map((r) => r.unregister()));
         }
       } catch (_) {}
       const cleanUrl = window.location.href.split("?")[0] + "?v=" + Date.now();
