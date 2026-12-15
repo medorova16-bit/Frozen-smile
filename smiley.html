@@ -183,7 +183,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 8px;
       margin-bottom: 10px;
     }
@@ -493,8 +493,9 @@
       </div>
 
       <div class="sub-tabs">
-        <button type="button" class="sub-tab-btn active" id="tabActiveBtn" onclick="setSubTab('active')">📦 طلبات جارية</button>
-        <button type="button" class="sub-tab-btn" id="tabDoneBtn" onclick="setSubTab('done')">✅ سجل التسليم</button>
+        <button type="button" class="sub-tab-btn" id="tabPrepBtn" onclick="setSubTab('prep')">📥 بانتظار الاستلام (<span id="cntPrep">0</span>)</button>
+        <button type="button" class="sub-tab-btn active" id="tabOutBtn" onclick="setSubTab('out')">🛵 في الطريق (<span id="cntOut">0</span>)</button>
+        <button type="button" class="sub-tab-btn" id="tabDoneBtn" onclick="setSubTab('done')">✅ السجل (<span id="cntDone">0</span>)</button>
       </div>
 
       <div id="ordersListContainer" class="orders-list"></div>
@@ -509,7 +510,7 @@
 
     let driverSession = null;
     let driverOrders = [];
-    let activeSubTab = "active";
+    let activeSubTab = "out";
     let pendingActionCtx = null;
     let pollTimer = null;
     let gpsWatchId = null;
@@ -771,7 +772,8 @@
 
     function setSubTab(tab) {
       activeSubTab = tab;
-      document.getElementById("tabActiveBtn").classList.toggle("active", tab === "active");
+      document.getElementById("tabPrepBtn").classList.toggle("active", tab === "prep");
+      document.getElementById("tabOutBtn").classList.toggle("active", tab === "out");
       document.getElementById("tabDoneBtn").classList.toggle("active", tab === "done");
       renderOrders();
     }
@@ -784,15 +786,38 @@
       return `https://www.google.com/maps/search/?api=1&query=${q}`;
     }
 
-    function buildWaUrl(phone) {
-      const clean = String(phone || "").replace(/[^0-9]/g, "");
+    function buildWaUrl(ord) {
+      const clean = String((ord && ord.customerPhone) || "").replace(/[^0-9]/g, "");
       if (!clean) return "#";
       const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
-      return `https://wa.me/${intl}`;
+      const isWh = String((ord && ord.section) || "").toLowerCase() === "wholesale";
+      const baseTrackUrl = isWh
+        ? "https://medorova16-bit.github.io/Frozen-smile/"
+        : "https://medorova16-bit.github.io/Market-Frozen-smile-/index.html";
+      const trackUrl = `${baseTrackUrl}?track=${encodeURIComponent((ord && ord.orderRef) || "")}`;
+      const isOut = ord && ord.status === "خرج للتوصيل";
+      const drvName = (driverProfile && driverProfile.name) ? driverProfile.name : "";
+      const lines = isOut
+        ? [
+            `🚚 *تحديث طلبك من FROZEN SMILE*`,
+            `طلبك رقم *#${ord.orderRef}* خرج للتوصيل الآن في طريقه إليك!`,
+            drvName ? `🛵 مع المندوب: ${drvName}` : "",
+            `📍 تقدر تتابع موقعي على الخريطة مباشرة من هنا:`,
+            trackUrl
+          ].filter(Boolean)
+        : [
+            `⏳ *تحديث طلبك من FROZEN SMILE*`,
+            `طلبك رقم *#${ord.orderRef}* جاري تجهيزه الآن.`,
+            `📋 لمتابعة حالة الطلب:`,
+            trackUrl
+          ];
+      return `https://wa.me/${intl}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
     function renderOrders() {
-      const activeList = driverOrders.filter((o) => o.status === "جاري التجهيز" || o.status === "خرج للتوصيل");
+      const prepList = driverOrders.filter((o) => o.status === "جاري التجهيز");
+      const outList = driverOrders.filter((o) => o.status === "خرج للتوصيل");
+      const activeList = prepList.concat(outList);
       const doneList = driverOrders.filter((o) => o.status === "تم التسليم" || o.status === "تعذر التسليم");
       const collected = doneList
         .filter((o) => o.status === "تم التسليم")
@@ -800,14 +825,22 @@
 
       document.getElementById("kpiActiveCount").textContent = String(activeList.length);
       document.getElementById("kpiCollectedTotal").textContent = `${Math.round(collected)} ج`;
+      const cPrep = document.getElementById("cntPrep");
+      const cOut = document.getElementById("cntOut");
+      const cDone = document.getElementById("cntDone");
+      if (cPrep) cPrep.textContent = String(prepList.length);
+      if (cOut) cOut.textContent = String(outList.length);
+      if (cDone) cDone.textContent = String(doneList.length);
 
-      const list = activeSubTab === "active" ? activeList : doneList;
+      const list = activeSubTab === "prep" ? prepList : (activeSubTab === "out" ? outList : doneList);
       const box = document.getElementById("ordersListContainer");
       if (list.length === 0) {
         box.innerHTML = `<div class="empty-box">${
-          activeSubTab === "active"
-            ? "لا توجد طلبات جارية مسندة إليك حالياً."
-            : "لا توجد طلبات مكتملة بعد."
+          activeSubTab === "prep"
+            ? "لا توجد طلبات في انتظار الاستلام من المحل."
+            : (activeSubTab === "out"
+              ? "لا توجد طلبات في الطريق حالياً."
+              : "لا توجد طلبات مكتملة بعد.")
         }</div>`;
         return;
       }
@@ -847,7 +880,7 @@
             </div>
             <div class="action-links">
               <a class="link-btn" href="tel:${escapeHtml(ord.customerPhone)}">📞 اتصال</a>
-              <a class="link-btn" href="${buildWaUrl(ord.customerPhone)}" target="_blank" rel="noopener">💬 واتساب</a>
+              <a class="link-btn" href="${buildWaUrl(ord)}" target="_blank" rel="noopener">💬 واتساب</a>
               <a class="link-btn map-btn" href="${buildMapUrl(ord)}" target="_blank" rel="noopener">🗺️ اللوكيشن</a>
             </div>
             <div class="items-box">${itemsHtml}</div>
@@ -861,15 +894,51 @@
                   <button type="button" class="fail-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تعذر التسليم')">❌ تعذر</button>
                   <button type="button" class="deliver-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تم التسليم')">✅ تم التسليم</button>
                 </div>
-              ` : (ord.status === "جاري التجهيز" ? `
-                <span class="pill" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;">⏳ توجه للمحل لاستلام الطلب</span>
+              ` : (ord.status === "جاري التجهيز" ? (ord.driverResponse === "مقبول" ? `
+                <span class="pill" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">✅ تم القبول • توجه للمحل للاستلام</span>
               ` : `
+                <div class="driver-btn-row">
+                  <button type="button" class="fail-btn" onclick="respondDriverOrder('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','reject')">❌ رفض</button>
+                  <button type="button" class="deliver-btn" onclick="respondDriverOrder('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','accept')">✅ قبول الطلب</button>
+                </div>
+              `) : `
                 <span class="pill ${ord.status === "تم التسليم" ? "pill-done" : "pill-fail"}">${escapeHtml(ord.updatedAt || ord.status)}</span>
               `)}
             </div>
           </div>
         `;
       }).join("");
+    }
+
+
+    async function respondDriverOrder(section, orderRef, responseType) {
+      if (!driverSession) return;
+      try {
+        const res = await callApi({
+          action: "driver_respond_order",
+          phone: driverSession.phone,
+          code: driverSession.code,
+          section,
+          orderRef,
+          response: responseType
+        });
+        if (!res || res.ok !== true) {
+          showToast((res && res.message) || "تعذر إرسال الرد", "#b91c1c");
+          return;
+        }
+        if (responseType === "reject") {
+          driverOrders = driverOrders.filter((o) => !(o.orderRef === orderRef && o.section === section));
+          showToast("❌ تم رفض الطلب وإبلاغ الكاشير", "#b45309");
+        } else {
+          driverOrders = driverOrders.map((o) => (o.orderRef === orderRef && o.section === section)
+            ? { ...o, driverResponse: "مقبول" }
+            : o);
+          showToast("✅ تم قبول الطلب! توجه للمحل لاستلامه", "#15803d");
+        }
+        renderOrders();
+      } catch (e) {
+        showToast("خطأ في الاتصال بالسيرفر", "#b91c1c");
+      }
     }
 
     function openStatusConfirm(section, orderRef, targetStatus) {
