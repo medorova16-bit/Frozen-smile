@@ -82,7 +82,7 @@
       border: 1.5px solid var(--border);
       border-radius: 22px;
       padding: 14px 12px;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.34);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -248,7 +248,7 @@
       justify-content: flex-end;
       align-items: flex-start;
       text-align: right;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
       transition: none;
     }
     .sub-tab-btn:active { opacity: 0.88; }
@@ -321,7 +321,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      box-shadow: 0 4px 12px rgba(59, 7, 20, 0.06);
+      box-shadow: 0 2px 6px rgba(59, 7, 20, 0.06); contain: layout style;
     }
     .order-top {
       display: flex;
@@ -637,8 +637,8 @@
     }
 
   </style>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 </head>
 <body>
   <div id="toastEl" class="toast hidden"></div>
@@ -694,20 +694,8 @@
       </div>
     </div>
     <div class="drawer-list">
-      <button type="button" class="drawer-item" onclick="closeDrawer(); setSubTab('new');">
-        <span class="drawer-item-right"><span>🆕</span><span>طلبات جديدة</span></span>
-        <span>‹</span>
-      </button>
-      <button type="button" class="drawer-item" onclick="closeDrawer(); setSubTab('active');">
-        <span class="drawer-item-right"><span>🛵</span><span>قيد التوصيل</span></span>
-        <span>‹</span>
-      </button>
-      <button type="button" class="drawer-item" onclick="closeDrawer(); setSubTab('done');">
-        <span class="drawer-item-right"><span>✅</span><span>تم التسليم</span></span>
-        <span>‹</span>
-      </button>
-      <button type="button" class="drawer-item" onclick="closeDrawer(); setSubTab('treasury');">
-        <span class="drawer-item-right"><span>💰</span><span>خزينة التوصيل</span></span>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); goHomeView(false);">
+        <span class="drawer-item-right"><span>🏠</span><span>الشاشة الرئيسية</span></span>
         <span>‹</span>
       </button>
       <div class="drawer-sep"></div>
@@ -996,6 +984,12 @@
       activeView = "home";
       syncViewVisibility();
       syncDrawerDriverInfo();
+      try {
+        if ("Notification" in window && Notification.permission === "granted" && localStorage.getItem("fs_smiley_fcm_linked_v1") === "1") {
+          const b = document.getElementById("ntfyAlertBanner");
+          if (b) b.style.display = "none";
+        }
+      } catch (_) {}
     }
 
     let wakeLockObj = null;
@@ -1039,7 +1033,7 @@
         if (!firebase.apps || !firebase.apps.length) {
           firebase.initializeApp(SMILEY_FCM_CONFIG);
         }
-        await navigator.serviceWorker.register("./smiley-sw.js", { scope: "./" });
+        await navigator.serviceWorker.register("./smiley-sw.js", { scope: "./smiley.html" });
         const readyReg = await navigator.serviceWorker.ready;
         const messaging = firebase.messaging();
         if (!fcmForegroundBound) {
@@ -1068,6 +1062,7 @@
           if (!silent) showToast("⚠️ تعذر حفظ رمز الإشعارات في السيرفر", "#b91c1c");
           return "";
         }
+        try { localStorage.setItem("fs_smiley_fcm_linked_v1", "1"); } catch (_) {}
         const banner = document.getElementById("ntfyAlertBanner");
         if (banner) banner.style.display = "none";
         if (!silent) {
@@ -1700,7 +1695,7 @@
       document.getElementById("installPwaBtn")?.classList.add("hidden");
     }
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./smiley-sw.js", { scope: "./" }).catch(() => {});
+      navigator.serviceWorker.register("./smiley-sw.js", { scope: "./smiley.html" }).catch(() => {});
     }
 
 
@@ -1714,12 +1709,12 @@
       if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       try {
         if (!smileyActivatedTrap) {
-          history.replaceState({ smileyGuard: "base" }, "");
-          history.pushState({ smileyGuard: "trap", d: 1 }, "");
+          history.replaceState({ smileyGuard: "base" }, "", "#base");
+          history.pushState({ smileyGuard: "trap", d: 1 }, "", "#app");
           smileyTrapDepth = 1;
           smileyActivatedTrap = true;
         } else if (smileyTrapDepth < 1) {
-          history.pushState({ smileyGuard: "trap", d: 1 }, "");
+          history.pushState({ smileyGuard: "trap", d: 1 }, "", "#app");
           smileyTrapDepth = 1;
         }
       } catch (_) {}
@@ -1729,7 +1724,8 @@
       if (allowSmileyExit) return;
       try {
         smileyTrapDepth = Math.min(8, smileyTrapDepth + 1);
-        history.pushState({ smileyGuard: stepName || "view", d: smileyTrapDepth }, "");
+        const slug = String(stepName || "view").replace(/[^a-zA-Z0-9_-]/g, "");
+        history.pushState({ smileyGuard: stepName || "view", d: smileyTrapDepth }, "", "#" + slug);
       } catch (_) {}
     }
 
@@ -1856,7 +1852,7 @@
     document.addEventListener("pointerup", armSmileyBackTrap, { passive: true, capture: true });
     document.addEventListener("touchend", armSmileyBackTrap, { passive: true, capture: true });
     document.addEventListener("keydown", armSmileyBackTrap, { passive: true, capture: true });
-    try { history.replaceState({ smileyGuard: "base" }, ""); } catch (_) {}
+    try { history.replaceState({ smileyGuard: "base" }, "", "#base"); } catch (_) {}
 
   </script>
 </body>
