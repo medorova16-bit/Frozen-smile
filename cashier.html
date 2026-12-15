@@ -4159,7 +4159,7 @@ ${ord.itemsSummary}` : ""
       pendingDriverCtx = { ord, targetStatus, selectEl };
       pushCashierHistoryStep("driver_phone");
       const lastDrv = localStorage.getItem("frozen_smile_last_driver_phone") || "";
-      document.getElementById("driverModalSub").textContent = `الطلب #${ord.orderRef} (${ord.customerName || "عميل"}) — اختر مندوب Smiley أو أدخل رقم شحن خارجي:`;
+      document.getElementById("driverModalSub").textContent = targetStatus === "جاري التجهيز" ? `الطلب #${ord.orderRef} (${ord.customerName || "عميل"}) — اختر المندوب ليصل له إشعار التجهيز ويحضر لاستلامه:` : `الطلب #${ord.orderRef} (${ord.customerName || "عميل"}) — تأكيد المندوب لبدء التوصيل وتفعيل التتبع للعميل:`;
       document.getElementById("driverPhoneInput").value = ord.driverPhone || lastDrv;
       populateDriverSelectDropdown();
       document.getElementById("driverPhoneOverlay").classList.remove("hidden");
@@ -4191,7 +4191,8 @@ ${ord.itemsSummary}` : ""
     }
 
     async function updateOrderStatusFromCashier(ord, newStatus, selectEl) {
-      if (newStatus === "خرج للتوصيل") {
+      const isPickupOrd = String(ord.orderType || "").includes("استلام") || String(ord.orderType || "").includes("الفرع");
+      if (!isPickupOrd && (newStatus === "جاري التجهيز" || newStatus === "خرج للتوصيل")) {
         openDriverPhoneModal(ord, newStatus, selectEl);
         return;
       }
