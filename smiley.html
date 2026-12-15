@@ -223,18 +223,63 @@
     .sub-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
-      margin-bottom: 10px;
+      gap: 9px;
+      margin-bottom: 12px;
     }
     .sub-tab-btn {
-      border: 1.5px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      border-radius: 13px;
-      padding: 9px 6px;
+      position: relative;
+      overflow: hidden;
+      border: 2px solid transparent;
+      border-radius: 18px;
+      min-height: 86px;
+      padding: 12px 10px;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: flex-start;
+      text-align: right;
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .sub-tab-btn:active { transform: scale(0.97); }
+    .sub-tab-btn.active {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.18), 0 8px 18px rgba(15, 23, 42, 0.2);
+    }
+    .tile-new { background: linear-gradient(135deg, #f97316 0%, #c2410c 100%); }
+    .tile-active { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); }
+    .tile-done { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
+    .tile-treasury { background: linear-gradient(135deg, #be123c 0%, #881337 100%); }
+    .tile-svg-bg {
+      position: absolute;
+      left: 10px;
+      top: 8px;
+      width: 40px;
+      height: 40px;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+    .tile-badge-top {
+      position: absolute;
+      right: 10px;
+      top: 8px;
+      background: rgba(15, 23, 42, 0.35);
+      color: #fff;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 900;
+    }
+    .tile-pill-txt {
+      position: relative;
+      z-index: 1;
+      background: rgba(15, 23, 42, 0.32);
+      padding: 4px 10px;
+      border-radius: 999px;
       font-size: 12px;
       font-weight: 900;
-      cursor: pointer;
       white-space: nowrap;
     }
     .treasury-summary {
@@ -257,11 +302,6 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-    }
-    .sub-tab-btn.active {
-      background: linear-gradient(180deg, #be123c 0%, #4c0519 100%);
-      color: #fff;
-      border-color: var(--primary-dark);
     }
 
     .orders-list { display: flex; flex-direction: column; gap: 10px; }
@@ -457,6 +497,137 @@
       max-width: 92vw;
       text-align: center;
     }
+  
+    .menu-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .menu-btn:active { transform: scale(0.95); }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 240;
+    }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 286px;
+      max-width: 84vw;
+      background: #ffffff;
+      z-index: 250;
+      box-shadow: -10px 0 30px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 14px;
+      gap: 10px;
+      overflow-y: auto;
+    }
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .drawer-brand {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .drawer-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      color: var(--primary-dark);
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .drawer-driver-card {
+      background: linear-gradient(135deg, #fff1f2 0%, #ffe4e6 100%);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .drawer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .drawer-item {
+      width: 100%;
+      border: 1px solid transparent;
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 13px;
+      padding: 11px 12px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: right;
+    }
+    .drawer-item:active { background: #f1f5f9; }
+    .drawer-item-right { display: flex; align-items: center; gap: 9px; }
+    .drawer-sep { height: 1px; background: var(--border); margin: 4px 0; }
+    .drawer-foot {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+    .sub-back-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 7px 10px;
+      border-radius: 12px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+    }
+    .sub-back-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary-dark);
+      border-radius: 10px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
   </style>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
@@ -476,11 +647,97 @@
     </div>
   </div>
 
+
+  <div id="exitConfirmOverlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div style="font-size:36px;margin-bottom:4px;">🛵</div>
+      <h3 style="font-size:17px;font-weight:900;color:var(--primary-dark);margin-bottom:6px;">هل تريد الخروج من التطبيق؟</h3>
+      <p style="font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55;">إذا كنت في توصيلة جارية، يفضّل البقاء في التطبيق لاستمرار بث الموقع واستقبال الطلبات.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeExitConfirmModal()">البقاء في التطبيق</button>
+        <button type="button" class="btn-confirm danger" onclick="confirmAppExit()">نعم، خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="logoutConfirmOverlay" class="modal-overlay hidden">
+    <div class="modal-box">
+      <div style="font-size:36px;margin-bottom:4px;">🚪</div>
+      <h3 style="font-size:17px;font-weight:900;color:var(--primary-dark);margin-bottom:6px;">تسجيل الخروج</h3>
+      <p style="font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.55;">هل تريد تسجيل الخروج من حساب المندوب الحالي؟</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeLogoutConfirmModal()">تراجع</button>
+        <button type="button" class="btn-confirm danger" onclick="confirmLogoutDriver()">نعم، تسجيل خروج</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="drawerBackdrop" class="drawer-backdrop hidden" onclick="closeDrawer()"></div>
+  <aside id="sideDrawer" class="side-drawer hidden">
+    <div class="drawer-head">
+      <div class="drawer-brand"><span>🛵</span><span>إعدادات Smiley</span></div>
+      <button type="button" class="drawer-close" onclick="closeDrawer()">✕</button>
+    </div>
+    <div id="drawerDriverCard" class="drawer-driver-card hidden">
+      <div class="driver-avatar" id="drawerDriverIcon" style="width:38px;height:38px;font-size:18px;">🛵</div>
+      <div>
+        <div style="font-size:13.5px;font-weight:900;color:var(--primary-dark);" id="drawerDriverName">—</div>
+        <div style="font-size:11px;font-weight:700;color:var(--muted);" id="drawerDriverPhone">—</div>
+      </div>
+    </div>
+    <div class="drawer-list">
+      <button type="button" class="drawer-item" onclick="closeDrawer(); setSubTab('new');">
+        <span class="drawer-item-right"><span>🆕</span><span>طلبات جديدة</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); setSubTab('active');">
+        <span class="drawer-item-right"><span>🛵</span><span>قيد التوصيل</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); setSubTab('done');">
+        <span class="drawer-item-right"><span>✅</span><span>تم التسليم</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); setSubTab('treasury');">
+        <span class="drawer-item-right"><span>💰</span><span>خزينة التوصيل</span></span>
+        <span>‹</span>
+      </button>
+      <div class="drawer-sep"></div>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); openNtfySetup();">
+        <span class="drawer-item-right"><span>🔔</span><span>تفعيل إشعارات الطلبات</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); refreshDriverGpsNow();">
+        <span class="drawer-item-right"><span>📍</span><span>تحديث موقعي (GPS)</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); forceRefreshSmileyCache();">
+        <span class="drawer-item-right"><span>🔄</span><span>تحديث التطبيق (مسح الكاش)</span></span>
+        <span>‹</span>
+      </button>
+      <div class="drawer-sep"></div>
+      <button type="button" id="drawerLogoutBtn" class="drawer-item hidden" style="color:#b45309;background:#fffbeb;" onclick="closeDrawer(); openLogoutConfirmModal();">
+        <span class="drawer-item-right"><span>🚪</span><span>تسجيل الخروج من الحساب</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" style="color:#dc2626;background:#fef2f2;" onclick="closeDrawer(); openExitConfirmModal();">
+        <span class="drawer-item-right"><span>❌</span><span>خروج من التطبيق</span></span>
+        <span>‹</span>
+      </button>
+    </div>
+    <div class="drawer-foot">Smiley Driver • FROZEN SMILE</div>
+  </aside>
+
   <div class="app-shell">
     <div class="brand-bar">
-      <div class="brand-title">
-        <span>🛵</span>
-        <span>Smiley</span>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" id="headerMenuBtn" class="menu-btn" onclick="openDrawer()" title="الإعدادات والقائمة">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="brand-title">
+          <span>🛵</span>
+          <span>Smiley</span>
+        </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;"><button type="button" id="installPwaBtn" class="hidden" onclick="installSmileyPwa()" style="border:none;background:#fff;color:#4c0519;padding:5px 10px;border-radius:999px;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;">📲 تثبيت التطبيق</button><div class="brand-sub">توصيل FROZEN SMILE</div></div>
     </div>
@@ -515,7 +772,7 @@
         </div>
         <div class="hdr-actions">
           <button type="button" class="icon-pill-btn" onclick="fetchDriverOrders(true)">🔄 تحديث</button>
-          <button type="button" class="logout-pill" onclick="logoutDriver()">خروج</button>
+          <button type="button" class="icon-pill-btn" onclick="openDrawer()">⚙️ الإعدادات</button>
         </div>
       </div>
 
@@ -541,12 +798,32 @@
 
       <div id="marketFilterBar" class="market-bar"></div>
       <div class="sub-tabs">
-        <button type="button" class="sub-tab-btn" id="tabNewBtn" onclick="setSubTab('new')">🆕 طلبات جديدة (<span id="cntNew">0</span>)</button>
-        <button type="button" class="sub-tab-btn active" id="tabActiveBtn" onclick="setSubTab('active')">🛵 قيد التوصيل (<span id="cntActive">0</span>)</button>
-        <button type="button" class="sub-tab-btn" id="tabDoneBtn" onclick="setSubTab('done')">✅ تم التسليم (<span id="cntDone">0</span>)</button>
-        <button type="button" class="sub-tab-btn" id="tabTreasuryBtn" onclick="setSubTab('treasury')">💰 خزينة التوصيل</button>
+        <button type="button" class="sub-tab-btn tile-new" id="tabNewBtn" onclick="setSubTab('new')">
+          <svg class="tile-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="tile-badge-top" id="cntNew">0</span>
+          <span class="tile-pill-txt">🆕 طلبات جديدة</span>
+        </button>
+        <button type="button" class="sub-tab-btn tile-active active" id="tabActiveBtn" onclick="setSubTab('active')">
+          <svg class="tile-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h3l2 5h-5V6z"/><path d="M5.5 14.5L9 9h5l2 5.5"/></svg>
+          <span class="tile-badge-top" id="cntActive">0</span>
+          <span class="tile-pill-txt">🛵 قيد التوصيل</span>
+        </button>
+        <button type="button" class="sub-tab-btn tile-done" id="tabDoneBtn" onclick="setSubTab('done')">
+          <svg class="tile-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span class="tile-badge-top" id="cntDone">0</span>
+          <span class="tile-pill-txt">✅ تم التسليم</span>
+        </button>
+        <button type="button" class="sub-tab-btn tile-treasury" id="tabTreasuryBtn" onclick="setSubTab('treasury')">
+          <svg class="tile-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
+          <span class="tile-badge-top" id="cntTreasury">0 ج</span>
+          <span class="tile-pill-txt">💰 خزينة التوصيل</span>
+        </button>
       </div>
 
+      <div id="subTabBackBar" class="sub-back-bar hidden">
+        <button type="button" class="sub-back-btn" onclick="setSubTab('active')">‹ رجوع لقيد التوصيل</button>
+        <span id="subTabTitleEl" style="font-size:12px;font-weight:900;color:var(--muted);"></span>
+      </div>
       <div id="ordersListContainer" class="orders-list"></div>
     </div>
   </div>
@@ -696,6 +973,7 @@
       hasLoadedOrdersOnce = false;
       document.getElementById("dashboardCard").classList.add("hidden");
       document.getElementById("loginCard").classList.remove("hidden");
+      syncDrawerDriverInfo();
     }
 
     let wakeLockObj = null;
@@ -799,12 +1077,32 @@
       if (driverSession) fetchDriverOrders(false);
     });
 
+    function syncDrawerDriverInfo() {
+      const card = document.getElementById("drawerDriverCard");
+      const logoutBtn = document.getElementById("drawerLogoutBtn");
+      if (driverSession) {
+        if (card) card.classList.remove("hidden");
+        if (logoutBtn) logoutBtn.classList.remove("hidden");
+        const dn = document.getElementById("drawerDriverName");
+        const dp = document.getElementById("drawerDriverPhone");
+        const di = document.getElementById("drawerDriverIcon");
+        if (dn) dn.textContent = driverSession.name || "مندوب";
+        if (dp) dp.textContent = driverSession.phone || "";
+        if (di) di.textContent = vehicleIcon(driverSession.vehicle);
+      } else {
+        if (card) card.classList.add("hidden");
+        if (logoutBtn) logoutBtn.classList.add("hidden");
+      }
+    }
+
     function enterDashboard() {
       document.getElementById("loginCard").classList.add("hidden");
       document.getElementById("dashboardCard").classList.remove("hidden");
       document.getElementById("driverNameEl").textContent = driverSession.name || "مندوب";
       document.getElementById("driverPhoneEl").textContent = driverSession.phone || "";
       document.getElementById("driverVehicleIcon").textContent = vehicleIcon(driverSession.vehicle);
+      syncDrawerDriverInfo();
+      armSmileyBackTrap();
       if ("Notification" in window && Notification.permission === "default") {
         try { Notification.requestPermission(); } catch (_) {}
       }
@@ -865,18 +1163,41 @@
       }
     }
 
-    function setMarketFilter(mKey) {
+    function setMarketFilter(mKey, fromBack = false) {
       activeMarketFilter = mKey || "ALL";
+      if (!fromBack && activeMarketFilter !== "ALL") pushSmileyHistoryStep("market");
       renderOrders();
     }
 
-    function setSubTab(tab) {
+    function syncSubTabBackBar() {
+      const bar = document.getElementById("subTabBackBar");
+      const titleEl = document.getElementById("subTabTitleEl");
+      if (!bar) return;
+      if (activeSubTab === "active") {
+        bar.classList.add("hidden");
+      } else {
+        bar.classList.remove("hidden");
+        const labels = {
+          new: "🆕 طلبات جديدة",
+          done: "✅ سجل التسليم",
+          treasury: "💰 خزينة التوصيل"
+        };
+        if (titleEl) titleEl.textContent = labels[activeSubTab] || "";
+      }
+    }
+
+    function setSubTab(tab, fromBack = false) {
       window._manualTabChosen = true;
+      const prevTab = activeSubTab;
       activeSubTab = tab;
+      if (!fromBack && tab !== "active" && prevTab !== tab) {
+        pushSmileyHistoryStep("tab_" + tab);
+      }
       document.getElementById("tabNewBtn").classList.toggle("active", tab === "new");
       document.getElementById("tabActiveBtn").classList.toggle("active", tab === "active");
       document.getElementById("tabDoneBtn").classList.toggle("active", tab === "done");
       document.getElementById("tabTreasuryBtn").classList.toggle("active", tab === "treasury");
+      syncSubTabBackBar();
       renderOrders();
     }
 
@@ -953,6 +1274,8 @@
       if (cNew) cNew.textContent = String(newList.length);
       if (cAct) cAct.textContent = String(activeList.length);
       if (cDone) cDone.textContent = String(doneList.length);
+      const cTrs = document.getElementById("cntTreasury");
+      if (cTrs) cTrs.textContent = `${Math.round(collected)} ج`;
 
       if (activeSubTab === "active" && activeList.length === 0 && newList.length > 0 && !window._manualTabChosen) {
         activeSubTab = "new";
@@ -1154,6 +1477,7 @@
       btn.disabled = false;
 
       document.getElementById("confirmModal").classList.remove("hidden");
+      pushSmileyHistoryStep("confirm");
     }
 
     function closeConfirmModal() {
@@ -1293,6 +1617,155 @@
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./smiley-sw.js", { scope: "./" }).catch(() => {});
     }
+
+
+    // ===== Drawer, Settings & Phone Back-Button Protection =====
+    let smileyTrapDepth = 0;
+    let allowSmileyExit = false;
+
+    function armSmileyBackTrap() {
+      if (allowSmileyExit) return;
+      try {
+        if (smileyTrapDepth < 1) {
+          history.replaceState({ smileyGuard: "base" }, "");
+          history.pushState({ smileyGuard: "trap", d: 1 }, "");
+          smileyTrapDepth = 1;
+        }
+      } catch (_) {}
+    }
+
+    function pushSmileyHistoryStep(stepName) {
+      if (allowSmileyExit) return;
+      try {
+        smileyTrapDepth = Math.min(8, smileyTrapDepth + 1);
+        history.pushState({ smileyGuard: stepName || "view", d: smileyTrapDepth }, "");
+      } catch (_) {}
+    }
+
+    function openDrawer() {
+      syncDrawerDriverInfo();
+      document.getElementById("drawerBackdrop")?.classList.remove("hidden");
+      document.getElementById("sideDrawer")?.classList.remove("hidden");
+      pushSmileyHistoryStep("drawer");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawerBackdrop")?.classList.add("hidden");
+      document.getElementById("sideDrawer")?.classList.add("hidden");
+    }
+
+    function openExitConfirmModal() {
+      document.getElementById("exitConfirmOverlay")?.classList.remove("hidden");
+      pushSmileyHistoryStep("exit_confirm");
+    }
+
+    function closeExitConfirmModal() {
+      document.getElementById("exitConfirmOverlay")?.classList.add("hidden");
+      armSmileyBackTrap();
+    }
+
+    function confirmAppExit() {
+      allowSmileyExit = true;
+      document.getElementById("exitConfirmOverlay")?.classList.add("hidden");
+      try {
+        const stepsBack = Math.max(2, smileyTrapDepth + 2);
+        history.go(-stepsBack);
+      } catch (_) {}
+      setTimeout(() => {
+        try { window.close(); } catch (_) {}
+      }, 120);
+    }
+
+    function openLogoutConfirmModal() {
+      document.getElementById("logoutConfirmOverlay")?.classList.remove("hidden");
+      pushSmileyHistoryStep("logout_confirm");
+    }
+
+    function closeLogoutConfirmModal() {
+      document.getElementById("logoutConfirmOverlay")?.classList.add("hidden");
+    }
+
+    function confirmLogoutDriver() {
+      closeLogoutConfirmModal();
+      logoutDriver();
+      showToast("تم تسجيل الخروج");
+    }
+
+    function refreshDriverGpsNow() {
+      if (!navigator.geolocation) {
+        showToast("المتصفح لا يدعم GPS", "#b91c1c");
+        return;
+      }
+      showToast("جاري تحديث موقعك...", "#0284c7");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          lastGpsSentAt = 0;
+          sendCoordsToFirebase(pos.coords.latitude, pos.coords.longitude);
+          showToast("✅ تم تحديث موقعك بنجاح");
+        },
+        () => showToast("تعذر التقاط GPS، تأكد من تفعيل الموقع", "#b45309"),
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 }
+      );
+    }
+
+    async function forceRefreshSmileyCache() {
+      showToast("جاري تحديث التطبيق...", "#0284c7");
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map((k) => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.update()));
+        }
+      } catch (_) {}
+      const cleanUrl = window.location.href.split("?")[0] + "?v=" + Date.now();
+      window.location.replace(cleanUrl);
+    }
+
+    function isShownEl(id) {
+      const el = document.getElementById(id);
+      return Boolean(el && !el.classList.contains("hidden"));
+    }
+
+    window.addEventListener("popstate", () => {
+      if (allowSmileyExit) return;
+      smileyTrapDepth = Math.max(0, smileyTrapDepth - 1);
+
+      if (isShownEl("exitConfirmOverlay")) {
+        closeExitConfirmModal();
+        return;
+      }
+      if (isShownEl("logoutConfirmOverlay")) {
+        closeLogoutConfirmModal();
+        return;
+      }
+      if (isShownEl("confirmModal")) {
+        closeConfirmModal();
+        return;
+      }
+      if (isShownEl("sideDrawer")) {
+        closeDrawer();
+        return;
+      }
+      if (driverSession && activeSubTab !== "active") {
+        setSubTab("active", true);
+        return;
+      }
+      if (driverSession && activeMarketFilter !== "ALL") {
+        setMarketFilter("ALL", true);
+        return;
+      }
+
+      openExitConfirmModal();
+    });
+
+    document.addEventListener("click", armSmileyBackTrap, { passive: true, capture: true });
+    document.addEventListener("pointerup", armSmileyBackTrap, { passive: true, capture: true });
+    document.addEventListener("touchend", armSmileyBackTrap, { passive: true, capture: true });
+    document.addEventListener("keydown", armSmileyBackTrap, { passive: true, capture: true });
+    armSmileyBackTrap();
 
   </script>
 </body>
