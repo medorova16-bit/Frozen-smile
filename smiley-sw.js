@@ -24,6 +24,7 @@ messaging.onBackgroundMessage((payload) => {
     badge: "./smiley-icon-192.png",
     vibrate: [250, 100, 250, 100, 250],
     requireInteraction: true,
+    silent: false,
     tag: data.orderRef ? `smiley-order-${data.orderRef}` : "smiley-new-order"
   });
 });
