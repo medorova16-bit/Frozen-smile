@@ -2149,7 +2149,7 @@
     async function callApi(payload) {
       const url = (config.scriptUrl || DEFAULT_SCRIPT_URL || "").trim();
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 14000) : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 35000) : null;
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -3846,11 +3846,30 @@
         meta.textContent = `📞 ${ord.customerPhone || "-"} • ${ord.orderType || "توصيل"} • ${ord.createdAt || ""}${ord.address ? ` • 📍 ${ord.address}` : ""}`;
         card.appendChild(meta);
 
-        if (ord.driverPhone) {
-          const drvLine = document.createElement("div");
-          drvLine.style.cssText = "font-size:11.5px;font-weight:900;color:#166534;background:#dcfce7;padding:4px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;width:fit-content;";
-          drvLine.textContent = `🛵 رقم الدليفري: ${ord.driverPhone}`;
-          card.appendChild(drvLine);
+        if (ord.driverPhone || ord.driverResponse) {
+          const drvWrap = document.createElement("div");
+          drvWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;align-items:center;";
+          if (ord.driverPhone) {
+            const drvLine = document.createElement("div");
+            drvLine.style.cssText = "font-size:11.5px;font-weight:900;color:#166534;background:#dcfce7;padding:4px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;width:fit-content;";
+            drvLine.textContent = `🛵 رقم الدليفري: ${ord.driverPhone}`;
+            drvWrap.appendChild(drvLine);
+          }
+          if (ord.driverResponse) {
+            const respBadge = document.createElement("div");
+            const isRejected = String(ord.driverResponse).startsWith("مرفوض");
+            const isAccepted = ord.driverResponse === "مقبول";
+            respBadge.style.cssText = isRejected
+              ? "font-size:11px;font-weight:900;color:#991b1b;background:#fee2e2;border:1px solid #fca5a5;padding:4px 9px;border-radius:8px;"
+              : (isAccepted
+                ? "font-size:11px;font-weight:900;color:#065f46;background:#d1fae5;border:1px solid #6ee7b7;padding:4px 9px;border-radius:8px;"
+                : "font-size:11px;font-weight:900;color:#9a3412;background:#ffedd5;border:1px solid #fdba74;padding:4px 9px;border-radius:8px;");
+            respBadge.textContent = isRejected
+              ? `❌ ${ord.driverResponse} — اختر مندوب آخر`
+              : (isAccepted ? "✅ المندوب قبل الطلب" : `⏳ ${ord.driverResponse}`);
+            drvWrap.appendChild(respBadge);
+          }
+          card.appendChild(drvWrap);
         }
 
         if (ord.itemsSummary) {
@@ -3900,6 +3919,15 @@
           waDrvBtn.onclick = () => sendOrderWhatsAppToDriver(ord);
           actWrap.appendChild(waDrvBtn);
         }
+        if (ord.customerPhone && (ord.status === "جاري التجهيز" || ord.status === "خرج للتوصيل")) {
+          const waCustBtn = document.createElement("button");
+          waCustBtn.type = "button";
+          waCustBtn.className = "secondary-btn";
+          waCustBtn.style.cssText = "padding:4px 9px;font-size:11px;background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;";
+          waCustBtn.textContent = "📲 إبلاغ العميل";
+          waCustBtn.onclick = () => sendOrderWhatsAppToCustomer(ord);
+          actWrap.appendChild(waCustBtn);
+        }
         const printBtn = document.createElement("button");
         printBtn.type = "button";
         printBtn.className = "secondary-btn";
@@ -3914,6 +3942,34 @@
       });
     }
 
+
+    function sendOrderWhatsAppToCustomer(ord) {
+      const clean = String(ord.customerPhone || "").replace(/[^0-9]/g, "");
+      if (!clean) return;
+      const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
+      const isWh = String(ord.section || "").toLowerCase() === "wholesale";
+      const baseTrackUrl = isWh
+        ? "https://medorova16-bit.github.io/Frozen-smile/"
+        : "https://medorova16-bit.github.io/Market-Frozen-smile-/index.html";
+      const trackUrl = `${baseTrackUrl}?track=${encodeURIComponent(ord.orderRef || "")}`;
+      const isOut = ord.status === "خرج للتوصيل";
+      const lines = isOut
+        ? [
+            `🚚 *تحديث طلبك من FROZEN SMILE*`,
+            `طلبك رقم *#${ord.orderRef}* خرج للتوصيل الآن في طريقه إليك!`,
+            ord.driverName ? `🛵 المندوب: ${ord.driverName}` : "",
+            ord.driverPhone ? `📞 هاتف المندوب: ${ord.driverPhone}` : "",
+            `📍 تقدر تتابع المندوب على الخريطة مباشرة من هنا:`,
+            trackUrl
+          ].filter(Boolean)
+        : [
+            `⏳ *تحديث طلبك من FROZEN SMILE*`,
+            `طلبك رقم *#${ord.orderRef}* جاري تجهيزه الآن وسيتم تسليمه للمندوب قريباً.`,
+            `📋 لمتابعة حالة الطلب:`,
+            trackUrl
+          ];
+      window.open(`https://wa.me/${intl}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+    }
 
     function sendOrderWhatsAppToDriver(ord) {
       const clean = String(ord.driverPhone || "").replace(/[^0-9]/g, "");
