@@ -199,7 +199,7 @@
 
     .sub-tabs {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 6px;
       margin-bottom: 10px;
     }
@@ -208,10 +208,11 @@
       background: #fff;
       color: var(--text);
       border-radius: 13px;
-      padding: 8px;
-      font-size: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
       font-weight: 900;
       cursor: pointer;
+      white-space: nowrap;
     }
     .sub-tab-btn.active {
       background: linear-gradient(180deg, #be123c 0%, #4c0519 100%);
@@ -413,6 +414,8 @@
       text-align: center;
     }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 </head>
 <body>
   <div id="toastEl" class="toast hidden"></div>
@@ -473,7 +476,7 @@
       </div>
 
       <div id="ntfyAlertBanner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;font-size:11.5px;font-weight:800;margin-bottom:8px;flex-wrap:wrap;">
-        <span>🔔 لتنبيهك والتطبيق مقفول: اشترك في قناة <strong>ntfy</strong></span>
+        <span>🔔 فعّل إشعارات الطلبات الجديدة حتى والتطبيق مقفول</span>
         <button type="button" onclick="openNtfySetup()" style="border:none;background:#2563eb;color:#fff;padding:5px 10px;border-radius:8px;font-family:inherit;font-size:11px;font-weight:900;cursor:pointer;">تفعيل التنبيهات</button>
       </div>
 
@@ -661,17 +664,59 @@
       } catch (_) {}
     }
 
-    function openNtfySetup() {
-      if (!driverSession || !driverSession.phone) return;
-      const topic = "frozen-smile-" + normalizePhoneKey(driverSession.phone);
-      if ("Notification" in window && Notification.permission === "default") {
-        try { Notification.requestPermission(); } catch (_) {}
+    const SMILEY_FCM_CONFIG = {
+      apiKey: "AIzaSyBcmKnSWZzGg4G4FQITOvCK__aIO1k4l3o",
+      authDomain: "smiley-delivery.firebaseapp.com",
+      databaseURL: "https://smiley-delivery-default-rtdb.firebaseio.com",
+      projectId: "smiley-delivery",
+      storageBucket: "smiley-delivery.firebasestorage.app",
+      messagingSenderId: "17514692149",
+      appId: "1:17514692149:web:d0f5f5e97ca32347dabb7c"
+    };
+    const SMILEY_FCM_VAPID = "BNn846gjTBmc6UtZKuFtBnsIfcX19e0JMYGzX_0nxaAFYF4gZPPpl3g4CwfFzfip8Bbypoxo4ABLLp8ObTcbTIo";
+
+    async function registerDriverFcmToken(silent = true) {
+      if (!driverSession) return "";
+      try {
+        if (!("Notification" in window) || Notification.permission !== "granted") return "";
+        if (!("serviceWorker" in navigator) || typeof firebase === "undefined" || !firebase.messaging) return "";
+        if (!firebase.apps || !firebase.apps.length) {
+          firebase.initializeApp(SMILEY_FCM_CONFIG);
+        }
+        const reg = await navigator.serviceWorker.register("./smiley-sw.js");
+        const messaging = firebase.messaging();
+        const token = await messaging.getToken({ vapidKey: SMILEY_FCM_VAPID, serviceWorkerRegistration: reg });
+        if (token) {
+          await callApi({
+            action: "save_driver_fcm_token",
+            phone: driverSession.phone,
+            code: driverSession.code,
+            token
+          });
+          const banner = document.getElementById("ntfyAlertBanner");
+          if (banner) banner.style.display = "none";
+          if (!silent) showToast("✅ تم تفعيل إشعارات الطلبات بنجاح!", "#15803d");
+          return token;
+        }
+      } catch (_) {}
+      return "";
+    }
+
+    async function openNtfySetup() {
+      if (!driverSession) return;
+      if (!("Notification" in window)) {
+        showToast("المتصفح لا يدعم الإشعارات", "#b91c1c");
+        return;
       }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(topic).catch(() => {});
-      }
-      showToast("قناة التنبيهات: " + topic + " (تم النسخ لتطبيق ntfy)", "#1d4ed8");
-      window.open("https://ntfy.sh/" + topic, "_blank", "noopener,noreferrer");
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === "granted") {
+          const tok = await registerDriverFcmToken(false);
+          if (!tok) showToast("✅ تم تفعيل تنبيهات المتصفح", "#15803d");
+        } else {
+          showToast("يرجى السماح بالإشعارات من إعدادات المتصفح", "#b45309");
+        }
+      } catch (_) {}
     }
 
     function showSystemNewOrderNotification(orderObj) {
@@ -717,7 +762,8 @@
       }
       fetchDriverOrders(false);
       if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(() => fetchDriverOrders(false), 15000);
+      pollTimer = setInterval(() => fetchDriverOrders(false), 10000);
+      registerDriverFcmToken(true);
     }
 
     async function fetchDriverOrders(manual = false) {
@@ -771,6 +817,7 @@
     }
 
     function setSubTab(tab) {
+      window._manualTabChosen = true;
       activeSubTab = tab;
       document.getElementById("tabPrepBtn").classList.toggle("active", tab === "prep");
       document.getElementById("tabOutBtn").classList.toggle("active", tab === "out");
@@ -796,7 +843,7 @@
         : "https://medorova16-bit.github.io/Market-Frozen-smile-/index.html";
       const trackUrl = `${baseTrackUrl}?track=${encodeURIComponent((ord && ord.orderRef) || "")}`;
       const isOut = ord && ord.status === "خرج للتوصيل";
-      const drvName = (driverProfile && driverProfile.name) ? driverProfile.name : "";
+      const drvName = (driverSession && driverSession.name) ? driverSession.name : "";
       const lines = isOut
         ? [
             `🚚 *تحديث طلبك من FROZEN SMILE*`,
@@ -832,6 +879,12 @@
       if (cOut) cOut.textContent = String(outList.length);
       if (cDone) cDone.textContent = String(doneList.length);
 
+      if (activeSubTab === "out" && outList.length === 0 && prepList.length > 0 && !window._manualTabChosen) {
+        activeSubTab = "prep";
+        document.getElementById("tabPrepBtn").classList.add("active");
+        document.getElementById("tabOutBtn").classList.remove("active");
+        document.getElementById("tabDoneBtn").classList.remove("active");
+      }
       const list = activeSubTab === "prep" ? prepList : (activeSubTab === "out" ? outList : doneList);
       const box = document.getElementById("ordersListContainer");
       if (list.length === 0) {
