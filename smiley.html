@@ -1268,7 +1268,7 @@
     function goHomeView(fromBack = false) {
       activeView = "home";
       syncViewVisibility();
-      setTimeout(armSmileyBackTrap, 30);
+      armSmileyBackTrap();
     }
 
     function setSubTab(tab, fromBack = false) {
@@ -1710,7 +1710,6 @@
       if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
       try {
         if (!smileyActivatedTrap) {
-          history.replaceState({ smileyGuard: "base" }, "", "#base");
           history.pushState({ smileyGuard: "trap", d: 1 }, "", "#app");
           smileyTrapDepth = 1;
           smileyActivatedTrap = true;
@@ -1849,13 +1848,9 @@
       openExitConfirmModal();
     });
 
-    function scheduleBackTrap() {
-      setTimeout(armSmileyBackTrap, 80);
-    }
-    document.addEventListener("touchend", scheduleBackTrap, { passive: true });
-    document.addEventListener("click", scheduleBackTrap, { passive: true });
-    document.addEventListener("keydown", scheduleBackTrap, { passive: true });
-    try { history.replaceState({ smileyGuard: "base" }, "", "#base"); } catch (_) {}
+    document.addEventListener("touchend", armSmileyBackTrap, { passive: true });
+    document.addEventListener("click", armSmileyBackTrap, { passive: true });
+    document.addEventListener("keydown", armSmileyBackTrap, { passive: true });
 
 
     function bindFastSingleTap(el, fn) {
@@ -1870,8 +1865,8 @@
         if (t && (Math.abs(t.clientX - startX) > 12 || Math.abs(t.clientY - startY) > 12)) return;
         lastFired = Date.now();
         e.preventDefault();
+        armSmileyBackTrap();
         fn();
-        scheduleBackTrap();
       }, { passive: false });
       el.addEventListener("click", (e) => {
         if (Date.now() - lastFired < 450) { e.preventDefault(); return; }
