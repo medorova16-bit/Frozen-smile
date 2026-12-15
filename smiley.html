@@ -515,6 +515,7 @@
     let gpsWatchId = null;
     let lastGpsSentAt = 0;
     let knownActiveRefs = new Set();
+    let hasLoadedOrdersOnce = false;
     let toastTimer = null;
 
     function normalizePhoneKey(p) {
@@ -640,6 +641,7 @@
       clearSession();
       driverOrders = [];
       knownActiveRefs.clear();
+      hasLoadedOrdersOnce = false;
       document.getElementById("dashboardCard").classList.add("hidden");
       document.getElementById("loginCard").classList.remove("hidden");
     }
@@ -693,6 +695,16 @@
       }
     }
 
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && driverSession) {
+        fetchDriverOrders(false);
+      }
+    });
+    window.addEventListener("focus", () => {
+      if (driverSession) fetchDriverOrders(false);
+    });
+
     function enterDashboard() {
       document.getElementById("loginCard").classList.add("hidden");
       document.getElementById("dashboardCard").classList.remove("hidden");
@@ -731,11 +743,14 @@
         const incoming = Array.isArray(res.orders) ? res.orders : [];
         const newActives = incoming.filter((o) => o.status === "خرج للتوصيل");
         let hasBrandNew = false;
-        newActives.forEach((o) => {
-          if (!knownActiveRefs.has(o.orderRef) && knownActiveRefs.size > 0) {
-            hasBrandNew = true;
-          }
-        });
+        if (hasLoadedOrdersOnce) {
+          newActives.forEach((o) => {
+            if (!knownActiveRefs.has(o.orderRef)) {
+              hasBrandNew = true;
+            }
+          });
+        }
+        hasLoadedOrdersOnce = true;
         knownActiveRefs = new Set(newActives.map((o) => o.orderRef));
         if (hasBrandNew) {
           playNewOrderBeep();
@@ -744,7 +759,7 @@
         } else if (manual) {
           showToast("تم تحديث الطلبات");
         }
-        syncWakeLock(newActives.length > 0);
+        syncWakeLock(incoming.some((o) => o.status === "خرج للتوصيل"));
 
         driverOrders = incoming;
         renderOrders();
@@ -777,7 +792,7 @@
     }
 
     function renderOrders() {
-      const activeList = driverOrders.filter((o) => o.status === "خرج للتوصيل");
+      const activeList = driverOrders.filter((o) => o.status === "جاري التجهيز" || o.status === "خرج للتوصيل");
       const doneList = driverOrders.filter((o) => o.status === "تم التسليم" || o.status === "تعذر التسليم");
       const collected = doneList
         .filter((o) => o.status === "تم التسليم")
@@ -806,7 +821,9 @@
           ? `<span class="pill pill-done">تم التسليم</span>`
           : (ord.status === "تعذر التسليم"
             ? `<span class="pill pill-fail">تعذر التسليم</span>`
-            : `<span class="pill pill-out">خرج للتوصيل</span>`);
+            : (ord.status === "جاري التجهيز"
+              ? `<span class="pill" style="background:#ffedd5;color:#9a3412;">⏳ جاري التجهيز (للاستلام)</span>`
+              : `<span class="pill pill-out">خرج للتوصيل</span>`));
 
         const itemsHtml = Array.isArray(ord.items) && ord.items.length > 0
           ? ord.items.map((it) => `
@@ -844,9 +861,11 @@
                   <button type="button" class="fail-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تعذر التسليم')">❌ تعذر</button>
                   <button type="button" class="deliver-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تم التسليم')">✅ تم التسليم</button>
                 </div>
+              ` : (ord.status === "جاري التجهيز" ? `
+                <span class="pill" style="background:#fff7ed;color:#9a3412;border:1px solid #fed7aa;">⏳ توجه للمحل لاستلام الطلب</span>
               ` : `
                 <span class="pill ${ord.status === "تم التسليم" ? "pill-done" : "pill-fail"}">${escapeHtml(ord.updatedAt || ord.status)}</span>
-              `}
+              `)}
             </div>
           </div>
         `;
@@ -963,7 +982,16 @@
       }
       if (gpsWatchId !== null) return;
 
-      updateGpsBanner("live", "🟢 بث الموقع المباشر نشط للعملاء");
+      updateGpsBanner("live", "⏳ جاري التقاط إشارة GPS للبث...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          lastGpsSentAt = 0;
+          updateGpsBanner("live", "🟢 بث الموقع المباشر نشط للعملاء");
+          sendCoordsToFirebase(pos.coords.latitude, pos.coords.longitude);
+        },
+        () => {},
+        { enableHighAccuracy: true, maximumAge: 5000, timeout: 8000 }
+      );
       gpsWatchId = navigator.geolocation.watchPosition(
         (pos) => {
           updateGpsBanner("live", "🟢 بث الموقع المباشر نشط للعملاء");
