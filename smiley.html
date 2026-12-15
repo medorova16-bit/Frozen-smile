@@ -832,6 +832,7 @@
     let hasLoadedOrdersOnce = false;
     let toastTimer = null;
 
+
     function normalizePhoneKey(p) {
       const d = String(p || "").replace(/[^0-9]/g, "");
       return d.length >= 10 ? d.slice(-10) : d;
@@ -1674,13 +1675,7 @@
       );
     }
 
-    (function init() {
-      const saved = loadSession();
-      if (saved) {
-        driverSession = saved;
-        enterDashboard();
-      }
-    })();
+
 
     let deferredInstallPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -1878,6 +1873,14 @@
     bindFastSingleTap(document.getElementById("tabDoneBtn"), () => setSubTab("done"));
     bindFastSingleTap(document.getElementById("tabTreasuryBtn"), () => setSubTab("treasury"));
 
+
+    (function init() {
+      const saved = loadSession();
+      if (saved) {
+        driverSession = saved;
+        enterDashboard();
+      }
+    })();
   </script>
 </body>
 </html>
