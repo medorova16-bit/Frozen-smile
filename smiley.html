@@ -33,7 +33,8 @@
       --info-bg: #dbeafe;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
+    button, a, .sub-tab-btn, .drawer-item, .market-chip { touch-action: manipulation; user-select: none; }
     body {
       background: var(--bg-grad);
       color: var(--text);
@@ -997,30 +998,68 @@
     };
     const SMILEY_FCM_VAPID = "BNn846gjTBmc6UtZKuFtBnsIfcX19e0JMYGzX_0nxaAFYF4gZPPpl3g4CwfFzfip8Bbypoxo4ABLLp8ObTcbTIo";
 
+    let fcmForegroundBound = false;
+
     async function registerDriverFcmToken(silent = true) {
       if (!driverSession) return "";
       try {
-        if (!("Notification" in window) || Notification.permission !== "granted") return "";
-        if (!("serviceWorker" in navigator) || typeof firebase === "undefined" || !firebase.messaging) return "";
+        if (!("Notification" in window) || Notification.permission !== "granted") {
+          if (!silent) showToast("⚠️ يرجى السماح بصلاحية الإشعارات أولاً", "#b45309");
+          return "";
+        }
+        if (!("serviceWorker" in navigator) || typeof firebase === "undefined" || !firebase.messaging) {
+          if (!silent) showToast("⚠️ المتصفح لا يدعم خدمة الإشعارات", "#b91c1c");
+          return "";
+        }
         if (!firebase.apps || !firebase.apps.length) {
           firebase.initializeApp(SMILEY_FCM_CONFIG);
         }
-        const reg = await navigator.serviceWorker.register("./smiley-sw.js");
+        await navigator.serviceWorker.register("./smiley-sw.js", { scope: "./" });
+        const readyReg = await navigator.serviceWorker.ready;
         const messaging = firebase.messaging();
-        const token = await messaging.getToken({ vapidKey: SMILEY_FCM_VAPID, serviceWorkerRegistration: reg });
-        if (token) {
-          await callApi({
-            action: "save_driver_fcm_token",
-            phone: driverSession.phone,
-            code: driverSession.code,
-            token
+        if (!fcmForegroundBound) {
+          fcmForegroundBound = true;
+          messaging.onMessage((payload) => {
+            playNewOrderBeep();
+            const notif = (payload && payload.notification) || {};
+            showToast(notif.title || "🛵 وصلك إشعار طلب جديد!", "#b45309");
+            fetchDriverOrders(false);
           });
-          const banner = document.getElementById("ntfyAlertBanner");
-          if (banner) banner.style.display = "none";
-          if (!silent) showToast("✅ تم تفعيل إشعارات الطلبات بنجاح!", "#15803d");
-          return token;
         }
-      } catch (_) {}
+        const token = await messaging.getToken({ vapidKey: SMILEY_FCM_VAPID, serviceWorkerRegistration: readyReg });
+        if (!token) {
+          if (!silent) showToast("⚠️ تعذر استخراج رمز الإشعارات، أعد المحاولة", "#b91c1c");
+          return "";
+        }
+        const saveRes = await callApi({
+          action: "save_driver_fcm_token",
+          phone: driverSession.phone,
+          code: driverSession.code,
+          token
+        });
+        if (!saveRes || saveRes.ok !== true) {
+          if (!silent) showToast("⚠️ تعذر حفظ رمز الإشعارات في السيرفر", "#b91c1c");
+          return "";
+        }
+        const banner = document.getElementById("ntfyAlertBanner");
+        if (banner) banner.style.display = "none";
+        if (!silent) {
+          showToast("✅ تم ربط إشعارات الموبايل بنجاح!", "#15803d");
+          try {
+            if (readyReg && readyReg.showNotification) {
+              readyReg.showNotification("🛵 إشعارات Smiley مفعّلة", {
+                body: "ستصلك إشعارات الطلبات الجديدة حتى والتطبيق مقفول.",
+                icon: "./smiley-icon-192.png",
+                vibrate: [200, 100, 200],
+                tag: "smiley-test"
+              });
+            }
+          } catch (_) {}
+        }
+        return token;
+      } catch (err) {
+        if (!silent) showToast("⚠️ فشل تفعيل الإشعارات: " + ((err && err.message) || "حاول مجدداً"), "#b91c1c");
+      }
       return "";
     }
 
@@ -1033,8 +1072,7 @@
       try {
         const perm = await Notification.requestPermission();
         if (perm === "granted") {
-          const tok = await registerDriverFcmToken(false);
-          if (!tok) showToast("✅ تم تفعيل تنبيهات المتصفح", "#15803d");
+          await registerDriverFcmToken(false);
         } else {
           showToast("يرجى السماح بالإشعارات من إعدادات المتصفح", "#b45309");
         }
@@ -1104,12 +1142,15 @@
       }
       fetchDriverOrders(false);
       if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(() => fetchDriverOrders(false), 10000);
+      pollTimer = setInterval(() => fetchDriverOrders(false), 5000);
       registerDriverFcmToken(true);
     }
 
+    let isFetchingOrders = false;
     async function fetchDriverOrders(manual = false) {
       if (!driverSession) return;
+      if (isFetchingOrders && !manual) return;
+      isFetchingOrders = true;
       try {
         const res = await callApi({
           action: "get_driver_orders",
@@ -1156,6 +1197,8 @@
         syncGpsBroadcastState();
       } catch (_) {
         if (manual) showToast("تعذر تحديث الطلبات", "#b91c1c");
+      } finally {
+        isFetchingOrders = false;
       }
     }
 
@@ -1222,7 +1265,7 @@
     function buildWaUrl(ord) {
       const clean = String((ord && ord.customerPhone) || "").replace(/[^0-9]/g, "");
       if (!clean) return "#";
-      const intl = clean.startsWith("20") ? clean : ("2" + clean.replace(/^0+/, "0"));
+      const c0 = clean.replace(/^0+/, ""); const intl = c0.startsWith("20") ? c0 : ("20" + c0);
       const isWh = String((ord && ord.section) || "").toLowerCase() === "wholesale";
       const baseTrackUrl = isWh
         ? "https://medorova16-bit.github.io/Frozen-smile/"
