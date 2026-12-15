@@ -4142,6 +4142,36 @@ ${ord.itemsSummary}` : ""
     }
 
 
+    function formatOrderDateDisplay(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(s) && !s.includes("GMT")) return s;
+      const d = new Date(s);
+      if (isNaN(d.getTime())) {
+        return s.replace(/\s*GMT[+-]\d{4}.*$/i, "").trim();
+      }
+      try {
+        return new Intl.DateTimeFormat("ar-EG", {
+          timeZone: "Africa/Cairo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        }).format(d);
+      } catch (_) {
+        const dd = String(d.getDate()).padStart(2, "0");
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const yyyy = d.getFullYear();
+        let hh = d.getHours();
+        const ampm = hh >= 12 ? "م" : "ص";
+        hh = hh % 12 || 12;
+        const mi = String(d.getMinutes()).padStart(2, "0");
+        return `${dd}/${mm}/${yyyy} ${hh}:${mi} ${ampm}`;
+      }
+    }
+
     function escapeHtml(s) {
       return String(s || "")
         .replace(/&/g, "&amp;")
