@@ -249,9 +249,9 @@
       align-items: flex-start;
       text-align: right;
       box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
-      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      transition: none;
     }
-    .sub-tab-btn:active { transform: scale(0.97); }
+    .sub-tab-btn:active { opacity: 0.88; }
     .sub-tab-btn.active {
       border-color: #0f172a;
       box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.18), 0 10px 22px rgba(15, 23, 42, 0.22);
@@ -525,7 +525,7 @@
       position: fixed;
       inset: 0;
       background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(2px);
+      
       z-index: 240;
     }
     .side-drawer {
@@ -1022,7 +1022,9 @@
           messaging.onMessage((payload) => {
             playNewOrderBeep();
             const notif = (payload && payload.notification) || {};
+            const data = (payload && payload.data) || {};
             showToast(notif.title || "🛵 وصلك إشعار طلب جديد!", "#b45309");
+            if (data.orderRef) showSystemNewOrderNotification({ orderRef: data.orderRef, customerName: "", address: notif.body || "", total: "" });
             fetchDriverOrders(false);
           });
         }
@@ -1192,8 +1194,12 @@
         }
         syncWakeLock(incoming.some((o) => o.status === "خرج للتوصيل"));
 
+        const nextSig = JSON.stringify(incoming.map((o) => [o.orderRef, o.status, o.driverResponse, o.total, o.updatedAt])) + "|" + storePickupUrl;
         driverOrders = incoming;
-        renderOrders();
+        if (nextSig !== window._lastOrdersSig || manual) {
+          window._lastOrdersSig = nextSig;
+          renderOrders();
+        }
         syncGpsBroadcastState();
       } catch (_) {
         if (manual) showToast("تعذر تحديث الطلبات", "#b91c1c");
