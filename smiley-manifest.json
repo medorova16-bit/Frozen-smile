@@ -1,9 +1,10 @@
 {
+  "id": "./smiley.html",
   "name": "Smiley • توصيل FROZEN SMILE",
   "short_name": "Smiley",
   "description": "تطبيق مناديب التوصيل والتتبع المباشر لمتجر FROZEN SMILE",
   "start_url": "./smiley.html",
-  "scope": "./",
+  "scope": "./smiley.html",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#fff1f2",
