@@ -22,14 +22,15 @@ messaging.onBackgroundMessage((payload) => {
     body,
     icon: "./smiley-icon-192.png",
     badge: "./smiley-icon-192.png",
-    vibrate: [250, 100, 250, 100, 250],
+    vibrate: [600, 150, 600, 150, 600, 150, 800],
+    renotify: true,
     requireInteraction: true,
     silent: false,
     tag: data.orderRef ? `smiley-order-${data.orderRef}` : "smiley-new-order"
   });
 });
 
-const CACHE_NAME = "smiley-pwa-v3";
+const CACHE_NAME = "smiley-pwa-v4";
 const ASSETS = ["./smiley.html", "./smiley-manifest.json", "./smiley-icon-192.png", "./smiley-icon-512.png"];
 
 self.addEventListener("install", (event) => {
