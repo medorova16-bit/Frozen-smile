@@ -260,6 +260,7 @@
     .tile-active { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%); }
     .tile-done { background: linear-gradient(135deg, #10b981 0%, #047857 100%); }
     .tile-treasury { background: linear-gradient(135deg, #be123c 0%, #881337 100%); }
+    .tile-rejected { background: linear-gradient(135deg, #64748b 0%, #334155 100%); }
     .tile-svg-bg {
       position: absolute;
       left: 12px;
@@ -723,7 +724,7 @@
         <span>‹</span>
       </button>
     </div>
-    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v3.0</div>
+    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v3.2</div>
   </aside>
 
   <div class="app-shell">
@@ -734,7 +735,7 @@
         </button>
         <div class="brand-title">
           <span>🛵</span>
-          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v3.0</span>
+          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v3.2</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -779,13 +780,7 @@
 
 
       <div id="homeTilesSection">
-        <div id="marketFilterBar" class="market-bar"></div>
         <div class="sub-tabs" style="margin-top:4px;">
-          <button type="button" class="sub-tab-btn tile-new" id="tabNewBtn" onclick="setSubTab('new')">
-            <svg class="tile-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="tile-badge-top" id="cntNew">0</span>
-            <span class="tile-pill-txt">🆕 طلبات جديدة</span>
-          </button>
           <button type="button" class="sub-tab-btn tile-active" id="tabActiveBtn" onclick="setSubTab('active')">
             <svg class="tile-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M15 6h3l2 5h-5V6z"/><path d="M5.5 14.5L9 9h5l2 5.5"/></svg>
             <span class="tile-badge-top" id="cntActive">0</span>
@@ -796,12 +791,18 @@
             <span class="tile-badge-top" id="cntDone">0</span>
             <span class="tile-pill-txt">✅ تم التسليم</span>
           </button>
+          <button type="button" class="sub-tab-btn tile-rejected" id="tabRejectedBtn" onclick="setSubTab('rejected')">
+            <svg class="tile-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <span class="tile-badge-top" id="cntRejected">0</span>
+            <span class="tile-pill-txt">❌ طلبات مرفوضة</span>
+          </button>
           <button type="button" class="sub-tab-btn tile-treasury" id="tabTreasuryBtn" onclick="setSubTab('treasury')">
             <svg class="tile-svg-bg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></svg>
             <span class="tile-badge-top" id="cntTreasury">0 ج</span>
             <span class="tile-pill-txt">💰 خزينة التوصيل</span>
           </button>
         </div>
+        <div id="homeNewOrdersSection" class="orders-list" style="margin-top:12px;"></div>
       </div>
 
       <div id="subTabBackBar" class="sub-back-bar hidden">
@@ -1304,9 +1305,10 @@
       if (!fromBack && (wasHome || prevTab !== tab)) {
         pushSmileyHistoryStep("tab_" + tab);
       }
-      document.getElementById("tabNewBtn").classList.toggle("active", tab === "new");
+      document.getElementById("tabNewBtn")?.classList.toggle("active", tab === "new");
       document.getElementById("tabActiveBtn").classList.toggle("active", tab === "active");
       document.getElementById("tabDoneBtn").classList.toggle("active", tab === "done");
+      document.getElementById("tabRejectedBtn")?.classList.toggle("active", tab === "rejected");
       document.getElementById("tabTreasuryBtn").classList.toggle("active", tab === "treasury");
       syncViewVisibility();
       renderOrders();
@@ -1348,28 +1350,109 @@
       return `https://wa.me/${intl}?text=${encodeURIComponent(lines.join("\n"))}`;
     }
 
+    function getRejectedStorageKey() {
+      const ph = (driverSession && driverSession.phone) ? String(driverSession.phone).replace(/[^0-9]/g, "") : "default";
+      return "fs_smiley_rejected_v1_" + ph;
+    }
+    function loadRejectedOrders() {
+      try {
+        const raw = localStorage.getItem(getRejectedStorageKey());
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+    function saveRejectedOrder(ord) {
+      if (!ord) return;
+      try {
+        const list = loadRejectedOrders().filter((x) => !(x.orderRef === ord.orderRef && x.section === ord.section));
+        const copy = Object.assign({}, ord, { status: "مرفوض", driverResponse: "مرفوض", rejectedAt: new Date().toLocaleString("ar-EG") });
+        list.unshift(copy);
+        localStorage.setItem(getRejectedStorageKey(), JSON.stringify(list.slice(0, 60)));
+      } catch (_) {}
+    }
+
+    function buildOrderCardHtml(ord) {
+      const itemsHtml = (ord.items && ord.items.length > 0)
+        ? ord.items.map((it) => {
+            const lineTot = Number(it.price || 0) * Number(it.qty || 0);
+            return `<div class="item-line"><span>${escapeHtml(it.name)} × ${Number(it.qty || 0)}</span><strong>${Math.round(lineTot)} ج</strong></div>`;
+          }).join("")
+        : `<div class="item-line"><span>${escapeHtml(ord.itemsSummary || "تفاصيل الطلب في الكاشير")}</span></div>`;
+
+      const secPill = ord.section === "wholesale"
+        ? `<span class="pill pill-wholesale">جملة</span>`
+        : `<span class="pill pill-retail">قطاعي</span>`;
+
+      const marketPill = `<span class="pill" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;">❄️ ${escapeHtml(ord.marketName || "FROZEN SMILE")}</span>`;
+
+      const statusPill = ord.status === "تم التسليم"
+        ? `<span class="pill pill-done">تم التسليم</span>`
+        : (ord.status === "تعذر التسليم"
+          ? `<span class="pill pill-fail">تعذر التسليم</span>` : (ord.status === "مرفوض" ? `<span class="pill pill-fail">❌ مرفوض</span>`
+          : (ord.status === "جاري التجهيز"
+            ? (ord.driverResponse === "مقبول"
+              ? `<span class="pill" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">✅ مقبول • استلم من المحل</span>`
+              : `<span class="pill" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;">🆕 طلب جديد</span>`)
+            : `<span class="pill pill-out">🛵 خرج للتوصيل</span>`)));
+
+      const showContactAndDetails = !(ord.status === "جاري التجهيز" && ord.driverResponse !== "مقبول");
+
+      return `
+        <div class="order-card">
+          <div class="order-top">
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
+              <span class="order-ref">#${escapeHtml(ord.orderRef)}</span>
+              ${marketPill}
+              ${secPill}
+            </div>
+            ${statusPill}
+          </div>
+          <div class="cust-box">
+            <div class="cust-name">👤 ${escapeHtml(ord.customerName || "عميل")}</div>
+            <div class="cust-addr">📍 ${escapeHtml(ord.address || "بدون عنوان")}</div>
+            ${ord.notes ? `<div class="cust-addr" style="color:#9f1239;">📝 ${escapeHtml(ord.notes)}</div>` : ""}
+          </div>
+          ${showContactAndDetails ? `
+            <div class="action-links">
+              <a class="link-btn" href="tel:${escapeHtml(ord.customerPhone)}">📞 اتصال بالعميل</a>
+              <a class="link-btn" href="${buildWaUrl(ord)}" target="_blank" rel="noopener">💬 واتساب العميل</a>
+              <a class="link-btn map-btn" href="${buildMapUrl(ord)}" target="_blank" rel="noopener">🗺️ موقع العميل</a>
+            </div>
+          ` : ""}
+          ${(ord.status === "جاري التجهيز" || ord.status === "خرج للتوصيل") ? `
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <a class="link-btn" style="flex:1;background:#fff7ed;color:#9a3412;border-color:#fdba74;" href="${escapeHtml(storePickupUrl)}" target="_blank" rel="noopener">🏪 موقع الاستلام</a>
+              ${ord.status === "خرج للتوصيل" ? `<button type="button" class="link-btn" style="flex:1;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" onclick="notifyArrivingCustomer('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}', this)">🔔 قربت أوصل</button>` : ""}
+            </div>
+          ` : ""}
+          <div class="items-box">${itemsHtml}</div>
+          <div class="order-footer">
+            <div>
+              <div class="total-label">المبلغ المطلوب</div>
+              <div class="total-amount">${Math.round(Number(ord.total || 0))} ج</div>
+            </div>
+            ${ord.status === "خرج للتوصيل" ? `
+              <div class="driver-btn-row">
+                <button type="button" class="fail-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تعذر التسليم')">❌ تعذر</button>
+                <button type="button" class="deliver-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تم التسليم')">✅ تم التسليم</button>
+              </div>
+            ` : (ord.status === "جاري التجهيز" ? (ord.driverResponse === "مقبول" ? `
+              <span class="pill" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">✅ توجه للمحل للاستلام</span>
+            ` : `
+              <div class="driver-btn-row">
+                <button type="button" class="fail-btn" onclick="respondDriverOrder('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','reject')">❌ رفض</button>
+                <button type="button" class="deliver-btn" onclick="respondDriverOrder('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','accept')">✅ قبول الطلب</button>
+              </div>
+            `) : `
+              <span class="pill ${ord.status === "تم التسليم" ? "pill-done" : "pill-fail"}">${escapeHtml(ord.updatedAt || ord.status)}</span>
+            `)}
+          </div>
+        </div>
+      `;
+    }
+
     function renderOrders() {
-      const mBar = document.getElementById("marketFilterBar");
-      const marketMap = {};
-      driverOrders.forEach((o) => {
-        const mk = o.marketName || "FROZEN SMILE";
-        marketMap[mk] = (marketMap[mk] || 0) + 1;
-      });
-      const marketNames = Object.keys(marketMap);
-      if (marketNames.length === 0) marketNames.push("FROZEN SMILE");
-      if (activeMarketFilter !== "ALL" && !marketMap[activeMarketFilter]) activeMarketFilter = "ALL";
-
-      if (mBar) {
-        const allChip = `<button type="button" class="market-chip ${activeMarketFilter === "ALL" ? "active" : ""}" onclick="setMarketFilter('ALL')">🏪 كل الماركتات (${driverOrders.length})</button>`;
-        const mChips = marketNames.map((mn) =>
-          `<button type="button" class="market-chip ${activeMarketFilter === mn ? "active" : ""}" onclick="setMarketFilter('${escapeHtml(mn)}')">❄️ ${escapeHtml(mn)} (${marketMap[mn] || 0})</button>`
-        ).join("");
-        mBar.innerHTML = allChip + mChips;
-      }
-
-      const marketOrders = activeMarketFilter === "ALL"
-        ? driverOrders
-        : driverOrders.filter((o) => (o.marketName || "FROZEN SMILE") === activeMarketFilter);
+      const marketOrders = driverOrders;
 
       const newList = marketOrders.filter((o) => o.status === "جاري التجهيز" && o.driverResponse !== "مقبول");
       const activeList = marketOrders.filter((o) => o.status === "خرج للتوصيل" || (o.status === "جاري التجهيز" && o.driverResponse === "مقبول"));
@@ -1379,14 +1462,24 @@
 
       const _ka = document.getElementById("kpiActiveCount"); if (_ka) _ka.textContent = String(newList.length + activeList.length);
       const _kc = document.getElementById("kpiCollectedTotal"); if (_kc) _kc.textContent = `${Math.round(collected)} ج`;
-      const cNew = document.getElementById("cntNew");
       const cAct = document.getElementById("cntActive");
       const cDone = document.getElementById("cntDone");
-      if (cNew) cNew.textContent = String(newList.length);
       if (cAct) cAct.textContent = String(activeList.length);
       if (cDone) cDone.textContent = String(doneList.length);
+      const rejectedList = loadRejectedOrders();
+      const cRej = document.getElementById("cntRejected");
+      if (cRej) cRej.textContent = String(rejectedList.length);
       const cTrs = document.getElementById("cntTreasury");
       if (cTrs) cTrs.textContent = `${Math.round(collected)} ج`;
+
+      const homeNewBox = document.getElementById("homeNewOrdersSection");
+      if (homeNewBox) {
+        if (newList.length > 0) {
+          homeNewBox.innerHTML = `<div style="font-size:13px;font-weight:900;color:#c2410c;padding:4px 2px;">🆕 طلبات جديدة بانتظار ردك (${newList.length})</div>` + newList.map(buildOrderCardHtml).join("");
+        } else {
+          homeNewBox.innerHTML = "";
+        }
+      }
 
 
 
@@ -1416,123 +1509,23 @@
         return;
       }
 
-      const list = activeSubTab === "new" ? newList : (activeSubTab === "active" ? activeList : doneList);
+      const list = activeSubTab === "new"
+        ? newList
+        : (activeSubTab === "active" ? activeList : (activeSubTab === "rejected" ? rejectedList : doneList));
       if (list.length === 0) {
         box.innerHTML = `<div class="empty-box">${
           activeSubTab === "new"
             ? "لا توجد طلبات جديدة بانتظار القبول حالياً."
             : (activeSubTab === "active"
               ? "لا توجد طلبات قيد التوصيل حالياً."
-              : "لا توجد طلبات مسلمة بعد.")
+              : (activeSubTab === "rejected"
+                ? "لا توجد طلبات مرفوضة."
+                : "لا توجد طلبات مسلمة بعد."))
         }</div>`;
         return;
       }
 
-      box.innerHTML = list.map((ord) => {
-        const itemsHtml = (ord.items && ord.items.length > 0)
-          ? ord.items.map((it) => {
-              const lineTot = Number(it.price || 0) * Number(it.qty || 0);
-              return `<div class="item-line"><span>${escapeHtml(it.name)} × ${Number(it.qty || 0)}</span><strong>${Math.round(lineTot)} ج</strong></div>`;
-            }).join("")
-          : `<div class="item-line"><span>${escapeHtml(ord.itemsSummary || "تفاصيل الطلب في الكاشير")}</span></div>`;
-
-        const secPill = ord.section === "wholesale"
-          ? `<span class="pill pill-wholesale">جملة</span>`
-          : `<span class="pill pill-retail">قطاعي</span>`;
-
-        const marketPill = `<span class="pill" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;">❄️ ${escapeHtml(ord.marketName || "FROZEN SMILE")}</span>`;
-
-        const statusPill = ord.status === "تم التسليم"
-          ? `<span class="pill pill-done">تم التسليم</span>`
-          : (ord.status === "تعذر التسليم"
-            ? `<span class="pill pill-fail">تعذر التسليم</span>`
-            : (ord.status === "جاري التجهيز"
-              ? (ord.driverResponse === "مقبول"
-                ? `<span class="pill" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">✅ مقبول • استلم من المحل</span>`
-                : `<span class="pill" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;">🆕 طلب جديد</span>`)
-              : `<span class="pill pill-out">🛵 خرج للتوصيل</span>`));
-
-        const showContactAndDetails = !(ord.status === "جاري التجهيز" && ord.driverResponse !== "مقبول");
-
-        return `
-          <div class="order-card">
-            <div class="order-top">
-              <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-                <span class="order-ref">#${escapeHtml(ord.orderRef)}</span>
-                ${marketPill}
-                ${secPill}
-              </div>
-              ${statusPill}
-            </div>
-            <div class="cust-box">
-              <div class="cust-name">👤 ${escapeHtml(ord.customerName || "عميل")}</div>
-              <div class="cust-addr">📍 ${escapeHtml(ord.address || "بدون عنوان")}</div>
-              ${ord.notes ? `<div class="cust-addr" style="color:#9f1239;">📝 ${escapeHtml(ord.notes)}</div>` : ""}
-            </div>
-            ${showContactAndDetails ? `
-              <div class="action-links">
-                <a class="link-btn" href="tel:${escapeHtml(ord.customerPhone)}">📞 اتصال بالعميل</a>
-                <a class="link-btn" href="${buildWaUrl(ord)}" target="_blank" rel="noopener">💬 واتساب العميل</a>
-                <a class="link-btn map-btn" href="${buildMapUrl(ord)}" target="_blank" rel="noopener">🗺️ موقع العميل</a>
-              </div>
-            ` : ""}
-            ${(ord.status === "جاري التجهيز" || ord.status === "خرج للتوصيل") ? `
-              <div style="display:flex;gap:6px;margin-bottom:8px;">
-                <a class="link-btn" style="flex:1;background:#fff7ed;color:#9a3412;border-color:#fdba74;" href="${escapeHtml(storePickupUrl)}" target="_blank" rel="noopener">🏪 موقع الاستلام</a>
-                ${ord.status === "خرج للتوصيل" ? `<button type="button" class="link-btn" style="flex:1;background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;" onclick="notifyArrivingCustomer('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}', this)">🔔 قربت أوصل</button>` : ""}
-              </div>
-            ` : ""}
-            <div class="items-box">${itemsHtml}</div>
-            <div class="order-footer">
-              <div>
-                <div class="total-label">المبلغ المطلوب</div>
-                <div class="total-amount">${Math.round(Number(ord.total || 0))} ج</div>
-              </div>
-              ${ord.status === "خرج للتوصيل" ? `
-                <div class="driver-btn-row">
-                  <button type="button" class="fail-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تعذر التسليم')">❌ تعذر</button>
-                  <button type="button" class="deliver-btn" onclick="openStatusConfirm('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','تم التسليم')">✅ تم التسليم</button>
-                </div>
-              ` : (ord.status === "جاري التجهيز" ? (ord.driverResponse === "مقبول" ? `
-                <span class="pill" style="background:#dcfce7;color:#166534;border:1px solid #86efac;">✅ توجه للمحل للاستلام</span>
-              ` : `
-                <div class="driver-btn-row">
-                  <button type="button" class="fail-btn" onclick="respondDriverOrder('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','reject')">❌ رفض</button>
-                  <button type="button" class="deliver-btn" onclick="respondDriverOrder('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','accept')">✅ قبول الطلب</button>
-                </div>
-              `) : `
-                <span class="pill ${ord.status === "تم التسليم" ? "pill-done" : "pill-fail"}">${escapeHtml(ord.updatedAt || ord.status)}</span>
-              `)}
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-
-    async function notifyArrivingCustomer(section, orderRef, btnEl) {
-      if (!driverSession) return;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "جاري الإرسال..."; }
-      try {
-        const res = await callApi({
-          action: "driver_notify_arriving",
-          phone: driverSession.phone,
-          code: driverSession.code,
-          section,
-          orderRef
-        });
-        if (res && res.ok && res.sentPush) {
-          showToast("✅ تم إرسال إشعار «قربت أوصلك» للعميل!", "#15803d");
-        } else if (res && res.ok) {
-          showToast("⚠️ العميل لم يفعّل الإشعارات، ابعتله عبر واتساب", "#b45309");
-        } else {
-          showToast((res && res.message) || "تعذر إرسال الإشعار", "#b91c1c");
-        }
-      } catch (_) {
-        showToast("خطأ في الاتصال بالسيرفر", "#b91c1c");
-      } finally {
-        if (btnEl) { btnEl.disabled = false; btnEl.textContent = "🔔 قربت أوصل"; }
-      }
+      box.innerHTML = list.map(buildOrderCardHtml).join("");
     }
 
     async function respondDriverOrder(section, orderRef, responseType) {
@@ -1551,8 +1544,10 @@
           return;
         }
         if (responseType === "reject") {
+          const rejOrd = driverOrders.find((o) => o.orderRef === orderRef && o.section === section);
+          if (rejOrd) saveRejectedOrder(rejOrd);
           driverOrders = driverOrders.filter((o) => !(o.orderRef === orderRef && o.section === section));
-          showToast("❌ تم رفض الطلب وإبلاغ الكاشير", "#b45309");
+          showToast("❌ تم رفض الطلب ونقله إلى الطلبات المرفوضة", "#b45309");
         } else {
           driverOrders = driverOrders.map((o) => (o.orderRef === orderRef && o.section === section)
             ? { ...o, driverResponse: "مقبول" }
