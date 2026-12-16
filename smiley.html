@@ -723,7 +723,7 @@
         <span>‹</span>
       </button>
     </div>
-    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v2.6</div>
+    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v2.7</div>
   </aside>
 
   <div class="app-shell">
@@ -734,7 +734,7 @@
         </button>
         <div class="brand-title">
           <span>🛵</span>
-          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v2.6</span>
+          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v2.7</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -987,7 +987,8 @@
       syncViewVisibility();
       syncDrawerDriverInfo();
       try {
-        if ("Notification" in window && Notification.permission === "granted") {
+        const linked = localStorage.getItem("fs_smiley_fcm_linked_v1") === "1";
+        if (linked || ("Notification" in window && Notification.permission === "granted")) {
           const b = document.getElementById("ntfyAlertBanner");
           if (b) b.style.display = "none";
         }
@@ -1799,7 +1800,10 @@
         }
         if ("serviceWorker" in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map((r) => r.unregister()));
+          await Promise.all(regs.filter((r) => {
+            const u = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || "";
+            return u.includes("smiley-sw.js");
+          }).map((r) => r.unregister()));
         }
       } catch (_) {}
       const cleanUrl = window.location.href.split("?")[0] + "?v=" + Date.now();
