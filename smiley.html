@@ -922,24 +922,38 @@
     function playNewOrderBeep() {
       try {
         const ctx = getSmileyAudioCtx();
-        if (!ctx) return;
-        const notes = [
-          { freq: 987.77, start: 0.0, dur: 0.22 },
-          { freq: 1318.51, start: 0.24, dur: 0.22 },
-          { freq: 1567.98, start: 0.48, dur: 0.35 }
-        ];
-        notes.forEach((n) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.start);
-          gain.gain.setValueAtTime(1.0, ctx.currentTime + n.start);
-          gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + n.start + n.dur);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + n.start);
-          osc.stop(ctx.currentTime + n.start + n.dur);
-        });
+        if (ctx) {
+          const notes = [
+            { freq: 987.77, start: 0.0, dur: 0.20 },
+            { freq: 1318.51, start: 0.22, dur: 0.20 },
+            { freq: 1567.98, start: 0.44, dur: 0.30 },
+            { freq: 987.77, start: 0.85, dur: 0.20 },
+            { freq: 1318.51, start: 1.07, dur: 0.20 },
+            { freq: 1567.98, start: 1.29, dur: 0.35 }
+          ];
+          notes.forEach((n) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(n.freq, ctx.currentTime + n.start);
+            gain.gain.setValueAtTime(1.0, ctx.currentTime + n.start);
+            gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + n.start + n.dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + n.start);
+            osc.stop(ctx.currentTime + n.start + n.dur);
+          });
+        }
+      } catch (_) {}
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance("لديك طلب توصيل جديد");
+          u.lang = "ar-EG";
+          u.rate = 1.0;
+          u.volume = 1.0;
+          window.speechSynthesis.speak(u);
+        }
       } catch (_) {}
     }
 
@@ -1058,16 +1072,29 @@
         if (!fcmForegroundBound) {
           fcmForegroundBound = true;
           messaging.onMessage((payload) => {
-            playNewOrderBeep();
             const notif = (payload && payload.notification) || {};
             const data = (payload && payload.data) || {};
-            showToast(notif.title || "🛵 وصلك إشعار طلب جديد!", "#b45309");
-            if (data.orderRef) showSystemNewOrderNotification({ orderRef: data.orderRef, customerName: "", address: notif.body || "", total: "" });
+            if (data.status === "arriving" || data.trackUrl) return;
+            playNewOrderBeep();
+            const title = notif.title || data.title || "🛵 وصلك إشعار طلب جديد!";
+            const body = notif.body || data.body || "";
+            showToast(title, "#b45309");
+            if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
+              navigator.serviceWorker.getRegistration("./smiley.html").then((reg) => {
+                if (reg && reg.showNotification) {
+                  reg.showNotification(title, { body, icon: "./smiley-icon-192.png", vibrate: [300, 120, 300], tag: data.orderRef ? ("smiley-order-" + data.orderRef) : "smiley-new-order" });
+                }
+              }).catch(() => {});
+            }
             fetchDriverOrders(false);
           });
         }
-        if (!silent) {
+        const fcmResetKey = "fs_smiley_fcm_reset_v35_" + (driverSession ? driverSession.phone : "");
+        let needsOneTimeReset = false;
+        try { needsOneTimeReset = !localStorage.getItem(fcmResetKey); } catch (_) {}
+        if (!silent || needsOneTimeReset) {
           try { await messaging.deleteToken(); } catch (_) {}
+          try { localStorage.setItem(fcmResetKey, "1"); } catch (_) {}
         }
         const token = await messaging.getToken({ vapidKey: SMILEY_FCM_VAPID, serviceWorkerRegistration: readyReg });
         if (!token) {
