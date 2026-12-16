@@ -29,7 +29,7 @@ messaging.onBackgroundMessage((payload) => {
   });
 });
 
-const CACHE_NAME = "smiley-pwa-v2";
+const CACHE_NAME = "smiley-pwa-v3";
 const ASSETS = ["./smiley.html", "./smiley-manifest.json", "./smiley-icon-192.png", "./smiley-icon-512.png"];
 
 self.addEventListener("install", (event) => {
