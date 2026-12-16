@@ -4597,9 +4597,15 @@ ${ord.itemsSummary}` : ""
           fetchProducts(false);
         }
         renderOrdersList();
-        showToast(res.stockChanged
+        let pushNote = "";
+        if ((newStatus === "جاري التجهيز" || newStatus === "خرج للتوصيل") && res.driverPhone) {
+          pushNote = res.driverPushSent
+            ? " • 📲 وصل إشعار للمندوب"
+            : ` • ⚠️ لم يُرسل إشعار للمندوب (${res.driverPushReason || "غير مفعّل"})`;
+        }
+        showToast((res.stockChanged
           ? `✅ تم التحديث إلى "${newStatus}" ومزامنة مخزون القطاعي والجملة`
-          : `✅ تم تحديث حالة الطلب #${ord.orderRef} إلى "${newStatus}"`, "ok");
+          : `✅ تم تحديث حالة الطلب #${ord.orderRef} إلى "${newStatus}"`) + pushNote, "ok");
       } catch (err) {
         showToast("خطأ في تحديث الحالة: " + err.message, "err");
         renderOrdersList();
