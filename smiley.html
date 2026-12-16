@@ -1345,10 +1345,19 @@
     }
 
     function buildMapUrl(ord) {
-      if (ord.customerLat && ord.customerLng) {
+      if (ord && ord.customerLat && ord.customerLng) {
         return `https://www.google.com/maps/search/?api=1&query=${ord.customerLat},${ord.customerLng}`;
       }
-      const q = encodeURIComponent(ord.address || "مصر");
+      const addr = String((ord && ord.address) || "").trim();
+      const urlMatch = addr.match(/https?:\/\/[^\s]+/i);
+      if (urlMatch && urlMatch[0]) {
+        return urlMatch[0];
+      }
+      const coordMatch = addr.match(/(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/);
+      if (coordMatch) {
+        return `https://www.google.com/maps/search/?api=1&query=${coordMatch[1]},${coordMatch[2]}`;
+      }
+      const q = encodeURIComponent(addr || "مصر");
       return `https://www.google.com/maps/search/?api=1&query=${q}`;
     }
 
