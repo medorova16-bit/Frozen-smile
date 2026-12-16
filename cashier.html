@@ -4603,7 +4603,7 @@ ${ord.itemsSummary}` : ""
           : `✅ تم تحديث حالة الطلب #${ord.orderRef} إلى "${newStatus}"`) + pushNote, "ok");
       } catch (err) {
         showToast("خطأ في تحديث الحالة: " + err.message, "err");
-        fetchOrders(false);
+        fetchOrdersList();
       } finally {
         if (selectEl) selectEl.disabled = false;
       }
