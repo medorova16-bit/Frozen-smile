@@ -2237,7 +2237,7 @@
     async function callApi(payload) {
       const url = (config.scriptUrl || DEFAULT_SCRIPT_URL || "").trim();
       const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-      const timer = controller ? setTimeout(() => controller.abort(), 35000) : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 60000) : null;
       try {
         const res = await fetch(url, {
           method: "POST",
@@ -4603,7 +4603,7 @@ ${ord.itemsSummary}` : ""
           : `✅ تم تحديث حالة الطلب #${ord.orderRef} إلى "${newStatus}"`) + pushNote, "ok");
       } catch (err) {
         showToast("خطأ في تحديث الحالة: " + err.message, "err");
-        renderOrdersList();
+        fetchOrders(false);
       } finally {
         if (selectEl) selectEl.disabled = false;
       }
