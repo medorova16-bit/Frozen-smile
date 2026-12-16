@@ -723,7 +723,7 @@
         <span>‹</span>
       </button>
     </div>
-    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v2.8</div>
+    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v2.9</div>
   </aside>
 
   <div class="app-shell">
@@ -734,7 +734,7 @@
         </button>
         <div class="brand-title">
           <span>🛵</span>
-          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v2.8</span>
+          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v2.9</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -1029,8 +1029,15 @@
         if (!firebase.apps || !firebase.apps.length) {
           firebase.initializeApp(SMILEY_FCM_CONFIG);
         }
-        await navigator.serviceWorker.register("./smiley-sw.js", { scope: "./smiley.html" });
-        const readyReg = await navigator.serviceWorker.ready;
+        const readyReg = await navigator.serviceWorker.register("./smiley-sw.js", { scope: "./smiley.html" });
+        const waitSw = readyReg.installing || readyReg.waiting;
+        if (waitSw && !readyReg.active) {
+          await new Promise((resolve) => {
+            const done = () => resolve();
+            waitSw.addEventListener("statechange", () => { if (waitSw.state === "activated" || waitSw.state === "redundant") done(); });
+            setTimeout(done, 3500);
+          });
+        }
         const messaging = firebase.messaging();
         if (!fcmForegroundBound) {
           fcmForegroundBound = true;
@@ -1107,7 +1114,7 @@
         ? `${orderObj.customerName || "عميل"} • ${orderObj.address || ""} • ${orderObj.total || 0} ج`
         : "افتح تطبيق Smiley لتفاصيل التوصيل";
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker.getRegistration().then((reg) => {
+        navigator.serviceWorker.getRegistration("./smiley.html").then((reg) => {
           if (reg && reg.showNotification) {
             reg.showNotification(title, { body, vibrate: [300, 120, 300], tag: "smiley-new-order" });
           } else {
