@@ -1642,7 +1642,7 @@
       document.getElementById("confirmIcon").textContent = isDeliver ? "✅" : "❌";
       document.getElementById("confirmTitle").textContent = isDeliver ? "تأكيد تسليم الطلب" : "تأكيد تعذر التسليم";
       document.getElementById("confirmDesc").textContent = isDeliver
-        ? `هل تم تسليم الطلب #${orderRef} للعميل «${ord.customerName}» وتحصيل ${Math.round(ord.total)} ج؟ سيتم تحديث الكاشير وخصم المخزون تلقائياً.`
+        ? `هل تم تسليم الطلب #${orderRef} للعميل «${ord.customerName}» وتحصيل ${Math.round(ord.total)} ج؟`
         : `هل تريد تسجيل الطلب #${orderRef} كـ «تعذر التسليم» وإرجاع حالته للكاشير؟`;
       const btn = document.getElementById("confirmProceedBtn");
       btn.classList.toggle("danger", !isDeliver);
