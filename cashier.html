@@ -3931,7 +3931,7 @@
 
         const meta = document.createElement("div");
         meta.className = "order-meta";
-        meta.textContent = `📞 ${ord.customerPhone || "-"} • ${ord.orderType || "توصيل"} • ${ord.createdAt || ""}${ord.address ? ` • 📍 ${ord.address}` : ""}`;
+        meta.textContent = `📞 ${ord.customerPhone || "-"} • ${ord.orderType || "توصيل"} • ${formatOrderDateDisplay(ord.createdAt || "")}${ord.address ? ` • 📍 ${ord.address}` : ""}`;
         card.appendChild(meta);
 
         if (ord.driverPhone || ord.driverResponse) {
@@ -4694,7 +4694,7 @@ ${ord.itemsSummary}` : ""
       @media print{button{display:none}}</style></head><body>
       <h2>❄️ FROZEN SMILE</h2><div class="sub">فاتورة طلب (${secLabel})</div>
       <div><b>رقم الطلب:</b> #${ord.orderRef}</div>
-      <div><b>التاريخ:</b> ${ord.createdAt || ""}</div>
+      <div><b>التاريخ:</b> ${formatOrderDateDisplay(ord.createdAt || "")}</div>
       <div><b>العميل:</b> ${ord.customerName || "-"} (${ord.customerPhone || "-"})</div>
       ${ord.address ? `<div><b>العنوان:</b> ${ord.address}</div>` : ""}
       <div><b>النوع:</b> ${ord.orderType || "توصيل"} • <b>الحالة:</b> ${ord.status}</div>
