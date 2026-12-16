@@ -724,7 +724,7 @@
         <span>‹</span>
       </button>
     </div>
-    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v3.3</div>
+    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v3.4</div>
   </aside>
 
   <div class="app-shell">
@@ -735,7 +735,7 @@
         </button>
         <div class="brand-title">
           <span>🛵</span>
-          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v3.3</span>
+          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v3.4</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -1065,6 +1065,9 @@
             if (data.orderRef) showSystemNewOrderNotification({ orderRef: data.orderRef, customerName: "", address: notif.body || "", total: "" });
             fetchDriverOrders(false);
           });
+        }
+        if (!silent) {
+          try { await messaging.deleteToken(); } catch (_) {}
         }
         const token = await messaging.getToken({ vapidKey: SMILEY_FCM_VAPID, serviceWorkerRegistration: readyReg });
         if (!token) {
@@ -1856,6 +1859,7 @@
             return u.includes("smiley-sw.js");
           }).map((r) => r.unregister()));
         }
+        try { indexedDB.deleteDatabase("firebase-messaging-database"); } catch (_) {}
       } catch (_) {}
       const cleanUrl = window.location.href.split("?")[0] + "?v=" + Date.now();
       window.location.replace(cleanUrl);
