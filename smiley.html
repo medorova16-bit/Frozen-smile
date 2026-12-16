@@ -724,7 +724,7 @@
         <span>‹</span>
       </button>
     </div>
-    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v3.2</div>
+    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v3.3</div>
   </aside>
 
   <div class="app-shell">
@@ -735,7 +735,7 @@
         </button>
         <div class="brand-title">
           <span>🛵</span>
-          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v3.2</span>
+          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v3.3</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -1526,6 +1526,40 @@
       }
 
       box.innerHTML = list.map(buildOrderCardHtml).join("");
+    }
+
+    async function notifyArrivingCustomer(section, orderRef, btnEl) {
+      if (!driverSession) return;
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = "جاري الإرسال...";
+      }
+      try {
+        const res = await callApi({
+          action: "driver_notify_arriving",
+          phone: driverSession.phone,
+          code: driverSession.code,
+          section,
+          orderRef
+        });
+        if (!res || res.ok !== true) {
+          showToast((res && res.message) || "تعذر إرسال الإشعار", "#b91c1c");
+          return;
+        }
+        if (res.sentPush) {
+          showToast("🔔 تم إرسال إشعار «قربت أوصل» للعميل!", "#15803d");
+          if (btnEl) btnEl.textContent = "✅ تم الإرسال";
+        } else {
+          showToast("⚠️ العميل لم يفعّل الإشعارات، ابعتله عبر واتساب", "#b45309");
+        }
+      } catch (_) {
+        showToast("تعذر الاتصال بالسيرفر، حاول مجدداً", "#b91c1c");
+      } finally {
+        if (btnEl) {
+          btnEl.disabled = false;
+          if (btnEl.textContent === "جاري الإرسال...") btnEl.textContent = "🔔 قربت أوصل";
+        }
+      }
     }
 
     async function respondDriverOrder(section, orderRef, responseType) {
