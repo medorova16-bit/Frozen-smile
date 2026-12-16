@@ -1912,6 +1912,11 @@
 
   <!-- ===== VIEW 3: Accounting & Reports (Screenshots 4-9 Style) ===== -->
   <section id="accountingView" class="container hidden">
+    <div class="acc-main-tabs" id="accScopeTabs" style="margin-bottom:8px;background:#fef2f2;padding:4px;border-radius:12px;">
+      <button type="button" class="acc-main-tab active" id="accScopeAll" onclick="setAccScope('all')">الكل (قطاعي + جملة)</button>
+      <button type="button" class="acc-main-tab" id="accScopeRetail" onclick="setAccScope('retail')">قطاعي</button>
+      <button type="button" class="acc-main-tab" id="accScopeWholesale" onclick="setAccScope('wholesale')">جملة</button>
+    </div>
     <div class="acc-main-tabs">
       <button type="button" class="acc-main-tab active" id="accTabOverview" onclick="switchAccTab('overview')">نظرة عامة</button>
       <button type="button" class="acc-main-tab" id="accTabAggregated" onclick="switchAccTab('aggregated')">بيانات مجمعة</button>
@@ -2198,11 +2203,79 @@
 
     let cachedDashboardBySection = { retail: null, wholesale: null };
 
+    let accScope = "all";
+
+    function updateAccScopeButtons() {
+      const a = document.getElementById("accScopeAll");
+      const r = document.getElementById("accScopeRetail");
+      const w = document.getElementById("accScopeWholesale");
+      if (a) a.classList.toggle("active", accScope === "all");
+      if (r) r.classList.toggle("active", accScope === "retail");
+      if (w) w.classList.toggle("active", accScope === "wholesale");
+    }
+
+    function setAccScope(scope) {
+      accScope = (scope === "retail" || scope === "wholesale") ? scope : "all";
+      updateAccScopeButtons();
+      cachedReportsData = {};
+      cachedDashboard = cachedDashboardBySection[accScope] || null;
+      if (accTab === "reports") {
+        renderAccountingBody();
+      } else {
+        renderAccountingBody();
+        fetchDashboardSummary(Boolean(cachedDashboard));
+      }
+    }
+
+    function mergeDashboards(r, w) {
+      const keys = ["today", "yesterday", "thisMonth", "lastMonth", "thisYear", "lastYear", "allTime"];
+      const sumBlock = (a, b) => {
+        const out = {};
+        keys.forEach((k) => { out[k] = Math.round((Number((a && a[k]) || 0) + Number((b && b[k]) || 0)) * 100) / 100; });
+        return out;
+      };
+      const mergedAgg = {};
+      keys.forEach((k) => {
+        const ar = (r.aggregated && r.aggregated[k]) || {};
+        const aw = (w.aggregated && w.aggregated[k]) || {};
+        mergedAgg[k] = {
+          sales: Math.round((Number(ar.sales || 0) + Number(aw.sales || 0)) * 100) / 100,
+          returns: Math.round((Number(ar.returns || 0) + Number(aw.returns || 0)) * 100) / 100,
+          profit: Math.round((Number(ar.profit || 0) + Number(aw.profit || 0)) * 100) / 100,
+          supply: Math.round((Number(ar.supply || 0) + Number(aw.supply || 0)) * 100) / 100,
+          expenses: Math.round((Number(ar.expenses || 0) + Number(aw.expenses || 0)) * 100) / 100
+        };
+      });
+      const mergeItems = (arr1, arr2, sortKey) => {
+        const map = {};
+        [].concat(arr1 || [], arr2 || []).forEach((it) => {
+          if (!it || !it.name) return;
+          const k = String(it.name).trim();
+          if (!map[k]) map[k] = { name: k, qty: 0, total: 0, profit: 0 };
+          map[k].qty = Math.round((map[k].qty + Number(it.qty || 0)) * 100) / 100;
+          map[k].total = Math.round((map[k].total + Number(it.total || 0)) * 100) / 100;
+          map[k].profit = Math.round((map[k].profit + Number(it.profit != null ? it.profit : 0)) * 100) / 100;
+        });
+        return Object.values(map).sort((a, b) => Number(b[sortKey] || 0) - Number(a[sortKey] || 0));
+      };
+      return {
+        ok: true,
+        overview: {
+          sales: sumBlock(r.overview && r.overview.sales, w.overview && w.overview.sales),
+          profit: sumBlock(r.overview && r.overview.profit, w.overview && w.overview.profit)
+        },
+        aggregated: mergedAgg,
+        topItems: mergeItems(r.topItems, w.topItems, "total"),
+        topProfitItems: mergeItems(r.topProfitItems || r.topItems, w.topProfitItems || w.topItems, "profit")
+      };
+    }
+
     function openAccountingView(tabName, fromBack = false) {
       activeView = "accounting";
       if (!fromBack) pushCashierHistoryStep("accounting");
       const nextTab = tabName || "overview";
-      cachedDashboard = cachedDashboardBySection[activeSection] || null;
+      updateAccScopeButtons();
+      cachedDashboard = cachedDashboardBySection[accScope] || null;
       updateHeaderState();
       switchAccTab(nextTab);
       fetchDashboardSummary(Boolean(cachedDashboard));
@@ -2270,7 +2343,14 @@
         renderCats();
         renderList();
       }
-      if (activeView === "accounting") fetchDashboardSummary();
+      cachedReportsData = {};
+      if (activeView === "accounting") {
+        setAccScope(activeSection);
+      } else if (activeView === "report_detail") {
+        accScope = activeSection;
+        updateAccScopeButtons();
+        fetchReportsData(accPeriod);
+      }
     }
 
     function updateHomeBadges() {
@@ -2469,7 +2549,9 @@
       const available = document.getElementById("newProdAvail").value === "true";
 
       const costPrice = Math.max(0, Number(document.getElementById("newProdCostPrice").value || 0));
-      const payload = { action: "add_product", section: activeSection, name, category, stock, costPrice, available };
+      const existingIds = getProducts().map((p) => Number(p.id)).filter((n) => isFinite(n) && n > 0);
+      const nextId = String((existingIds.length ? Math.max(...existingIds) : 1) + 1);
+      const payload = { action: "add_product", section: activeSection, id: nextId, name, category, stock, costPrice, available };
       if (!name || !category) {
         showToast("اكتب اسم الصنف والتصنيف.", "err");
         return;
@@ -3196,9 +3278,22 @@
         body.innerHTML = '<div class="empty-msg">جاري تحميل الحسابات...</div>';
       }
       try {
-        const res = await callApi({ action: "get_dashboard_summary", section: activeSection });
-        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل الحسابات");
-        cachedDashboardBySection[activeSection] = res;
+        let res;
+        if (accScope === "all") {
+          const [rRes, wRes] = await Promise.all([
+            callApi({ action: "get_dashboard_summary", section: "retail" }),
+            callApi({ action: "get_dashboard_summary", section: "wholesale" })
+          ]);
+          if (!rRes || rRes.ok !== true) throw new Error((rRes && (rRes.message || rRes.error)) || "تعذر تحميل حسابات القطاعي");
+          if (!wRes || wRes.ok !== true) throw new Error((wRes && (wRes.message || wRes.error)) || "تعذر تحميل حسابات الجملة");
+          cachedDashboardBySection.retail = rRes;
+          cachedDashboardBySection.wholesale = wRes;
+          res = mergeDashboards(rRes, wRes);
+        } else {
+          res = await callApi({ action: "get_dashboard_summary", section: accScope });
+          if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل الحسابات");
+        }
+        cachedDashboardBySection[accScope] = res;
         cachedDashboard = res;
         saveOfflineDash();
         renderAccountingBody();
@@ -3479,10 +3574,35 @@
       if (!config.pin) { openSettings(); return; }
       const body = document.getElementById("repTableBody");
       body.innerHTML = '<div class="empty-msg">جاري تحميل التقرير...</div>';
+      const sortByDateDesc = (arr) => (arr || []).slice().sort((a, b) => {
+        const ka = String((a && a.date) || "") + " " + String((a && a.time) || "");
+        const kb = String((b && b.date) || "") + " " + String((b && b.time) || "");
+        return kb.localeCompare(ka);
+      });
       try {
-        const res = await callApi({ action: "get_reports_data", section: activeSection, period: period || accPeriod });
-        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل التقرير");
-        cachedReportsData[period || accPeriod] = res;
+        let res;
+        const per = period || accPeriod;
+        if (accScope === "all") {
+          const [rRes, wRes] = await Promise.all([
+            callApi({ action: "get_reports_data", section: "retail", period: per }),
+            callApi({ action: "get_reports_data", section: "wholesale", period: per })
+          ]);
+          if (!rRes || rRes.ok !== true) throw new Error((rRes && (rRes.message || rRes.error)) || "تعذر تحميل تقارير القطاعي");
+          if (!wRes || wRes.ok !== true) throw new Error((wRes && (wRes.message || wRes.error)) || "تعذر تحميل تقارير الجملة");
+          res = {
+            ok: true,
+            period: per,
+            salesRows: sortByDateDesc([].concat(rRes.salesRows || [], wRes.salesRows || [])),
+            profitRows: sortByDateDesc([].concat(rRes.profitRows || [], wRes.profitRows || [])),
+            priceChangeRows: sortByDateDesc([].concat(rRes.priceChangeRows || [], wRes.priceChangeRows || [])),
+            expenseRows: sortByDateDesc([].concat(rRes.expenseRows || [], wRes.expenseRows || [])),
+            treasuryRows: sortByDateDesc([].concat(rRes.treasuryRows || [], wRes.treasuryRows || []))
+          };
+        } else {
+          res = await callApi({ action: "get_reports_data", section: accScope, period: per });
+          if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل التقرير");
+        }
+        cachedReportsData[per] = res;
         renderReportDetail();
       } catch (err) {
         body.innerHTML = `<div class="empty-msg">تعذر تحميل التقرير: ${err.message}</div>`;
@@ -3943,7 +4063,7 @@
             drvLine.textContent = `🛵 رقم الدليفري: ${ord.driverPhone}`;
             drvWrap.appendChild(drvLine);
           }
-          if (ord.driverResponse) {
+          if (ord.driverResponse && ord.status !== "تم التسليم" && ord.status !== "ملغي" && ord.status !== "تعذر التسليم") {
             const respBadge = document.createElement("div");
             const isRejected = String(ord.driverResponse).startsWith("مرفوض");
             const isAccepted = ord.driverResponse === "مقبول";
@@ -3989,7 +4109,7 @@
           editBtn.onclick = () => openEditOrderModal(ord);
           actWrap.appendChild(editBtn);
         }
-        if (!isPickupOrd && ord.status !== "ملغي") {
+        if (!isPickupOrd && ord.status !== "ملغي" && ord.status !== "تم التسليم") {
           const drvBtn = document.createElement("button");
           drvBtn.type = "button";
           drvBtn.className = "secondary-btn";
