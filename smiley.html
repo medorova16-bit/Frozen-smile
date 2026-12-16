@@ -723,7 +723,7 @@
         <span>‹</span>
       </button>
     </div>
-    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v2.9</div>
+    <div class="drawer-foot">Smiley Driver • FROZEN SMILE • v3.0</div>
   </aside>
 
   <div class="app-shell">
@@ -734,7 +734,7 @@
         </button>
         <div class="brand-title">
           <span>🛵</span>
-          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v2.9</span>
+          <span>Smiley</span><span style="font-size:10px;opacity:0.75;font-weight:700;">v3.0</span>
         </div>
       </div>
       <div style="display:flex;align-items:center;gap:6px;">
@@ -1022,8 +1022,23 @@
           if (!silent) showToast("⚠️ يرجى السماح بصلاحية الإشعارات أولاً", "#b45309");
           return "";
         }
-        if (!("serviceWorker" in navigator) || typeof firebase === "undefined" || !firebase.messaging) {
+        if (!("serviceWorker" in navigator)) {
           if (!silent) showToast("⚠️ المتصفح لا يدعم خدمة الإشعارات", "#b91c1c");
+          return "";
+        }
+        if (typeof firebase === "undefined" || !firebase.messaging) {
+          await new Promise((resolve) => {
+            const t0 = Date.now();
+            const iv = setInterval(() => {
+              if ((typeof firebase !== "undefined" && firebase.messaging) || Date.now() - t0 > 5000) {
+                clearInterval(iv);
+                resolve();
+              }
+            }, 120);
+          });
+        }
+        if (typeof firebase === "undefined" || !firebase.messaging) {
+          if (!silent) showToast("⚠️ تعذر تحميل خدمة الإشعارات، تأكد من الإنترنت", "#b91c1c");
           return "";
         }
         if (!firebase.apps || !firebase.apps.length) {
