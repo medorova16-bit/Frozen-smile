@@ -1364,6 +1364,46 @@
       .app-header, .rep-top-bar, .rep-search-wrap, .rep-period-inline, #toast { display: none !important; }
       .rep-bottom-wrap { position: static !important; box-shadow: none !important; margin-top: 12px; }
     }
+
+    /* Shared modal & button styles for drawer / barcode overlays */
+    .modal-card {
+      background: #ffffff;
+      color: #0f172a;
+      width: 92%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      border: 1px solid #e2e8f0;
+      box-sizing: border-box;
+      overflow: hidden;
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--primary, #881337);
+      color: #ffffff;
+      border-color: var(--primary, #881337);
+    }
+    .btn-outline {
+      background: #f8fafc;
+      color: #0f172a;
+      border-color: #cbd5e1;
+    }
   </style>
 </head>
 <body>
