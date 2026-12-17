@@ -1361,6 +1361,40 @@
       return `https://www.google.com/maps/search/?api=1&query=${q}`;
     }
 
+    // ===== Local-Only Driver Delivery Fee (does NOT sync to Cashier/Sheet) =====
+    const DRIVER_FEE_STORAGE_KEY = "fs_smiley_deliv_fees_v1";
+    function loadDriverFeesMap() {
+      try {
+        const raw = localStorage.getItem(DRIVER_FEE_STORAGE_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === "object") ? obj : {};
+      } catch (_) { return {}; }
+    }
+    function getOrderDeliveryFee(sec, orderRef) {
+      const k = String(sec || "retail") + "_" + String(orderRef || "");
+      const v = Number(loadDriverFeesMap()[k] || 0);
+      return (isNaN(v) || v < 0) ? 0 : Math.round(v * 100) / 100;
+    }
+    function setOrderDeliveryFee(sec, orderRef, rawVal, baseTotal, waBtnId, totElId, lblElId) {
+      const k = String(sec || "retail") + "_" + String(orderRef || "");
+      const num = Number(rawVal);
+      const fee = (isNaN(num) || num < 0) ? 0 : Math.round(num * 100) / 100;
+      const map = loadDriverFeesMap();
+      if (fee > 0) map[k] = fee;
+      else delete map[k];
+      try { localStorage.setItem(DRIVER_FEE_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+      const grand = Math.round((Number(baseTotal || 0) + fee) * 100) / 100;
+      const totEl = document.getElementById(totElId);
+      if (totEl) totEl.textContent = grand + " ج";
+      const lblEl = document.getElementById(lblElId);
+      if (lblEl) lblEl.textContent = fee > 0 ? (`طلب ${Math.round(Number(baseTotal || 0))} + توصيل ${fee} ج`) : "المبلغ المطلوب";
+      const waBtn = document.getElementById(waBtnId);
+      if (waBtn && Array.isArray(driverOrders)) {
+        const ord = driverOrders.find((x) => x.section === sec && String(x.orderRef) === String(orderRef));
+        if (ord) waBtn.href = buildWaUrl(ord);
+      }
+    }
+
     function buildWaUrl(ord) {
       const clean = String((ord && ord.customerPhone) || "").replace(/[^0-9]/g, "");
       if (!clean) return "#";
@@ -1372,17 +1406,22 @@
       const trackUrl = `${baseTrackUrl}?track=${encodeURIComponent((ord && ord.orderRef) || "")}`;
       const isOut = ord && ord.status === "خرج للتوصيل";
       const drvName = (driverSession && driverSession.name) ? driverSession.name : "";
+      const baseTot = Math.round(Number((ord && ord.total) || 0));
+      const fee = getOrderDeliveryFee(ord && ord.section, ord && ord.orderRef);
+      const grandTot = Math.round((baseTot + fee) * 100) / 100;
       const lines = isOut
         ? [
             `🚚 *تحديث طلبك من FROZEN SMILE*`,
             `طلبك رقم *#${ord.orderRef}* خرج للتوصيل الآن في طريقه إليك!`,
             drvName ? `🛵 مع المندوب: ${drvName}` : "",
+            (fee > 0 ? `💰 حساب الطلب: ${baseTot} ج\n🛵 رسوم التوصيل: ${fee} ج\n✅ الإجمالي شامل التوصيل: *${grandTot} ج*` : `💰 الإجمالي المطلوب: *${baseTot} ج*`),
             `📍 تقدر تتابع موقعي على الخريطة مباشرة من هنا:`,
             trackUrl
           ].filter(Boolean)
         : [
             `⏳ *تحديث طلبك من FROZEN SMILE*`,
             `طلبك رقم *#${ord.orderRef}* جاري تجهيزه الآن.`,
+            (fee > 0 ? `💰 حساب الطلب: ${baseTot} ج\n🛵 رسوم التوصيل: ${fee} ج\n✅ الإجمالي شامل التوصيل: *${grandTot} ج*` : `💰 الإجمالي المطلوب: *${baseTot} ج*`),
             `📋 لمتابعة حالة الطلب:`,
             trackUrl
           ];
@@ -1435,6 +1474,13 @@
             : `<span class="pill pill-out">🛵 خرج للتوصيل</span>`)));
 
       const showContactAndDetails = !(ord.status === "جاري التجهيز" && ord.driverResponse !== "مقبول");
+      const baseTot = Math.round(Number(ord.total || 0));
+      const savedFee = getOrderDeliveryFee(ord.section, ord.orderRef);
+      const grandTot = Math.round((baseTot + savedFee) * 100) / 100;
+      const safeKey = String(ord.section || "retail").replace(/[^a-z0-9]/gi, "") + "_" + String(ord.orderRef || "").replace(/[^a-z0-9_-]/gi, "");
+      const waBtnId = "waBtn_" + safeKey;
+      const totElId = "totEl_" + safeKey;
+      const lblElId = "lblEl_" + safeKey;
 
       return `
         <div class="order-card">
@@ -1454,7 +1500,7 @@
           ${showContactAndDetails ? `
             <div class="action-links">
               <a class="link-btn" href="tel:${escapeHtml(ord.customerPhone)}">📞 اتصال بالعميل</a>
-              <a class="link-btn" href="${buildWaUrl(ord)}" target="_blank" rel="noopener">💬 واتساب العميل</a>
+              <a class="link-btn" id="${waBtnId}" href="${buildWaUrl(ord)}" target="_blank" rel="noopener">💬 واتساب العميل</a>
               <a class="link-btn map-btn" href="${buildMapUrl(ord)}" target="_blank" rel="noopener">🗺️ موقع العميل</a>
             </div>
           ` : ""}
@@ -1465,10 +1511,18 @@
             </div>
           ` : ""}
           <div class="items-box">${itemsHtml}</div>
+          ${(showContactAndDetails && ord.status !== "مرفوض") ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:7px 10px;margin-bottom:8px;">
+              <span style="font-size:12px;font-weight:900;color:#0f766e;white-space:nowrap;">🛵 رسوم التوصيل (ج):</span>
+              <input type="number" min="0" step="1" inputmode="decimal" value="${savedFee > 0 ? savedFee : ""}" placeholder="0"
+                style="width:86px;padding:6px 8px;border:1.5px solid #5eead4;border-radius:9px;font-family:inherit;font-size:14px;font-weight:900;text-align:center;background:#ffffff;color:#0f172a;outline:none;"
+                oninput="setOrderDeliveryFee('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}',this.value,${baseTot},'${waBtnId}','${totElId}','${lblElId}')" />
+            </div>
+          ` : ""}
           <div class="order-footer">
             <div>
-              <div class="total-label">المبلغ المطلوب</div>
-              <div class="total-amount">${Math.round(Number(ord.total || 0))} ج</div>
+              <div class="total-label" id="${lblElId}">${savedFee > 0 ? `طلب ${baseTot} + توصيل ${savedFee} ج` : "المبلغ المطلوب"}</div>
+              <div class="total-amount" id="${totElId}">${grandTot} ج</div>
             </div>
             ${ord.status === "خرج للتوصيل" ? `
               <div class="driver-btn-row">
@@ -1642,7 +1696,7 @@
       document.getElementById("confirmIcon").textContent = isDeliver ? "✅" : "❌";
       document.getElementById("confirmTitle").textContent = isDeliver ? "تأكيد تسليم الطلب" : "تأكيد تعذر التسليم";
       document.getElementById("confirmDesc").textContent = isDeliver
-        ? `هل تم تسليم الطلب #${orderRef} للعميل «${ord.customerName}» وتحصيل ${Math.round(ord.total)} ج؟`
+        ? `هل تم تسليم الطلب #${orderRef} للعميل «${ord.customerName}» وتحصيل ${Math.round(Number(ord.total || 0) + getOrderDeliveryFee(ord.section, ord.orderRef))} ج${getOrderDeliveryFee(ord.section, ord.orderRef) > 0 ? ` (منها ${getOrderDeliveryFee(ord.section, ord.orderRef)} ج توصيل)` : ""}؟`
         : `هل تريد تسجيل الطلب #${orderRef} كـ «تعذر التسليم» وإرجاع حالته للكاشير؟`;
       const btn = document.getElementById("confirmProceedBtn");
       btn.classList.toggle("danger", !isDeliver);
