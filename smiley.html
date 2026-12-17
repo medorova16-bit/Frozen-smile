@@ -710,7 +710,7 @@
         <span class="drawer-item-right"><span>📍</span><span>تحديث موقعي (GPS)</span></span>
         <span>‹</span>
       </button>
-      <button type="button" class="drawer-item" onclick="closeDrawer(); forceRefreshSmileyCache();">
+      <button type="button" class="drawer-item" onclick="allowSmileyExit = true; closeDrawer(); forceRefreshSmileyCache();">
         <span class="drawer-item-right"><span>🔄</span><span>تحديث التطبيق (مسح الكاش)</span></span>
         <span>‹</span>
       </button>
@@ -1449,6 +1449,18 @@
       } catch (_) {}
     }
 
+    function formatDriverDateDisplay(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        try {
+          return d.toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", hour12: true });
+        } catch (_) {}
+      }
+      return s;
+    }
+
     function buildOrderCardHtml(ord) {
       const itemsHtml = (ord.items && ord.items.length > 0)
         ? ord.items.map((it) => {
@@ -1473,7 +1485,8 @@
               : `<span class="pill" style="background:#fff7ed;color:#c2410c;border:1px solid #fdba74;">🆕 طلب جديد</span>`)
             : `<span class="pill pill-out">🛵 خرج للتوصيل</span>`)));
 
-      const showContactAndDetails = !(ord.status === "جاري التجهيز" && ord.driverResponse !== "مقبول");
+      const isFinished = (ord.status === "تم التسليم" || ord.status === "تعذر التسليم" || ord.status === "مرفوض");
+      const showContactAndDetails = !isFinished && !(ord.status === "جاري التجهيز" && ord.driverResponse !== "مقبول");
       const baseTot = Math.round(Number(ord.total || 0));
       const savedFee = getOrderDeliveryFee(ord.section, ord.orderRef);
       const grandTot = Math.round((baseTot + savedFee) * 100) / 100;
@@ -1494,7 +1507,7 @@
           </div>
           <div class="cust-box">
             <div class="cust-name">👤 ${escapeHtml(ord.customerName || "عميل")}</div>
-            <div class="cust-addr">📍 ${escapeHtml(ord.address || "بدون عنوان")}</div>
+            ${!isFinished ? `<div class="cust-addr">📍 ${escapeHtml(ord.address || "بدون عنوان")}</div>` : ""}
             ${ord.notes ? `<div class="cust-addr" style="color:#9f1239;">📝 ${escapeHtml(ord.notes)}</div>` : ""}
           </div>
           ${showContactAndDetails ? `
@@ -1511,14 +1524,19 @@
             </div>
           ` : ""}
           <div class="items-box">${itemsHtml}</div>
-          ${(showContactAndDetails && ord.status !== "مرفوض") ? `
+          ${(isFinished && savedFee > 0) ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:12px;font-weight:800;color:#475569;">
+              <span>🛵 رسوم التوصيل المسجّلة:</span>
+              <strong style="color:#0f766e;">${savedFee} ج</strong>
+            </div>
+          ` : (showContactAndDetails ? `
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:7px 10px;margin-bottom:8px;">
               <span style="font-size:12px;font-weight:900;color:#0f766e;white-space:nowrap;">🛵 رسوم التوصيل (ج):</span>
               <input type="number" min="0" step="1" inputmode="decimal" value="${savedFee > 0 ? savedFee : ""}" placeholder="0"
                 style="width:86px;padding:6px 8px;border:1.5px solid #5eead4;border-radius:9px;font-family:inherit;font-size:14px;font-weight:900;text-align:center;background:#ffffff;color:#0f172a;outline:none;"
                 oninput="setOrderDeliveryFee('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}',this.value,${baseTot},'${waBtnId}','${totElId}','${lblElId}')" />
             </div>
-          ` : ""}
+          ` : "")}
           <div class="order-footer">
             <div>
               <div class="total-label" id="${lblElId}">${savedFee > 0 ? `طلب ${baseTot} + توصيل ${savedFee} ج` : "المبلغ المطلوب"}</div>
@@ -1537,7 +1555,7 @@
                 <button type="button" class="deliver-btn" onclick="respondDriverOrder('${escapeHtml(ord.section)}','${escapeHtml(ord.orderRef)}','accept')">✅ قبول الطلب</button>
               </div>
             `) : `
-              <span class="pill ${ord.status === "تم التسليم" ? "pill-done" : "pill-fail"}">${escapeHtml(ord.updatedAt || ord.status)}</span>
+              <span class="pill ${ord.status === "تم التسليم" ? "pill-done" : "pill-fail"}">${escapeHtml(formatDriverDateDisplay(ord.updatedAt) || ord.status)}</span>
             `)}
           </div>
         </div>
@@ -1936,6 +1954,8 @@
     }
 
     async function forceRefreshSmileyCache() {
+      allowSmileyExit = true;
+      try { document.getElementById("exitConfirmOverlay")?.classList.add("hidden"); } catch (_) {}
       showToast("جاري تحديث التطبيق...", "#0284c7");
       try {
         if ("caches" in window) {
