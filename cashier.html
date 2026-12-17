@@ -996,7 +996,7 @@
     }
     .pd-card-head {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(4, 1fr);
       background: #3b5978;
       color: #ffffff;
       padding: 11px 8px;
@@ -1065,7 +1065,7 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
     }
@@ -1388,6 +1388,41 @@
   </div>
 </div>
 
+<div id="setStockOverlay" class="overlay hidden" style="z-index:132;" onclick="if(event.target===this) closeSetStockModal()">
+  <div class="modal-card" style="max-width:350px;">
+    <h3 id="setStockTitle" style="margin:0 0 6px;font-size:16px;font-weight:900;color:#0f172a;">🧮 تعديل كمية المخزون</h3>
+    <div id="setStockCurrentInfo" style="font-size:12.5px;font-weight:800;color:#475569;margin-bottom:8px;">الرصيد الحالي: 0</div>
+    <div style="font-size:11.5px;font-weight:800;color:#0369a1;background:#e0f2fe;border:1px solid #bae6fd;border-radius:10px;padding:7px 9px;margin-bottom:10px;line-height:1.45;">
+      ℹ️ تسوية جرد يدوية: لا تُحسب مبيعات أو أرباح أو مشتريات، وتُحدّث القطاعي والجملة معاً.
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div>
+        <label style="font-size:12px;font-weight:800;color:#475569;">الكمية الجديدة بالمخزن</label>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+          <button type="button" onclick="stepSetStockInput(-1)" style="width:42px;height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:20px;font-weight:900;cursor:pointer;">−</button>
+          <input id="setStockInput" type="number" min="0" step="any" placeholder="0" style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:16px;font-weight:900;text-align:center;" />
+          <button type="button" onclick="stepSetStockInput(1)" style="width:42px;height:40px;border:1px solid #cbd5e1;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:20px;font-weight:900;cursor:pointer;">+</button>
+        </div>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:800;color:#475569;">نوع العملية</label>
+        <select id="setStockLogType" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;background:#fff;margin-top:4px;">
+          <option value="adjust">🧮 تسوية جرد (لا تُحسب مبيعات أو أرباح)</option>
+          <option value="waste">🗑️ هالك / تالف (يُسجّل كخسارة بسعر الشراء)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12px;font-weight:800;color:#475569;">السبب / ملاحظة (اختياري)</label>
+        <input id="setStockNoteInput" type="text" placeholder="مثلاً: جرد فعلي أو فرق كمية" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:700;" />
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" id="setStockSaveBtn" class="btn btn-primary" style="flex:1;" onclick="submitSetStock()">حفظ الرصيد</button>
+        <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeSetStockModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="deleteProdConfirmOverlay" class="overlay hidden" style="z-index:135;" onclick="if(event.target===this) closeDeleteProdConfirm()">
   <div class="modal-card" style="max-width:340px;text-align:center;">
     <div style="font-size:34px;margin-bottom:6px;">🗑️</div>
@@ -1441,6 +1476,26 @@
       <button type="button" class="drawer-item" onclick="closeDrawer(); fetchProducts(true);
       fetchDriversList(true);">
         <span class="drawer-item-right"><span class="drawer-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span><span>تحديث الأصناف من الشيت</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); openLowStockModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">⚠️</span><span>نواقص المخزن (≤ 3)</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item admin-only-item" onclick="closeDrawer(); openBackupToolsModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">💾</span><span>نسخة احتياطية (Drive)</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item admin-only-item" onclick="closeDrawer(); openStaffPinModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">🔐</span><span>رمز وصلاحيات الموظف</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item admin-only-item" onclick="closeDrawer(); openDailySummaryModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">📲</span><span>ملخص نهاية اليوم (تيليجرام)</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); enableCashierPushNotifications(true);">
+        <span class="drawer-item-right"><span class="drawer-icon">🔔</span><span>تفعيل إشعارات الموبايل (بالخلفية)</span></span>
         <span>‹</span>
       </button>
       <button type="button" class="drawer-item" onclick="closeDrawer(); forceRefreshAppCache();">
@@ -1901,6 +1956,10 @@
         <span style="font-size:18px;">➕</span>
         <span>أضف كمية</span>
       </button>
+      <button type="button" class="pd-act-btn" onclick="openSetStockModal()">
+        <span style="font-size:17px;">🧮</span>
+        <span>تعديل الكمية</span>
+      </button>
       <button type="button" class="pd-act-btn" onclick="openDeleteProdConfirm()">
         <span style="font-size:17px;">🗑️</span>
         <span>حذف المنتج</span>
@@ -1967,7 +2026,7 @@
   </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwbhsKaeUssFwibD9MsvTQwhAdzY4Q6aNhzPDf727k8Uyh64ru6q7AKi9IcshPAOL7cZA/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFHS7XaaNfmNLpMLQ0Rn0djlSMB0nsT8SUePAfvPc6JZGsNtMk6fnLXXj-TaF7cRXmCw/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
     const OFFLINE_PRODUCTS_KEY = "frozen_smile_offline_products_v1";
     const OFFLINE_DASH_KEY = "frozen_smile_offline_dash_v1";
@@ -2304,6 +2363,7 @@
       if (ok) {
         closeSettings();
         showToast("تم الاتصال بنجاح!", "ok");
+        startDriverResponsePolling();
       }
     }
 
@@ -3014,6 +3074,79 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "حفظ الكمية";
+      }
+    }
+
+    function openSetStockModal() {
+      if (!detailProduct) return;
+      const cur = Number(detailProduct.stock || 0);
+      document.getElementById("setStockTitle").textContent = `🧮 تعديل كمية: ${detailProduct.name}`;
+      document.getElementById("setStockCurrentInfo").textContent = `الرصيد الحالي بالمخزن: ${cur}`;
+      document.getElementById("setStockInput").value = cur;
+      document.getElementById("setStockNoteInput").value = "";
+      document.getElementById("setStockOverlay").classList.remove("hidden");
+      setTimeout(() => {
+        const inp = document.getElementById("setStockInput");
+        inp.focus();
+        inp.select();
+      }, 80);
+    }
+
+    function closeSetStockModal() {
+      document.getElementById("setStockOverlay").classList.add("hidden");
+    }
+
+    function stepSetStockInput(delta) {
+      const inp = document.getElementById("setStockInput");
+      const cur = Number(inp.value);
+      const base = isNaN(cur) ? 0 : cur;
+      const next = Math.max(0, Math.round((base + delta) * 100) / 100);
+      inp.value = next;
+    }
+
+    async function submitSetStock() {
+      if (!detailProduct) return;
+      const raw = document.getElementById("setStockInput").value.trim();
+      const newStock = Number(raw);
+      if (raw === "" || isNaN(newStock) || newStock < 0) {
+        showToast("أدخل كمية صحيحة (0 أو أكثر)", "err");
+        return;
+      }
+      const note = document.getElementById("setStockNoteInput").value.trim();
+      const btn = document.getElementById("setStockSaveBtn");
+      btn.disabled = true;
+      btn.textContent = "جاري الحفظ...";
+      try {
+        const res = await callApi({
+          action: "set_stock",
+          section: activeSection,
+          id: detailProduct.id,
+          rowIndex: detailProduct.rowIndex,
+          name: detailProduct.name,
+          newStock: newStock,
+          logType: (document.getElementById("setStockLogType") ? document.getElementById("setStockLogType").value : "adjust"),
+          note: note
+        });
+        if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "فشل تعديل الكمية");
+        detailProduct.stock = Number(res.newStock);
+        detailProduct.available = res.available !== false;
+        productsBySection.retail = null;
+        productsBySection.wholesale = null;
+        await fetchProducts(false);
+        closeSetStockModal();
+        renderProductDetailView();
+        renderList();
+        showToast(
+          res.syncedOther
+            ? `✅ تم تعديل الرصيد من ${res.oldStock} إلى ${res.newStock} (وتم تحديث القطاعي والجملة بدون حساب مبيعات)`
+            : `✅ تم تعديل الرصيد من ${res.oldStock} إلى ${res.newStock} (بدون حساب مبيعات)`,
+          "ok"
+        );
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "حفظ الرصيد";
       }
     }
 
@@ -4003,7 +4136,11 @@
 
     async function fetchOrdersList() {
       const body = document.getElementById("ordersListBody");
-      body.innerHTML = '<div class="empty-msg">جاري تحميل الطلبات...</div>';
+      if (Array.isArray(cachedOrdersList) && cachedOrdersList.length > 0) {
+        renderOrdersList();
+      } else {
+        body.innerHTML = '<div class="empty-msg">جاري تحميل الطلبات...</div>';
+      }
       try {
         const res = await callApi({ action: "get_orders", section: activeSection });
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "تعذر تحميل الطلبات");
@@ -4060,13 +4197,15 @@
           if (ord.driverPhone) {
             const drvLine = document.createElement("div");
             drvLine.style.cssText = "font-size:11.5px;font-weight:900;color:#166534;background:#dcfce7;padding:4px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;width:fit-content;";
-            drvLine.textContent = `🛵 رقم الدليفري: ${ord.driverPhone}`;
+            const resolvedDrvName = resolveDriverNameByPhone(ord.driverPhone);
+            drvLine.textContent = resolvedDrvName ? `🛵 المندوب: ${resolvedDrvName} (${ord.driverPhone})` : `🛵 رقم الدليفري: ${ord.driverPhone}`;
             drvWrap.appendChild(drvLine);
           }
           if (ord.driverResponse && ord.status !== "تم التسليم" && ord.status !== "ملغي" && ord.status !== "تعذر التسليم") {
             const respBadge = document.createElement("div");
             const isRejected = String(ord.driverResponse).startsWith("مرفوض");
-            const isAccepted = ord.driverResponse === "مقبول";
+            const isAccepted = String(ord.driverResponse || "").startsWith("مقبول");
+            const resolvedDrvName = resolveDriverNameByPhone(ord.driverPhone) || "المندوب";
             respBadge.style.cssText = isRejected
               ? "font-size:11px;font-weight:900;color:#991b1b;background:#fee2e2;border:1px solid #fca5a5;padding:4px 9px;border-radius:8px;"
               : (isAccepted
@@ -4074,7 +4213,7 @@
                 : "font-size:11px;font-weight:900;color:#9a3412;background:#ffedd5;border:1px solid #fdba74;padding:4px 9px;border-radius:8px;");
             respBadge.textContent = isRejected
               ? `❌ ${ord.driverResponse} — اختر مندوب آخر`
-              : (isAccepted ? "✅ المندوب قبل الطلب" : `⏳ ${ord.driverResponse}`);
+              : (isAccepted ? (String(ord.driverResponse).includes("من ") ? `✅ ${ord.driverResponse} — يرجى تجهيزه` : `✅ وافق ${resolvedDrvName} على استلام الأوردر`) : `⏳ ${ord.driverResponse}`);
             drvWrap.appendChild(respBadge);
           }
           card.appendChild(drvWrap);
@@ -4684,7 +4823,8 @@ ${ord.itemsSummary}` : ""
 
     async function updateOrderStatusFromCashier(ord, newStatus, selectEl) {
       const isPickupOrd = String(ord.orderType || "").includes("استلام") || String(ord.orderType || "").includes("الفرع");
-      if (!isPickupOrd && (newStatus === "جاري التجهيز" || newStatus === "خرج للتوصيل")) {
+      const alreadyHasDriver = Boolean(String(ord.driverPhone || "").trim());
+      if (!isPickupOrd && (newStatus === "جاري التجهيز" || (newStatus === "خرج للتوصيل" && !alreadyHasDriver))) {
         openDriverPhoneModal(ord, newStatus, selectEl);
         return;
       }
@@ -4705,6 +4845,7 @@ ${ord.itemsSummary}` : ""
         if (!res || res.ok !== true) throw new Error((res && (res.message || res.error)) || "فشل تحديث الحالة");
         ord.status = newStatus;
         if (res.driverPhone !== undefined) ord.driverPhone = res.driverPhone;
+        if (res.driverResponse !== undefined) ord.driverResponse = res.driverResponse;
         if (res.stockDeducted !== undefined) ord.stockDeducted = res.stockDeducted;
         if (res.stockChanged) {
           productsBySection.retail = null;
@@ -4714,9 +4855,13 @@ ${ord.itemsSummary}` : ""
         renderOrdersList();
         let pushNote = "";
         if ((newStatus === "جاري التجهيز" || newStatus === "خرج للتوصيل") && res.driverPhone) {
-          pushNote = res.driverPushSent
-            ? " • 📲 وصل إشعار للمندوب"
-            : ` • ⚠️ لم يُرسل إشعار للمندوب (${res.driverPushReason || "غير مفعّل"})`;
+          if (res.driverPushReason === "already_notified") {
+            pushNote = " • المندوب مُبلَّغ مسبقاً";
+          } else {
+            pushNote = res.driverPushSent
+              ? " • 📲 وصل إشعار للمندوب"
+              : ` • ⚠️ لم يُرسل إشعار للمندوب (${res.driverPushReason || "غير مفعّل"})`;
+          }
         }
         showToast((res.stockChanged
           ? `✅ تم التحديث إلى "${newStatus}" ومزامنة مخزون القطاعي والجملة`
@@ -4822,7 +4967,59 @@ ${ord.itemsSummary}` : ""
       ${ord.notes ? `<div><b>ملاحظات:</b> ${ord.notes}</div>` : ""}
       <div class="tot">الإجمالي: ${ord.total} جنيه</div>
       <div style="text-align:center;margin-top:14px;"><button onclick="window.print()" style="padding:8px 18px;font-weight:bold;cursor:pointer;">🖨️ طباعة الفاتورة</button></div>
-      </body></html>`;
+      
+<div id="lowStockOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('lowStockOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:420px;max-height:82vh;display:flex;flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#9a3412;">⚠️ نواقص المخزن</h3>
+      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('lowStockOverlay').classList.add('hidden')">✕</button>
+    </div>
+    <div id="lowStockBody" style="overflow-y:auto;flex:1;font-size:13px;font-weight:700;color:#334155;">جاري التحميل...</div>
+  </div>
+</div>
+
+<div id="backupToolsOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('backupToolsOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:380px;">
+    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">💾 النسخ الاحتياطي التلقائي</h3>
+    <p style="margin:0 0 12px;font-size:12.5px;font-weight:700;color:#475569;line-height:1.5;">بياخد نسخة من شيت القطاعي وشيت الجملة داخل فولدر <b>Frozen Smile Backups</b> على Google Drive ويحتفظ بآخر 12 نسخة.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" id="runBackupNowBtn" class="btn btn-primary" onclick="runBackupNow()">💾 أخذ نسخة احتياطية الآن</button>
+      <button type="button" id="setupWeeklyBackupBtn" class="btn btn-outline" onclick="setupWeeklyBackupTrigger()">⏰ تفعيل النسخ الأسبوعي (الجمعة 3 فجراً)</button>
+      <div id="backupToolsResult" style="font-size:12px;font-weight:800;color:#065f46;line-height:1.5;"></div>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('backupToolsOverlay').classList.add('hidden')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div id="staffPinOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('staffPinOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:360px;">
+    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">🔐 رمز وصلاحيات الموظف</h3>
+    <p style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;line-height:1.45;">الموظف يقدر يبيع ويدير الطلبات فقط — وممنوع من تعديل الأسعار أو الحذف أو رؤية الأرباح والتقارير.</p>
+    <input id="staffPinInput" type="text" placeholder="أدخل رمز الموظف (4-12 رقم/حرف) أو اتركه فارغاً للإلغاء" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;margin-bottom:10px;" />
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveStaffPin()">حفظ الرمز</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="document.getElementById('staffPinOverlay').classList.add('hidden')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="dailySummaryOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('dailySummaryOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:400px;">
+    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">📲 ملخص نهاية اليوم</h3>
+    <p style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;line-height:1.45;">يرسل ملخص المبيعات والأرباح والمرتجعات والهالك ونواقص المخزن عبر إشعار الكاشير + تيليجرام (اختياري).</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+      <input id="tgBotTokenInput" type="text" placeholder="Telegram Bot Token (اختياري)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;" />
+      <input id="tgChatIdInput" type="text" placeholder="Telegram Chat ID (اختياري)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;" />
+      <button type="button" class="btn btn-outline" onclick="saveTelegramConfig()">💾 حفظ إعدادات تيليجرام</button>
+      <button type="button" class="btn btn-primary" onclick="sendDailySummaryNow()">📤 إرسال ملخص اليوم الآن</button>
+      <button type="button" class="btn btn-outline" onclick="setupDailySummaryTrigger()">⏰ تفعيل الإرسال التلقائي (11 مساءً)</button>
+      <pre id="dailySummaryPreview" style="display:none;margin:4px 0 0;white-space:pre-wrap;font-family:inherit;font-size:12px;font-weight:700;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;color:#0f172a;"></pre>
+    </div>
+    <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('dailySummaryOverlay').classList.add('hidden')">إغلاق</button>
+  </div>
+</div>
+
+</body></html>`;
       const win = window.open("", "_blank", "width=440,height=640");
       if (win) { win.document.write(html); win.document.close(); }
       else { showToast("اسمح بفتح النوافذ المنبثقة للطباعة.", "err"); }
@@ -5102,8 +5299,203 @@ ${ord.itemsSummary}` : ""
       } else {
         fetchProducts(false);
         syncOfflineQueue(false);
+        startDriverResponsePolling();
       }
     })();
+
+
+    // ===== Driver Accept / Reject Live Alert System =====
+    const SEEN_DRV_RESP_KEY = "frozen_smile_seen_driver_responses";
+    let driverPollTimer = null;
+    let driverPollBusy = false;
+    let driverPollSeeded = false;
+
+    function normalizeCashierPhoneKey(p) {
+      const d = String(p || "").replace(/\D+/g, "");
+      return d.length >= 10 ? d.slice(-10) : d;
+    }
+
+    function resolveDriverNameByPhone(phone) {
+      const k = normalizeCashierPhoneKey(phone);
+      if (!k || !Array.isArray(cachedDriversList) || cachedDriversList.length === 0) return "";
+      const found = cachedDriversList.find((d) => normalizeCashierPhoneKey(d.phone) === k);
+      return found ? String(found.name || "").trim() : "";
+    }
+
+    function loadSeenDriverResponses() {
+      try {
+        const raw = localStorage.getItem(SEEN_DRV_RESP_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveSeenDriverResponses(map) {
+      try {
+        localStorage.setItem(SEEN_DRV_RESP_KEY, JSON.stringify(map || {}));
+      } catch (_) {}
+    }
+
+    function playCashierDriverAlertSound(isAccept) {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const now = ctx.currentTime;
+        const notes = isAccept ? [587.33, 783.99, 1046.5] : [440, 311.13];
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = isAccept ? "triangle" : "sawtooth";
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.32, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.3);
+        });
+        setTimeout(() => { try { ctx.close(); } catch (_) {} }, 1200);
+      } catch (_) {}
+    }
+
+    function showDriverResponseBanner(message, isAccept, secKey) {
+      let wrap = document.getElementById("driverAlertBannerWrap");
+      if (!wrap) {
+        wrap = document.createElement("div");
+        wrap.id = "driverAlertBannerWrap";
+        wrap.style.cssText = "position:fixed;top:12px;left:12px;right:12px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none;";
+        document.body.appendChild(wrap);
+      }
+      const box = document.createElement("div");
+      box.style.cssText = isAccept
+        ? "pointer-events:auto;background:#065f46;color:#ffffff;padding:12px 14px;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid #6ee7b7;font-size:13.5px;font-weight:900;"
+        : "pointer-events:auto;background:#991b1b;color:#ffffff;padding:12px 14px;border-radius:14px;box-shadow:0 10px 28px rgba(0,0,0,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;border:2px solid #fca5a5;font-size:13.5px;font-weight:900;";
+      const txt = document.createElement("div");
+      txt.style.cssText = "flex:1;line-height:1.45;";
+      txt.textContent = message;
+
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;align-items:center;gap:6px;flex-shrink:0;";
+      const openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.textContent = "عرض الطلبات";
+      openBtn.style.cssText = "background:#ffffff;color:#111827;border:none;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:900;cursor:pointer;";
+      openBtn.onclick = () => {
+        if (secKey && secKey !== activeSection) switchSection(secKey);
+        openOrdersModal();
+        box.remove();
+      };
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.textContent = "✕";
+      closeBtn.style.cssText = "background:rgba(255,255,255,0.2);color:#fff;border:none;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:900;cursor:pointer;";
+      closeBtn.onclick = () => box.remove();
+      actions.append(openBtn, closeBtn);
+      box.append(txt, actions);
+      wrap.appendChild(box);
+      setTimeout(() => { try { box.remove(); } catch (_) {} }, 14000);
+
+      try {
+        if ("Notification" in window && Notification.permission === "granted") {
+          new Notification(isAccept ? "Frozen Smile — موافقة مندوب" : "Frozen Smile — رفض مندوب", {
+            body: message,
+            icon: "./cashier-icon-192.png",
+            tag: "cashier-drv-resp-" + Date.now()
+          });
+        }
+      } catch (_) {}
+    }
+
+    function requestCashierNotificationPermissionOnce() {
+      try {
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission().catch(() => {});
+        }
+      } catch (_) {}
+    }
+
+    async function pollDriverResponsesOnce() {
+      if (!config.pin || driverPollBusy) return;
+      if (document.visibilityState === "hidden") return;
+      driverPollBusy = true;
+      try {
+        if (!Array.isArray(cachedDriversList) || cachedDriversList.length === 0) {
+          await fetchDriversList(true).catch(() => {});
+        }
+        const [retRes, whRes] = await Promise.all([
+          callApi({ action: "get_orders", section: "retail" }).catch(() => null),
+          callApi({ action: "get_orders", section: "wholesale" }).catch(() => null)
+        ]);
+        const prevMap = loadSeenDriverResponses();
+        const isFirstSeed = !driverPollSeeded && prevMap === null;
+        const nextMap = prevMap ? { ...prevMap } : {};
+        const alerts = [];
+
+        const inspect = (res, secKey, secLabel) => {
+          if (!res || res.ok !== true || !Array.isArray(res.orders)) return;
+          if (secKey === activeSection && !document.getElementById("ordersOverlay").classList.contains("hidden")) {
+            cachedOrdersList = res.orders;
+            renderOrdersList();
+          }
+          res.orders.forEach((ord) => {
+            const ref = String(ord.orderRef || "").trim();
+            if (!ref) return;
+            const key = secKey + ":" + ref;
+            const resp = String(ord.driverResponse || "").trim();
+            const prev = String(nextMap[key] || "").trim();
+            if (resp !== prev) {
+              nextMap[key] = resp;
+              if (!isFirstSeed && ord.status !== "تم التسليم" && ord.status !== "ملغي" && ord.status !== "تعذر التسليم") {
+                if (resp.startsWith("مقبول")) {
+                  const drvName = resolveDriverNameByPhone(ord.driverPhone) || "المندوب";
+                  alerts.push({
+                    isAccept: true,
+                    secKey,
+                    msg: resp.includes("من ") ? `✅ ${resp} — الأوردر #${ref} (${secLabel}) يرجى تجهيزه` : `✅ وافق ${drvName} على استلام الأوردر #${ref} (${secLabel}) يرجى تجهيزه`
+                  });
+                } else if (resp.startsWith("مرفوض")) {
+                  alerts.push({
+                    isAccept: false,
+                    secKey,
+                    msg: `❌ ${resp} — الأوردر #${ref} (${secLabel}) يرجى اختيار مندوب آخر`
+                  });
+                }
+              }
+            }
+          });
+        };
+
+        inspect(retRes, "retail", "قطاعي");
+        inspect(whRes, "wholesale", "جملة");
+        driverPollSeeded = true;
+        saveSeenDriverResponses(nextMap);
+
+        if (alerts.length > 0) {
+          playCashierDriverAlertSound(alerts.some((a) => a.isAccept));
+          alerts.forEach((a) => showDriverResponseBanner(a.msg, a.isAccept, a.secKey));
+        }
+      } finally {
+        driverPollBusy = false;
+      }
+    }
+
+    function startDriverResponsePolling() {
+      if (driverPollTimer) clearInterval(driverPollTimer);
+      if (!config.pin) return;
+      pollDriverResponsesOnce();
+      driverPollTimer = setInterval(pollDriverResponsesOnce, 25000);
+    }
+
+    document.addEventListener("click", requestCashierNotificationPermissionOnce, { once: true, passive: true });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && config.pin) pollDriverResponsesOnce();
+    });
+    window.addEventListener("focus", () => {
+      if (config.pin) pollDriverResponsesOnce();
+    });
 
     async function forceRefreshAppCache() {
       try {
@@ -5111,7 +5503,231 @@ ${ord.itemsSummary}` : ""
           const keys = await caches.keys();
           await Promise.all(keys.map((k) => caches.delete(k)));
         }
-        if ("serviceWorker" in navigator) {
+    
+    // ===== Cashier Background FCM Push Notifications =====
+    const CASHIER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBcmKnSWZzGg4G4FQITOvCK__aIO1k4l3o",
+      authDomain: "smiley-delivery.firebaseapp.com",
+      databaseURL: "https://smiley-delivery-default-rtdb.firebaseio.com",
+      projectId: "smiley-delivery",
+      storageBucket: "smiley-delivery.firebasestorage.app",
+      messagingSenderId: "17514692149",
+      appId: "1:17514692149:web:d0f5f5e97ca32347dabb7c"
+    };
+    const CASHIER_FCM_VAPID = "BNn846gjTBmc6UtZKuFtBnsIfcX19e0JMYGzX_0nxaAFYF4gZPPpl3g4CwfFzfip8Bbypoxo4ABLLp8ObTcbTIo";
+
+    function loadScriptOnce(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
+        const s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error("failed_load_" + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function enableCashierPushNotifications(showFeedback) {
+      if (!config.pin) {
+        if (showFeedback) showToast("سجّل دخول الكاشير أولاً.", "err");
+        return;
+      }
+      if (!("Notification" in window) || !("serviceWorker" in navigator)) {
+        if (showFeedback) showToast("المتصفح لا يدعم إشعارات الخلفية.", "err");
+        return;
+      }
+      try {
+        let perm = Notification.permission;
+        if (perm === "default") perm = await Notification.requestPermission();
+        if (perm !== "granted") {
+          if (showFeedback) showToast("يرجى السماح بالإشعارات من إعدادات المتصفح.", "err");
+          return;
+        }
+        await loadScriptOnce("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js");
+        await loadScriptOnce("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
+        if (!window.firebase) throw new Error("firebase_missing");
+        if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(CASHIER_FIREBASE_CONFIG);
+        const reg = await navigator.serviceWorker.register("./cashier-sw.js?v=4", { scope: "./" });
+        await navigator.serviceWorker.ready;
+        const messaging = firebase.messaging();
+        const token = await messaging.getToken({ vapidKey: CASHIER_FCM_VAPID, serviceWorkerRegistration: reg });
+        if (!token) throw new Error("empty_token");
+        const res = await callApi({ action: "save_cashier_fcm_token", token });
+        if (res && res.ok) {
+          if (showFeedback) showToast("✅ تم تفعيل إشعارات الموبايل حتى والتطبيق مقفول!", "ok");
+        } else if (showFeedback) {
+          showToast("تعذر حفظ توكن الإشعارات في السكربت.", "err");
+        }
+      } catch (err) {
+        if (showFeedback) showToast("تعذر تفعيل الإشعارات: " + (err.message || err), "err");
+      }
+    }
+
+    // Silently refresh token if already granted
+    if (config.pin && "Notification" in window && Notification.permission === "granted") {
+      setTimeout(() => enableCashierPushNotifications(false), 3000);
+    }
+
+
+    // ===== Future Tools (Low Stock, Backup, Staff PIN, Daily Summary) =====
+    let currentUserRole = "admin";
+
+    function applyUserRoleUI(role) {
+      currentUserRole = role === "staff" ? "staff" : "admin";
+      document.querySelectorAll(".admin-only-item").forEach((el) => {
+        el.style.display = currentUserRole === "staff" ? "none" : "";
+      });
+      if (currentUserRole === "staff") {
+        document.querySelectorAll(".home-tile").forEach((tile) => {
+          const t = tile.textContent || "";
+          if (t.includes("محاسب") || t.includes("الحسابات") || t.includes("مشتريات") || t.includes("توريد")) {
+            tile.style.display = "none";
+          }
+        });
+      }
+    }
+
+    async function checkCashierRole() {
+      if (!config.pin) return;
+      try {
+        const res = await callApi({ action: "get_role" });
+        if (res && res.ok) applyUserRoleUI(res.role);
+      } catch (_) {}
+    }
+
+    async function openLowStockModal() {
+      const ov = document.getElementById("lowStockOverlay");
+      const body = document.getElementById("lowStockBody");
+      ov.classList.remove("hidden");
+      body.innerHTML = "جاري فحص المخزن...";
+      try {
+        const res = await callApi({ action: "get_low_stock", section: activeSection, threshold: 3 });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر التحميل");
+        const low = Array.isArray(res.low) ? res.low : [];
+        const out = Array.isArray(res.out) ? res.out : [];
+        let h = `<div style="margin-bottom:8px;padding:7px 10px;border-radius:10px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;">قريبة من النفاد (≤ 3): <b>${low.length}</b> • نفدت (0): <b>${out.length}</b></div>`;
+        if (low.length === 0 && out.length === 0) {
+          h += '<div style="text-align:center;padding:16px;color:#065f46;">✅ كل الأصناف رصيدها ممتاز!</div>';
+        } else {
+          if (low.length > 0) {
+            h += '<div style="font-weight:900;margin:8px 0 4px;color:#b45309;">أصناف قريبة من النفاد:</div>';
+            low.forEach((p) => {
+              h += `<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-bottom:1px solid #f1f5f9;"><span>${p.name}</span><span style="background:#ffedd5;color:#9a3412;padding:2px 8px;border-radius:8px;font-weight:900;">${p.stock}</span></div>`;
+            });
+          }
+          if (out.length > 0) {
+            h += '<div style="font-weight:900;margin:10px 0 4px;color:#b91c1c;">أصناف نفدت من المخزن:</div>';
+            out.slice(0, 40).forEach((p) => {
+              h += `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-bottom:1px solid #f1f5f9;color:#64748b;"><span>${p.name}</span><span style="background:#fee2e2;color:#991b1b;padding:2px 8px;border-radius:8px;font-weight:900;">0</span></div>`;
+            });
+            if (out.length > 40) h += `<div style="padding:6px;text-align:center;color:#64748b;">+ ${out.length - 40} صنف آخر</div>`;
+          }
+        }
+        body.innerHTML = h;
+      } catch (err) {
+        body.innerHTML = `<div style="color:#b91c1c;">خطأ: ${err.message}</div>`;
+      }
+    }
+
+    function openBackupToolsModal() {
+      document.getElementById("backupToolsResult").textContent = "";
+      document.getElementById("backupToolsOverlay").classList.remove("hidden");
+    }
+
+    async function runBackupNow() {
+      const btn = document.getElementById("runBackupNowBtn");
+      const out = document.getElementById("backupToolsResult");
+      btn.disabled = true;
+      btn.textContent = "جاري أخذ النسخة...";
+      try {
+        const res = await callApi({ action: "run_backup_now" });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "فشل النسخ");
+        out.innerHTML = `✅ تمت النسخة الاحتياطية بنجاح (${res.timestamp}) — <a href="${res.folderUrl}" target="_blank" style="color:#0369a1;text-decoration:underline;">فتح فولدر النسخ على Drive</a>`;
+        showToast("✅ تم حفظ نسخة احتياطية من الشيتين على Drive", "ok");
+      } catch (err) {
+        out.textContent = "❌ " + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 أخذ نسخة احتياطية الآن";
+      }
+    }
+
+    async function setupWeeklyBackupTrigger() {
+      const out = document.getElementById("backupToolsResult");
+      try {
+        const res = await callApi({ action: "setup_weekly_backup" });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "فشل التفعيل");
+        out.textContent = "✅ " + res.message;
+        showToast("✅ تم تفعيل النسخ الاحتياطي الأسبوعي", "ok");
+      } catch (err) {
+        out.textContent = "❌ " + err.message;
+      }
+    }
+
+    function openStaffPinModal() {
+      document.getElementById("staffPinInput").value = "";
+      document.getElementById("staffPinOverlay").classList.remove("hidden");
+    }
+
+    async function saveStaffPin() {
+      const staffPin = document.getElementById("staffPinInput").value.trim();
+      try {
+        const res = await callApi({ action: "set_staff_pin", staffPin });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "فشل الحفظ");
+        showToast("✅ " + res.message, "ok");
+        document.getElementById("staffPinOverlay").classList.add("hidden");
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      }
+    }
+
+    async function openDailySummaryModal() {
+      document.getElementById("dailySummaryOverlay").classList.remove("hidden");
+      try {
+        const st = await callApi({ action: "get_telegram_status" });
+        if (st && st.ok && st.chatId) document.getElementById("tgChatIdInput").value = st.chatId;
+      } catch (_) {}
+    }
+
+    async function saveTelegramConfig() {
+      const botToken = document.getElementById("tgBotTokenInput").value.trim();
+      const chatId = document.getElementById("tgChatIdInput").value.trim();
+      try {
+        const res = await callApi({ action: "save_telegram_config", botToken, chatId });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "فشل الحفظ");
+        showToast(res.configured ? "✅ تم ربط تيليجرام بنجاح" : "تم مسح إعدادات تيليجرام", "ok");
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      }
+    }
+
+    async function sendDailySummaryNow() {
+      try {
+        const res = await callApi({ action: "send_daily_summary_now" });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "فشل الإرسال");
+        const pre = document.getElementById("dailySummaryPreview");
+        pre.style.display = "block";
+        pre.textContent = res.summary || "";
+        showToast("✅ تم إرسال ملخص نهاية اليوم", "ok");
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      }
+    }
+
+    async function setupDailySummaryTrigger() {
+      try {
+        const res = await callApi({ action: "setup_daily_summary_trigger" });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "فشل التفعيل");
+        showToast("✅ " + res.message, "ok");
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      }
+    }
+
+    if (config.pin) setTimeout(checkCashierRole, 1200);
+
+    if ("serviceWorker" in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
           await Promise.all(regs.map((r) => r.unregister()));
         }
@@ -5120,7 +5736,7 @@ ${ord.itemsSummary}` : ""
     }
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./cashier-sw.js?v=3", { scope: "./" })
+      navigator.serviceWorker.register("./cashier-sw.js?v=4", { scope: "./" })
         .then((reg) => { try { reg.update(); } catch (_) {} })
         .catch(() => {});
     }
