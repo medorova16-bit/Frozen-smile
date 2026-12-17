@@ -1478,6 +1478,10 @@
         <span class="drawer-item-right"><span class="drawer-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span><span>تحديث الأصناف من الشيت</span></span>
         <span>‹</span>
       </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); openBarcodeManageModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">📷</span><span>إدارة ونسخ الباركود</span></span>
+        <span>‹</span>
+      </button>
       <button type="button" class="drawer-item" onclick="closeDrawer(); openLowStockModal();">
         <span class="drawer-item-right"><span class="drawer-icon">⚠️</span><span>نواقص المخزن (≤ 3)</span></span>
         <span>‹</span>
@@ -1903,7 +1907,8 @@
   <section id="listView" class="container hidden">
     <div id="warehouseToolbar" class="sub-toolbar">
       <div style="display:flex;gap:8px;">
-        <input id="searchInput" class="search-input" type="text" placeholder="ادخل اسم المنتج..." oninput="renderList()" />
+        <input id="searchInput" class="search-input" type="text" placeholder="ادخل اسم المنتج أو الباركود..." oninput="renderList()" />
+        <button type="button" class="secondary-btn" title="مسح باركود بالكاميرا" style="white-space:nowrap;padding:0 12px;font-size:17px;" onclick="openBarcodeScanner('warehouse')">📷</button>
         <button type="button" id="warehouseAddBtn" class="secondary-btn hidden" style="white-space:nowrap;background:var(--primary);color:#fff;border-color:var(--primary);" onclick="openAddProductModal()">➕ صنف</button>
       </div>
       <div id="catsBar" class="cats-bar"></div>
@@ -1914,6 +1919,7 @@
       <div class="pos-add-wrap">
         <div class="pos-add-box">
           <input id="posSearchInput" class="pos-add-input" type="text" placeholder="ادخل اسم منتج بالفاتورة" onfocus="document.body.classList.add('pos-searching');renderPosSuggestions();" onblur="setTimeout(()=>{document.body.classList.remove('pos-searching');document.getElementById('posSuggestList')?.classList.add('hidden');},220)" oninput="renderPosSuggestions()" onkeydown="if(event.key==='Enter'){event.preventDefault();addFirstPosMatch();}" />
+          <button type="button" title="مسح باركود بالكاميرا" style="background:#0f766e;color:#fff;border:none;border-radius:10px;padding:0 11px;font-size:17px;cursor:pointer;flex-shrink:0;" onclick="openBarcodeScanner('pos')">📷</button>
           <button type="button" class="pos-add-btn" onclick="addFirstPosMatch()">اضف</button>
         </div>
         <div id="posSuggestList" class="pos-suggest-list hidden"></div>
@@ -2804,6 +2810,12 @@
     }
 
     function addFirstPosMatch() {
+      const bcInp = document.getElementById("posSearchInput");
+      const rawCode = bcInp ? String(bcInp.value || "").trim() : "";
+      if (/^[0-9A-Za-z\-]{6,32}$/.test(rawCode) && !/[\u0600-\u06FF]/.test(rawCode)) {
+        const handled = handleScannedBarcodeValue(rawCode, "pos");
+        if (handled) { bcInp.value = ""; return; }
+      }
       const input = document.getElementById("posSearchInput");
       const raw = (input?.value || "").trim();
       const nq = normArSearch(raw);
@@ -2955,6 +2967,20 @@
         };
         nameEl.appendChild(availBtn);
 
+        const existingBc = findBarcodeForProductName(p.name);
+        const bcBtn = document.createElement("button");
+        bcBtn.type = "button";
+        bcBtn.title = existingBc ? ("الباركود المحفوظ: " + existingBc) : "تصوير وحفظ باركود هذا الصنف";
+        bcBtn.style.cssText = existingBc
+          ? "border:1px solid #99f6e4;background:#ccfbf1;color:#115e59;border-radius:8px;padding:2px 6px;font-size:11px;font-weight:900;margin-right:4px;cursor:pointer;"
+          : "border:1px solid #cbd5e1;background:#f8fafc;color:#475569;border-radius:8px;padding:2px 6px;font-size:11px;font-weight:800;margin-right:4px;cursor:pointer;";
+        bcBtn.textContent = existingBc ? "📷 ✓" : "📷";
+        bcBtn.onclick = (e) => {
+          e.stopPropagation();
+          openBarcodeScannerForProduct(p);
+        };
+        nameEl.appendChild(bcBtn);
+
         const qtyEl = document.createElement("div");
         qtyEl.className = "wh-qty" + (Number(p.stock || 0) <= 0 ? " zero" : "");
         qtyEl.textContent = Number(p.stock || 0);
@@ -2998,13 +3024,17 @@
         <button type="button" class="avail-btn ${fresh.available ? "on" : "off"}" onclick="toggleDetailAvail(this)">
           ${fresh.available ? "✅ متاح" : "❌ غير متاح"}
         </button>
+        <button type="button" class="avail-btn" style="background:#ccfbf1;color:#115e59;border:1px solid #99f6e4;" onclick="openBarcodeScannerForProduct(detailProduct)">
+          ${findBarcodeForProductName(fresh.name) ? "📷 تعديل الباركود" : "📷 ربط باركود"}
+        </button>
       `;
 
       const extra = document.getElementById("pdExtraInfo");
       if (activeSection === "wholesale" && Number(fresh.cartonPrice || 0) > 0) {
         extra.textContent = `سعر القطعة: ${fresh.price} ج • سعر الكرتونة: ${fresh.cartonPrice} ج (${fresh.cartonQty || 1} ق)`;
       } else {
-        extra.textContent = `كود الصنف: ${fresh.id}`;
+        const savedBc = findBarcodeForProductName(fresh.name);
+        extra.textContent = savedBc ? `كود الصنف: ${fresh.id} • 🏷️ الباركود: ${savedBc}` : `كود الصنف: ${fresh.id}`;
       }
     }
 
@@ -5019,6 +5049,50 @@ ${ord.itemsSummary}` : ""
   </div>
 </div>
 
+
+<div id="barcodeScannerOverlay" class="overlay hidden" style="z-index:145;" onclick="if(event.target===this) closeBarcodeScanner()">
+  <div class="modal-card" style="max-width:400px;text-align:center;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#0f172a;">📷 مسح باركود المنتج</h3>
+      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="closeBarcodeScanner()">✕</button>
+    </div>
+    <div style="position:relative;width:100%;aspect-ratio:4/3;background:#0f172a;border-radius:12px;overflow:hidden;margin-bottom:10px;">
+      <video id="barcodeVideo" playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+      <div style="position:absolute;inset:22% 10%;border:2px solid #22c55e;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,0.32);pointer-events:none;"></div>
+    </div>
+    <div id="barcodeScanStatus" style="font-size:12.5px;font-weight:800;color:#475569;margin-bottom:10px;">وجّه الكاميرا نحو الباركود...</div>
+    <div style="display:flex;gap:8px;">
+      <input id="barcodeManualInput" type="text" placeholder="أو اكتب الرقم يدوياً..." style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;direction:ltr;text-align:center;" onkeydown="if(event.key==='Enter'){submitManualBarcode();}" />
+      <button type="button" class="btn btn-primary" onclick="submitManualBarcode()">بحث</button>
+    </div>
+  </div>
+</div>
+
+<div id="barcodeLinkOverlay" class="overlay hidden" style="z-index:148;" onclick="if(event.target===this) closeBarcodeLinkModal()">
+  <div class="modal-card" style="max-width:400px;max-height:80vh;display:flex;flex-direction:column;">
+    <h3 style="margin:0 0 4px;font-size:16px;font-weight:900;color:#0f172a;">🔗 ربط باركود جديد بصنف</h3>
+    <div id="barcodeLinkCodeLabel" style="font-size:13px;font-weight:900;color:#0f766e;margin-bottom:8px;direction:ltr;text-align:center;"></div>
+    <input id="barcodeLinkSearch" type="text" placeholder="ابحث باسم الصنف لربطه مرة واحدة..." oninput="renderBarcodeLinkList()" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;margin-bottom:8px;" />
+    <div id="barcodeLinkList" style="overflow-y:auto;flex:1;max-height:46vh;border-top:1px solid #e2e8f0;"></div>
+    <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="closeBarcodeLinkModal()">إلغاء</button>
+  </div>
+</div>
+
+<div id="barcodeManageOverlay" class="overlay hidden" style="z-index:148;" onclick="if(event.target===this) document.getElementById('barcodeManageOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:400px;max-height:82vh;display:flex;flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#0f172a;">📷 إدارة ونسخ الباركود</h3>
+      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('barcodeManageOverlay').classList.add('hidden')">✕</button>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">الباركود يُحفظ على هذا الجهاز بدون أي تعديل في الاسكربت. يمكنك تصديره كنسخة احتياطية لنقله لموبايل آخر.</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button type="button" class="btn btn-primary" style="flex:1;font-size:12px;" onclick="exportBarcodeMap()">📤 نسخ/تصدير</button>
+      <button type="button" class="btn btn-outline" style="flex:1;font-size:12px;" onclick="importBarcodeMap()">📥 استيراد</button>
+    </div>
+    <div id="barcodeManageList" style="overflow-y:auto;flex:1;font-size:12.5px;border-top:1px solid #e2e8f0;"></div>
+  </div>
+</div>
+
 </body></html>`;
       const win = window.open("", "_blank", "width=440,height=640");
       if (win) { win.document.write(html); win.document.close(); }
@@ -5726,6 +5800,287 @@ ${ord.itemsSummary}` : ""
     }
 
     if (config.pin) setTimeout(checkCashierRole, 1200);
+
+
+    // ===== Zero-Script Barcode Scanner (Camera + USB/Bluetooth Gun) =====
+    const BARCODE_MAP_KEY = "frozen_smile_barcode_map";
+    let bcStream = null;
+    let bcScanRaf = null;
+    let bcDetector = null;
+    let bcTargetMode = "pos";
+    let bcPendingCode = "";
+    let bcBindProduct = null;
+    let bcLastHitTime = 0;
+
+    function loadBarcodeMap() {
+      try {
+        const raw = localStorage.getItem(BARCODE_MAP_KEY);
+        const obj = raw ? JSON.parse(raw) : {};
+        return (obj && typeof obj === "object") ? obj : {};
+      } catch (_) { return {}; }
+    }
+
+    function saveBarcodeMap(map) {
+      try { localStorage.setItem(BARCODE_MAP_KEY, JSON.stringify(map || {})); } catch (_) {}
+    }
+
+    function playBarcodeBeep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(1046.5, ctx.currentTime);
+        gain.gain.setValueAtTime(0.001, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.16);
+        setTimeout(() => { try { ctx.close(); } catch (_) {} }, 350);
+      } catch (_) {}
+    }
+
+    function normalizeBcName(n) {
+      return String(n || "").replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/[ىی]/g, "ي").replace(/ک/g, "ك").replace(/\s+/g, " ").trim().toLowerCase();
+    }
+
+    function findBarcodeForProductName(prodName) {
+      const target = normalizeBcName(prodName);
+      if (!target) return "";
+      const map = loadBarcodeMap();
+      for (const code of Object.keys(map)) {
+        if (normalizeBcName(map[code]) === target) return code;
+      }
+      return "";
+    }
+
+    function openBarcodeScannerForProduct(prod) {
+      if (!prod) return;
+      bcBindProduct = prod;
+      openBarcodeScanner("bind");
+      const st = document.getElementById("barcodeScanStatus");
+      if (st) st.textContent = `وجّه الكاميرا نحو باركود: ${prod.name}`;
+    }
+
+    function findProductByBarcodeName(prodName) {
+      const target = normalizeBcName(prodName);
+      if (!target) return null;
+      const list = getProducts();
+      return list.find((p) => normalizeBcName(p.name) === target) || null;
+    }
+
+    function handleScannedBarcodeValue(code, targetMode) {
+      const clean = String(code || "").trim();
+      if (!clean) return false;
+      const map = loadBarcodeMap();
+      if (targetMode === "bind" && bcBindProduct) {
+        const targetProd = bcBindProduct;
+        const targetNorm = normalizeBcName(targetProd.name);
+        Object.keys(map).forEach((k) => {
+          if (normalizeBcName(map[k]) === targetNorm) delete map[k];
+        });
+        map[clean] = targetProd.name;
+        saveBarcodeMap(map);
+        bcBindProduct = null;
+        playBarcodeBeep();
+        closeBarcodeScanner();
+        if (activeView === "product_detail") renderProductDetailView();
+        renderList();
+        showToast(`✅ تم حفظ الباركود (${clean}) لصنف «${targetProd.name}»`, "ok");
+        return true;
+      }
+      const linkedName = map[clean];
+      playBarcodeBeep();
+      if (linkedName) {
+        const prod = findProductByBarcodeName(linkedName);
+        if (prod) {
+          closeBarcodeScanner();
+          if (targetMode === "warehouse") {
+            const sInp = document.getElementById("searchInput");
+            if (sInp) { sInp.value = prod.name; renderList(); }
+            showToast(`✅ ${prod.name} (الرصيد: ${Number(prod.stock || 0)})`, "ok");
+          } else {
+            changeQty(prod.id, 1);
+            showToast(`✅ تمت إضافة +1: ${prod.name}`, "ok");
+          }
+          return true;
+        }
+      }
+      // New / unlinked barcode -> open link modal
+      closeBarcodeScanner();
+      openBarcodeLinkModal(clean, targetMode);
+      return true;
+    }
+
+    async function openBarcodeScanner(targetMode) {
+      bcTargetMode = (targetMode === "warehouse" || targetMode === "bind") ? targetMode : "pos";
+      document.getElementById("barcodeManualInput").value = "";
+      document.getElementById("barcodeScanStatus").textContent = "جاري تشغيل الكاميرا...";
+      document.getElementById("barcodeScannerOverlay").classList.remove("hidden");
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById("barcodeScanStatus").textContent = "الكاميرا غير مدعومة هنا — اكتب الرقم أو استخدم قارئ USB/Bluetooth.";
+        return;
+      }
+      try {
+        bcStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+        const video = document.getElementById("barcodeVideo");
+        video.srcObject = bcStream;
+        await video.play();
+
+        if ("BarcodeDetector" in window) {
+          try {
+            bcDetector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "upc_a", "upc_e", "code_128", "code_39", "qr_code"] });
+          } catch (_) {
+            bcDetector = new BarcodeDetector();
+          }
+          document.getElementById("barcodeScanStatus").textContent = "وجّه الكاميرا نحو الباركود...";
+          const scanLoop = async () => {
+            if (!bcStream) return;
+            try {
+              const now = Date.now();
+              if (now - bcLastHitTime > 900 && video.readyState >= 2) {
+                const codes = await bcDetector.detect(video);
+                if (codes && codes.length > 0 && codes[0].rawValue) {
+                  bcLastHitTime = now;
+                  handleScannedBarcodeValue(codes[0].rawValue, bcTargetMode);
+                  return;
+                }
+              }
+            } catch (_) {}
+            bcScanRaf = requestAnimationFrame(scanLoop);
+          };
+          bcScanRaf = requestAnimationFrame(scanLoop);
+        } else {
+          document.getElementById("barcodeScanStatus").textContent = "هذا المتصفح لا يدعم القراءة التلقائية بالكاميرا — استخدم Chrome على أندرويد أو اكتب الرقم/قارئ USB.";
+        }
+      } catch (err) {
+        document.getElementById("barcodeScanStatus").textContent = "تعذر فتح الكاميرا — اسمح بصلاحية الكاميرا أو اكتب الرقم يدوياً.";
+      }
+    }
+
+    function closeBarcodeScanner() {
+      if (bcScanRaf) { cancelAnimationFrame(bcScanRaf); bcScanRaf = null; }
+      if (bcStream) {
+        try { bcStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+        bcStream = null;
+      }
+      const video = document.getElementById("barcodeVideo");
+      if (video) video.srcObject = null;
+      document.getElementById("barcodeScannerOverlay").classList.add("hidden");
+      if (bcTargetMode !== "bind") bcBindProduct = null;
+    }
+
+    function submitManualBarcode() {
+      const val = document.getElementById("barcodeManualInput").value.trim();
+      if (!val) { showToast("أدخل رقم الباركود أولاً", "err"); return; }
+      handleScannedBarcodeValue(val, bcTargetMode);
+    }
+
+    function openBarcodeLinkModal(code, targetMode) {
+      bcPendingCode = code;
+      bcTargetMode = targetMode || "pos";
+      document.getElementById("barcodeLinkCodeLabel").textContent = `Barcode: ${code}`;
+      document.getElementById("barcodeLinkSearch").value = "";
+      renderBarcodeLinkList();
+      document.getElementById("barcodeLinkOverlay").classList.remove("hidden");
+      setTimeout(() => document.getElementById("barcodeLinkSearch").focus(), 80);
+    }
+
+    function closeBarcodeLinkModal() {
+      bcPendingCode = "";
+      document.getElementById("barcodeLinkOverlay").classList.add("hidden");
+    }
+
+    function renderBarcodeLinkList() {
+      const q = normalizeBcName(document.getElementById("barcodeLinkSearch").value);
+      const wrap = document.getElementById("barcodeLinkList");
+      const prods = getProducts().filter((p) => !q || normalizeBcName(p.name).includes(q)).slice(0, 60);
+      wrap.innerHTML = "";
+      if (prods.length === 0) {
+        wrap.innerHTML = '<div style="padding:14px;text-align:center;color:#64748b;font-weight:700;">لا توجد أصناف مطابقة</div>';
+        return;
+      }
+      prods.forEach((p) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.style.cssText = "width:100%;text-align:right;background:#fff;border:none;border-bottom:1px solid #f1f5f9;padding:10px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:13px;color:#0f172a;";
+        row.innerHTML = `<span>${p.name}</span><span style="color:#0f766e;font-size:12px;">${Number(p.price || 0)} ج</span>`;
+        row.onclick = () => {
+          const map = loadBarcodeMap();
+          map[bcPendingCode] = p.name;
+          saveBarcodeMap(map);
+          const modeNow = bcTargetMode;
+          closeBarcodeLinkModal();
+          if (modeNow === "warehouse") {
+            const sInp = document.getElementById("searchInput");
+            if (sInp) { sInp.value = p.name; renderList(); }
+          } else {
+            changeQty(p.id, 1);
+          }
+          showToast(`✅ تم ربط الباركود بصنف «${p.name}» وإضافته`, "ok");
+        };
+        wrap.appendChild(row);
+      });
+    }
+
+    function openBarcodeManageModal() {
+      const map = loadBarcodeMap();
+      const keys = Object.keys(map);
+      const list = document.getElementById("barcodeManageList");
+      if (keys.length === 0) {
+        list.innerHTML = '<div style="padding:16px;text-align:center;color:#64748b;font-weight:700;">لا توجد باركودات محفوظة بعد — اضغط 📷 في شاشة البيع لربط أول منتج.</div>';
+      } else {
+        list.innerHTML = "";
+        keys.forEach((code) => {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid #f1f5f9;gap:8px;";
+          const txt = document.createElement("div");
+          txt.innerHTML = `<div style="font-weight:900;color:#0f172a;">${map[code]}</div><div style="font-size:11.5px;color:#0f766e;direction:ltr;text-align:right;">${code}</div>`;
+          const del = document.createElement("button");
+          del.type = "button";
+          del.textContent = "حذف";
+          del.style.cssText = "background:#fee2e2;color:#991b1b;border:none;border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:900;cursor:pointer;";
+          del.onclick = () => {
+            const m = loadBarcodeMap();
+            delete m[code];
+            saveBarcodeMap(m);
+            openBarcodeManageModal();
+          };
+          row.append(txt, del);
+          list.appendChild(row);
+        });
+      }
+      document.getElementById("barcodeManageOverlay").classList.remove("hidden");
+    }
+
+    function exportBarcodeMap() {
+      const json = JSON.stringify(loadBarcodeMap());
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(json).then(() => showToast("✅ تم نسخ جميع الباركودات للحافظة — احفظها في ملاحظة!", "ok")).catch(() => prompt("انسخ الكود التالي:", json));
+      } else {
+        prompt("انسخ الكود التالي:", json);
+      }
+    }
+
+    function importBarcodeMap() {
+      const raw = prompt("الصق نسخة الباركودات الاحتياطية (JSON):");
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") throw new Error("invalid");
+        const merged = { ...loadBarcodeMap(), ...parsed };
+        saveBarcodeMap(merged);
+        openBarcodeManageModal();
+        showToast("✅ تم استيراد الباركودات بنجاح", "ok");
+      } catch (_) {
+        showToast("النص غير صالح للاستيراد", "err");
+      }
+    }
 
     if ("serviceWorker" in navigator) {
           const regs = await navigator.serviceWorker.getRegistrations();
