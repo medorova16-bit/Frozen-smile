@@ -5841,6 +5841,11 @@ ${ord.itemsSummary}` : ""
     async function openDailySummaryModal() {
       document.getElementById("dailySummaryOverlay").classList.remove("hidden");
       try {
+        const saved = JSON.parse(localStorage.getItem("frozen_smile_tg_cfg_v1") || "{}");
+        if (saved.botToken) document.getElementById("tgBotTokenInput").value = saved.botToken;
+        if (saved.chatId) document.getElementById("tgChatIdInput").value = saved.chatId;
+      } catch (_) {}
+      try {
         const st = await callApi({ action: "get_telegram_status" });
         if (st && st.ok && st.chatId) document.getElementById("tgChatIdInput").value = st.chatId;
       } catch (_) {}
@@ -5852,7 +5857,11 @@ ${ord.itemsSummary}` : ""
       try {
         const res = await callApi({ action: "save_telegram_config", botToken, chatId });
         if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "فشل الحفظ");
-        showToast(res.configured ? "✅ تم ربط تيليجرام بنجاح" : "تم مسح إعدادات تيليجرام", "ok");
+        try {
+          if (botToken || chatId) localStorage.setItem("frozen_smile_tg_cfg_v1", JSON.stringify({ botToken, chatId }));
+          else localStorage.removeItem("frozen_smile_tg_cfg_v1");
+        } catch (_) {}
+        showToast(res.configured ? "✅ تم ربط وحفظ إعدادات تيليجرام بنجاح" : "تم مسح إعدادات تيليجرام", "ok");
       } catch (err) {
         showToast("خطأ: " + err.message, "err");
       }
