@@ -742,6 +742,12 @@
     }
 
     /* ===== Modals & Overlays ===== */
+    html.overlay-open,
+    body.overlay-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+
     .overlay {
       position: fixed;
       inset: 0;
@@ -752,6 +758,16 @@
       align-items: center;
       justify-content: center;
       padding: 14px;
+      overscroll-behavior: contain;
+      touch-action: none;
+    }
+    .overlay > * {
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+    .overlay > * * {
+      overscroll-behavior: contain;
     }
 
     .setup-card {
@@ -4451,12 +4467,46 @@
         printBtn.onclick = () => printOrderInvoice(ord);
         actWrap.appendChild(printBtn);
 
+        if (ord.customerPhone) {
+          const waInvBtn = document.createElement("button");
+          waInvBtn.type = "button";
+          waInvBtn.className = "secondary-btn";
+          waInvBtn.style.cssText = "padding:4px 9px;font-size:11px;background:#dcfce7;color:#166534;border-color:#86efac;";
+          waInvBtn.textContent = "🧾 فاتورة واتساب";
+          waInvBtn.onclick = () => sendOrderInvoiceWhatsApp(ord);
+          actWrap.appendChild(waInvBtn);
+        }
+
         foot.append(totEl, actWrap);
         card.appendChild(foot);
         body.appendChild(card);
       });
     }
 
+
+    function sendOrderInvoiceWhatsApp(ord) {
+      const clean = String(ord.customerPhone || "").replace(/[^0-9]/g, "");
+      if (!clean) return;
+      const c0 = clean.replace(/^0+/, "");
+      const intl = c0.startsWith("20") ? c0 : ("20" + c0);
+      const secLabel = String(ord.section || "").toLowerCase() === "wholesale" ? "جملة" : "قطاعي";
+      const lines = [
+        `🧾 *فاتورة طلب #${ord.orderRef || "-"}*`,
+        `❄️ *FROZEN SMILE* (${secLabel})`,
+        ord.createdAt ? `📅 التاريخ: ${formatOrderDateDisplay(ord.createdAt)}` : "",
+        ord.customerName ? `👤 العميل: ${ord.customerName}` : "",
+        `🚚 النوع: ${ord.orderType || "توصيل"} • الحالة: ${ord.status || "-"}`,
+        ord.address ? `📍 العنوان: ${ord.address}` : "",
+        `━━━━━━━━━━━━━━`,
+        `*الأصناف:*`,
+        String(ord.itemsSummary || "-").trim(),
+        `━━━━━━━━━━━━━━`,
+        `💰 *الإجمالي: ${ord.total || 0} جنيه*`,
+        ord.notes ? `📝 ملاحظات: ${ord.notes}` : "",
+        `شكراً لتعاملك معنا 💙`
+      ].filter(Boolean);
+      window.open(`https://wa.me/${intl}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener,noreferrer");
+    }
 
     function sendOrderWhatsAppToCustomer(ord) {
       const clean = String(ord.customerPhone || "").replace(/[^0-9]/g, "");
@@ -6121,6 +6171,25 @@ ${ord.itemsSummary}` : ""
         .then((reg) => { try { reg.update(); } catch (_) {} })
         .catch(() => {});
     }
+
+    // ===== Universal Background Scroll Lock when any modal overlay is open =====
+    function syncOverlayScrollLock() {
+      try {
+        const overlays = document.querySelectorAll(".overlay");
+        let anyOpen = false;
+        for (let i = 0; i < overlays.length; i++) {
+          if (!overlays[i].classList.contains("hidden")) { anyOpen = true; break; }
+        }
+        document.documentElement.classList.toggle("overlay-open", anyOpen);
+        document.body.classList.toggle("overlay-open", anyOpen);
+      } catch (_) {}
+    }
+    try {
+      const ovObserver = new MutationObserver(syncOverlayScrollLock);
+      document.querySelectorAll(".overlay").forEach((ov) => {
+        ovObserver.observe(ov, { attributes: true, attributeFilter: ["class"] });
+      });
+    } catch (_) {}
 
     (function init() {
       loadOfflineCache();
