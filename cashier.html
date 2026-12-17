@@ -2031,6 +2031,102 @@
     </div>
   </div>
 
+
+<div id="lowStockOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('lowStockOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:420px;max-height:82vh;display:flex;flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#9a3412;">⚠️ نواقص المخزن</h3>
+      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('lowStockOverlay').classList.add('hidden')">✕</button>
+    </div>
+    <div id="lowStockBody" style="overflow-y:auto;flex:1;font-size:13px;font-weight:700;color:#334155;">جاري التحميل...</div>
+  </div>
+</div>
+
+<div id="backupToolsOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('backupToolsOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:380px;">
+    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">💾 النسخ الاحتياطي التلقائي</h3>
+    <p style="margin:0 0 12px;font-size:12.5px;font-weight:700;color:#475569;line-height:1.5;">بياخد نسخة من شيت القطاعي وشيت الجملة داخل فولدر <b>Frozen Smile Backups</b> على Google Drive ويحتفظ بآخر 12 نسخة.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button type="button" id="runBackupNowBtn" class="btn btn-primary" onclick="runBackupNow()">💾 أخذ نسخة احتياطية الآن</button>
+      <button type="button" id="setupWeeklyBackupBtn" class="btn btn-outline" onclick="setupWeeklyBackupTrigger()">⏰ تفعيل النسخ الأسبوعي (الجمعة 3 فجراً)</button>
+      <div id="backupToolsResult" style="font-size:12px;font-weight:800;color:#065f46;line-height:1.5;"></div>
+      <button type="button" class="btn btn-outline" onclick="document.getElementById('backupToolsOverlay').classList.add('hidden')">إغلاق</button>
+    </div>
+  </div>
+</div>
+
+<div id="staffPinOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('staffPinOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:360px;">
+    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">🔐 رمز وصلاحيات الموظف</h3>
+    <p style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;line-height:1.45;">الموظف يقدر يبيع ويدير الطلبات فقط — وممنوع من تعديل الأسعار أو الحذف أو رؤية الأرباح والتقارير.</p>
+    <input id="staffPinInput" type="text" placeholder="أدخل رمز الموظف (4-12 رقم/حرف) أو اتركه فارغاً للإلغاء" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;margin-bottom:10px;" />
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveStaffPin()">حفظ الرمز</button>
+      <button type="button" class="btn btn-outline" style="flex:1;" onclick="document.getElementById('staffPinOverlay').classList.add('hidden')">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div id="dailySummaryOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('dailySummaryOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:400px;">
+    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">📲 ملخص نهاية اليوم</h3>
+    <p style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;line-height:1.45;">يرسل ملخص المبيعات والأرباح والمرتجعات والهالك ونواقص المخزن عبر إشعار الكاشير + تيليجرام (اختياري).</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+      <input id="tgBotTokenInput" type="text" placeholder="Telegram Bot Token (اختياري)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;" />
+      <input id="tgChatIdInput" type="text" placeholder="Telegram Chat ID (اختياري)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;" />
+      <button type="button" class="btn btn-outline" onclick="saveTelegramConfig()">💾 حفظ إعدادات تيليجرام</button>
+      <button type="button" class="btn btn-primary" onclick="sendDailySummaryNow()">📤 إرسال ملخص اليوم الآن</button>
+      <button type="button" class="btn btn-outline" onclick="setupDailySummaryTrigger()">⏰ تفعيل الإرسال التلقائي (11 مساءً)</button>
+      <pre id="dailySummaryPreview" style="display:none;margin:4px 0 0;white-space:pre-wrap;font-family:inherit;font-size:12px;font-weight:700;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;color:#0f172a;"></pre>
+    </div>
+    <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('dailySummaryOverlay').classList.add('hidden')">إغلاق</button>
+  </div>
+</div>
+
+
+<div id="barcodeScannerOverlay" class="overlay hidden" style="z-index:145;" onclick="if(event.target===this) closeBarcodeScanner()">
+  <div class="modal-card" style="max-width:400px;text-align:center;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#0f172a;">📷 مسح باركود المنتج</h3>
+      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="closeBarcodeScanner()">✕</button>
+    </div>
+    <div style="position:relative;width:100%;aspect-ratio:4/3;background:#0f172a;border-radius:12px;overflow:hidden;margin-bottom:10px;">
+      <video id="barcodeVideo" playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
+      <div style="position:absolute;inset:22% 10%;border:2px solid #22c55e;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,0.32);pointer-events:none;"></div>
+    </div>
+    <div id="barcodeScanStatus" style="font-size:12.5px;font-weight:800;color:#475569;margin-bottom:10px;">وجّه الكاميرا نحو الباركود...</div>
+    <div style="display:flex;gap:8px;">
+      <input id="barcodeManualInput" type="text" placeholder="أو اكتب الرقم يدوياً..." style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;direction:ltr;text-align:center;" onkeydown="if(event.key==='Enter'){submitManualBarcode();}" />
+      <button type="button" class="btn btn-primary" onclick="submitManualBarcode()">بحث</button>
+    </div>
+  </div>
+</div>
+
+<div id="barcodeLinkOverlay" class="overlay hidden" style="z-index:148;" onclick="if(event.target===this) closeBarcodeLinkModal()">
+  <div class="modal-card" style="max-width:400px;max-height:80vh;display:flex;flex-direction:column;">
+    <h3 style="margin:0 0 4px;font-size:16px;font-weight:900;color:#0f172a;">🔗 ربط باركود جديد بصنف</h3>
+    <div id="barcodeLinkCodeLabel" style="font-size:13px;font-weight:900;color:#0f766e;margin-bottom:8px;direction:ltr;text-align:center;"></div>
+    <input id="barcodeLinkSearch" type="text" placeholder="ابحث باسم الصنف لربطه مرة واحدة..." oninput="renderBarcodeLinkList()" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;margin-bottom:8px;" />
+    <div id="barcodeLinkList" style="overflow-y:auto;flex:1;max-height:46vh;border-top:1px solid #e2e8f0;"></div>
+    <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="closeBarcodeLinkModal()">إلغاء</button>
+  </div>
+</div>
+
+<div id="barcodeManageOverlay" class="overlay hidden" style="z-index:148;" onclick="if(event.target===this) document.getElementById('barcodeManageOverlay').classList.add('hidden')">
+  <div class="modal-card" style="max-width:400px;max-height:82vh;display:flex;flex-direction:column;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+      <h3 style="margin:0;font-size:16px;font-weight:900;color:#0f172a;">📷 إدارة ونسخ الباركود</h3>
+      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('barcodeManageOverlay').classList.add('hidden')">✕</button>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">الباركود يُحفظ على هذا الجهاز بدون أي تعديل في الاسكربت. يمكنك تصديره كنسخة احتياطية لنقله لموبايل آخر.</div>
+    <div style="display:flex;gap:8px;margin-bottom:8px;">
+      <button type="button" class="btn btn-primary" style="flex:1;font-size:12px;" onclick="exportBarcodeMap()">📤 نسخ/تصدير</button>
+      <button type="button" class="btn btn-outline" style="flex:1;font-size:12px;" onclick="importBarcodeMap()">📥 استيراد</button>
+    </div>
+    <div id="barcodeManageList" style="overflow-y:auto;flex:1;font-size:12.5px;border-top:1px solid #e2e8f0;"></div>
+  </div>
+</div>
+
   <script>
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFHS7XaaNfmNLpMLQ0Rn0djlSMB0nsT8SUePAfvPc6JZGsNtMk6fnLXXj-TaF7cRXmCw/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
@@ -2168,7 +2264,8 @@
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbw65vIDFvFAhzfJN0ibPwm3YURatbEbu-RtVSfCk_3rD5THdzYzcYMxcDxPU2Id3sH9EQ/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbyMSPpx-bd44KB-Yn-UeyCix3mC233hQw16xJjZARU0wtVQIUXivDj5T3Mn1EEXGUXKFg/exec" ||
-          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxt8W42A9WTecoph4QVL3Xo4w7jaSxCPT1AYRXAOaO8GRyDfnyjumPvfOVxgGFrkchgqw/exec"
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxt8W42A9WTecoph4QVL3Xo4w7jaSxCPT1AYRXAOaO8GRyDfnyjumPvfOVxgGFrkchgqw/exec" ||
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbwbhsKaeUssFwibD9MsvTQwhAdzY4Q6aNhzPDf727k8Uyh64ru6q7AKi9IcshPAOL7cZA/exec"
         )) {
           cfg.scriptUrl = DEFAULT_SCRIPT_URL;
           localStorage.setItem(STORE_KEY, JSON.stringify(cfg));
@@ -2563,6 +2660,7 @@
           action: "toggle_available",
           section: activeSection,
           id: prod.id,
+          name: prod.name,
           rowIndex: prod.rowIndex,
           available: nextAvail
         });
@@ -4997,103 +5095,7 @@ ${ord.itemsSummary}` : ""
       ${ord.notes ? `<div><b>ملاحظات:</b> ${ord.notes}</div>` : ""}
       <div class="tot">الإجمالي: ${ord.total} جنيه</div>
       <div style="text-align:center;margin-top:14px;"><button onclick="window.print()" style="padding:8px 18px;font-weight:bold;cursor:pointer;">🖨️ طباعة الفاتورة</button></div>
-      
-<div id="lowStockOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('lowStockOverlay').classList.add('hidden')">
-  <div class="modal-card" style="max-width:420px;max-height:82vh;display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <h3 style="margin:0;font-size:16px;font-weight:900;color:#9a3412;">⚠️ نواقص المخزن</h3>
-      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('lowStockOverlay').classList.add('hidden')">✕</button>
-    </div>
-    <div id="lowStockBody" style="overflow-y:auto;flex:1;font-size:13px;font-weight:700;color:#334155;">جاري التحميل...</div>
-  </div>
-</div>
-
-<div id="backupToolsOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('backupToolsOverlay').classList.add('hidden')">
-  <div class="modal-card" style="max-width:380px;">
-    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">💾 النسخ الاحتياطي التلقائي</h3>
-    <p style="margin:0 0 12px;font-size:12.5px;font-weight:700;color:#475569;line-height:1.5;">بياخد نسخة من شيت القطاعي وشيت الجملة داخل فولدر <b>Frozen Smile Backups</b> على Google Drive ويحتفظ بآخر 12 نسخة.</p>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <button type="button" id="runBackupNowBtn" class="btn btn-primary" onclick="runBackupNow()">💾 أخذ نسخة احتياطية الآن</button>
-      <button type="button" id="setupWeeklyBackupBtn" class="btn btn-outline" onclick="setupWeeklyBackupTrigger()">⏰ تفعيل النسخ الأسبوعي (الجمعة 3 فجراً)</button>
-      <div id="backupToolsResult" style="font-size:12px;font-weight:800;color:#065f46;line-height:1.5;"></div>
-      <button type="button" class="btn btn-outline" onclick="document.getElementById('backupToolsOverlay').classList.add('hidden')">إغلاق</button>
-    </div>
-  </div>
-</div>
-
-<div id="staffPinOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('staffPinOverlay').classList.add('hidden')">
-  <div class="modal-card" style="max-width:360px;">
-    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">🔐 رمز وصلاحيات الموظف</h3>
-    <p style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;line-height:1.45;">الموظف يقدر يبيع ويدير الطلبات فقط — وممنوع من تعديل الأسعار أو الحذف أو رؤية الأرباح والتقارير.</p>
-    <input id="staffPinInput" type="text" placeholder="أدخل رمز الموظف (4-12 رقم/حرف) أو اتركه فارغاً للإلغاء" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;margin-bottom:10px;" />
-    <div style="display:flex;gap:8px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" onclick="saveStaffPin()">حفظ الرمز</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" onclick="document.getElementById('staffPinOverlay').classList.add('hidden')">إلغاء</button>
-    </div>
-  </div>
-</div>
-
-<div id="dailySummaryOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('dailySummaryOverlay').classList.add('hidden')">
-  <div class="modal-card" style="max-width:400px;">
-    <h3 style="margin:0 0 8px;font-size:16px;font-weight:900;color:#0f172a;">📲 ملخص نهاية اليوم</h3>
-    <p style="margin:0 0 10px;font-size:12px;font-weight:700;color:#475569;line-height:1.45;">يرسل ملخص المبيعات والأرباح والمرتجعات والهالك ونواقص المخزن عبر إشعار الكاشير + تيليجرام (اختياري).</p>
-    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
-      <input id="tgBotTokenInput" type="text" placeholder="Telegram Bot Token (اختياري)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;" />
-      <input id="tgChatIdInput" type="text" placeholder="Telegram Chat ID (اختياري)" style="width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;font-size:12.5px;font-weight:700;" />
-      <button type="button" class="btn btn-outline" onclick="saveTelegramConfig()">💾 حفظ إعدادات تيليجرام</button>
-      <button type="button" class="btn btn-primary" onclick="sendDailySummaryNow()">📤 إرسال ملخص اليوم الآن</button>
-      <button type="button" class="btn btn-outline" onclick="setupDailySummaryTrigger()">⏰ تفعيل الإرسال التلقائي (11 مساءً)</button>
-      <pre id="dailySummaryPreview" style="display:none;margin:4px 0 0;white-space:pre-wrap;font-family:inherit;font-size:12px;font-weight:700;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;color:#0f172a;"></pre>
-    </div>
-    <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('dailySummaryOverlay').classList.add('hidden')">إغلاق</button>
-  </div>
-</div>
-
-
-<div id="barcodeScannerOverlay" class="overlay hidden" style="z-index:145;" onclick="if(event.target===this) closeBarcodeScanner()">
-  <div class="modal-card" style="max-width:400px;text-align:center;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <h3 style="margin:0;font-size:16px;font-weight:900;color:#0f172a;">📷 مسح باركود المنتج</h3>
-      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="closeBarcodeScanner()">✕</button>
-    </div>
-    <div style="position:relative;width:100%;aspect-ratio:4/3;background:#0f172a;border-radius:12px;overflow:hidden;margin-bottom:10px;">
-      <video id="barcodeVideo" playsinline muted style="width:100%;height:100%;object-fit:cover;"></video>
-      <div style="position:absolute;inset:22% 10%;border:2px solid #22c55e;border-radius:8px;box-shadow:0 0 0 999px rgba(0,0,0,0.32);pointer-events:none;"></div>
-    </div>
-    <div id="barcodeScanStatus" style="font-size:12.5px;font-weight:800;color:#475569;margin-bottom:10px;">وجّه الكاميرا نحو الباركود...</div>
-    <div style="display:flex;gap:8px;">
-      <input id="barcodeManualInput" type="text" placeholder="أو اكتب الرقم يدوياً..." style="flex:1;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;direction:ltr;text-align:center;" onkeydown="if(event.key==='Enter'){submitManualBarcode();}" />
-      <button type="button" class="btn btn-primary" onclick="submitManualBarcode()">بحث</button>
-    </div>
-  </div>
-</div>
-
-<div id="barcodeLinkOverlay" class="overlay hidden" style="z-index:148;" onclick="if(event.target===this) closeBarcodeLinkModal()">
-  <div class="modal-card" style="max-width:400px;max-height:80vh;display:flex;flex-direction:column;">
-    <h3 style="margin:0 0 4px;font-size:16px;font-weight:900;color:#0f172a;">🔗 ربط باركود جديد بصنف</h3>
-    <div id="barcodeLinkCodeLabel" style="font-size:13px;font-weight:900;color:#0f766e;margin-bottom:8px;direction:ltr;text-align:center;"></div>
-    <input id="barcodeLinkSearch" type="text" placeholder="ابحث باسم الصنف لربطه مرة واحدة..." oninput="renderBarcodeLinkList()" style="width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:800;margin-bottom:8px;" />
-    <div id="barcodeLinkList" style="overflow-y:auto;flex:1;max-height:46vh;border-top:1px solid #e2e8f0;"></div>
-    <button type="button" class="btn btn-outline" style="margin-top:8px;" onclick="closeBarcodeLinkModal()">إلغاء</button>
-  </div>
-</div>
-
-<div id="barcodeManageOverlay" class="overlay hidden" style="z-index:148;" onclick="if(event.target===this) document.getElementById('barcodeManageOverlay').classList.add('hidden')">
-  <div class="modal-card" style="max-width:400px;max-height:82vh;display:flex;flex-direction:column;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-      <h3 style="margin:0;font-size:16px;font-weight:900;color:#0f172a;">📷 إدارة ونسخ الباركود</h3>
-      <button type="button" class="btn btn-outline" style="padding:4px 10px;" onclick="document.getElementById('barcodeManageOverlay').classList.add('hidden')">✕</button>
-    </div>
-    <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:8px;">الباركود يُحفظ على هذا الجهاز بدون أي تعديل في الاسكربت. يمكنك تصديره كنسخة احتياطية لنقله لموبايل آخر.</div>
-    <div style="display:flex;gap:8px;margin-bottom:8px;">
-      <button type="button" class="btn btn-primary" style="flex:1;font-size:12px;" onclick="exportBarcodeMap()">📤 نسخ/تصدير</button>
-      <button type="button" class="btn btn-outline" style="flex:1;font-size:12px;" onclick="importBarcodeMap()">📥 استيراد</button>
-    </div>
-    <div id="barcodeManageList" style="overflow-y:auto;flex:1;font-size:12.5px;border-top:1px solid #e2e8f0;"></div>
-  </div>
-</div>
-
-</body></html>`;
+      </body></html>`;
       const win = window.open("", "_blank", "width=440,height=640");
       if (win) { win.document.write(html); win.document.close(); }
       else { showToast("اسمح بفتح النوافذ المنبثقة للطباعة.", "err"); }
@@ -5358,24 +5360,7 @@ ${ord.itemsSummary}` : ""
     });
     window.addEventListener("offline", updateOfflineBanner);
 
-    (function init() {
-      loadOfflineCache();
-      try {
-        history.replaceState({ cashierTrap: "root" }, "");
-        history.pushState({ cashierTrap: "guard", depth: 1 }, "");
-        cashierTrapDepth = 1;
-      } catch (_) {}
-      updateHeaderState();
-      updateHomeBadges();
-      updateOfflineBanner();
-      if (!config.pin) {
-        openSettings();
-      } else {
-        fetchProducts(false);
-        syncOfflineQueue(false);
-        startDriverResponsePolling();
-      }
-    })();
+
 
 
     // ===== Driver Accept / Reject Live Alert System =====
@@ -5577,6 +5562,13 @@ ${ord.itemsSummary}` : ""
           const keys = await caches.keys();
           await Promise.all(keys.map((k) => caches.delete(k)));
         }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map((r) => r.unregister()));
+        }
+      } catch (_) {}
+      location.reload();
+    }
     
     // ===== Cashier Background FCM Push Notifications =====
     const CASHIER_FIREBASE_CONFIG = {
@@ -6082,19 +6074,32 @@ ${ord.itemsSummary}` : ""
       }
     }
 
-    if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map((r) => r.unregister()));
-        }
-      } catch (_) {}
-      location.reload();
-    }
+
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./cashier-sw.js?v=4", { scope: "./" })
         .then((reg) => { try { reg.update(); } catch (_) {} })
         .catch(() => {});
     }
+
+    (function init() {
+      loadOfflineCache();
+      try {
+        history.replaceState({ cashierTrap: "root" }, "");
+        history.pushState({ cashierTrap: "guard", depth: 1 }, "");
+        cashierTrapDepth = 1;
+      } catch (_) {}
+      updateHeaderState();
+      updateHomeBadges();
+      updateOfflineBanner();
+      if (!config.pin) {
+        openSettings();
+      } else {
+        fetchProducts(false);
+        syncOfflineQueue(false);
+        startDriverResponsePolling();
+      }
+    })();
   </script>
 </body>
 </html>
