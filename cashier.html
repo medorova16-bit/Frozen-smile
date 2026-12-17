@@ -4467,7 +4467,7 @@
         printBtn.onclick = () => printOrderInvoice(ord);
         actWrap.appendChild(printBtn);
 
-        if (ord.customerPhone) {
+        if (ord.customerPhone && ord.status === "تم التسليم") {
           const waInvBtn = document.createElement("button");
           waInvBtn.type = "button";
           waInvBtn.className = "secondary-btn";
