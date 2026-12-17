@@ -2797,6 +2797,115 @@
     .order-stepper.delivered .order-step.lit .order-step-lbl {
       color: #166534;
     }
+
+    .missing-req-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 24px;
+      z-index: 89;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 68px;
+      height: 68px;
+      border-radius: 22px;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      background: linear-gradient(160deg, #0f766e 0%, #115e59 100%);
+      color: #ffffff;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.38);
+      font-family: inherit;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease;
+    }
+    .missing-req-fab:active { transform: scale(0.94); }
+    .missing-req-fab-icon { font-size: 22px; line-height: 1; }
+    .missing-req-fab-label { font-size: 10.5px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+    .missing-req-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 160;
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overscroll-behavior: contain;
+    }
+    .missing-req-overlay.open { display: flex; }
+    .missing-req-modal {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.32);
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .missing-req-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #0f766e;
+      margin: 0 0 6px;
+    }
+    .missing-req-sub {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #475569;
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+    .missing-req-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      background: #f8fafc;
+      color: #0f172a;
+      box-sizing: border-box;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .missing-req-input:focus {
+      border-color: #0f766e;
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .missing-req-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .missing-req-btn {
+      flex: 1.4;
+      padding: 11px 14px;
+      border: none;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .missing-req-cancel {
+      flex: 0.8;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      background: #f1f5f9;
+      color: #334155;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
   </style>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -3100,6 +3209,7 @@
     <div class="products-list" id="productsList">
       <div class="status-msg">جاري تحميل الأصناف...</div>
     </div>
+
   </div>
 
   <div class="bottom-cart-bar floating-cart-fab" id="floatingCartFab" role="button" tabindex="0" aria-label="سلة المشتريات">
@@ -7211,6 +7321,30 @@
         }
       });
     })();
+
+    function sendMissingProductRequest() {
+      const inp = document.getElementById("requestProductInput");
+      const val = (inp ? inp.value : "").trim();
+      if (!val) {
+        if (typeof showAppToast === "function") showAppToast("من فضلك اكتب اسم الصنف المطلوب أولاً.", "warn", 2200);
+        if (inp) inp.focus();
+        return;
+      }
+      const num = ((typeof CONFIG !== "undefined" && (CONFIG.WHATSAPP_NUMBER || CONFIG.SUPPORT_WHATSAPP_NUMBER)) || "201065759613").replace(/\D/g, "");
+      const msg = "السلام عليكم،\nأرغب في الاستفسار عن توفر أو توفير الصنف التالي في متجر FROZEN SMILE (الجملة):\n• " + val + "\nشكراً لكم.";
+      window.open("https://wa.me/" + num + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
+      if (inp) inp.value = "";
+      closeMissingProductModal();
+    }
+    function openMissingProductModal() {
+      const ov = document.getElementById("missingReqOverlay");
+      if (ov) ov.classList.add("open");
+      setTimeout(() => { document.getElementById("requestProductInput")?.focus(); }, 100);
+    }
+    function closeMissingProductModal() {
+      const ov = document.getElementById("missingReqOverlay");
+      if (ov) ov.classList.remove("open");
+    }
   </script>
 
   <div id="exitConfirmModal" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(15,23,42,.58);backdrop-filter:blur(4px);align-items:center;justify-content:center;padding:18px;">
@@ -7235,5 +7369,22 @@
     });
     const fsAutoSyncFcmOnLoad = true;
 </script>
+
+  <button type="button" class="missing-req-fab" id="missingReqFab" onclick="openMissingProductModal()" aria-label="نواقص">
+    <span class="missing-req-fab-icon">📦</span>
+    <span class="missing-req-fab-label">نواقص</span>
+  </button>
+
+  <div class="missing-req-overlay" id="missingReqOverlay" onclick="if(event.target===this) closeMissingProductModal()">
+    <div class="missing-req-modal">
+      <div class="missing-req-title">📦 طلب نواقص للتجار</div>
+      <div class="missing-req-sub">اكتب أسماء الأصناف أو الكميات المطلوبة وسنقوم بتوفيرها لك وإبلاغك فوراً.</div>
+      <input type="text" id="requestProductInput" class="missing-req-input" placeholder="اكتب أسماء النواقص أو الكميات المطلوبة..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendMissingProductRequest();}" />
+      <div class="missing-req-actions">
+        <button type="button" class="missing-req-btn" onclick="sendMissingProductRequest()">📲 إرسال عبر واتساب</button>
+        <button type="button" class="missing-req-cancel" onclick="closeMissingProductModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
