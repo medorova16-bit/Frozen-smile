@@ -639,7 +639,23 @@
       gap: 5px;
     }
 
-  </style>
+  
+  /* === FROZEN SMILE v6.1 SMILEY DRIVER OUTDOOR UI POLISH (PURE CSS) === */
+  .order-card, .card {
+    border-radius: 18px !important;
+    box-shadow: 0 8px 22px rgba(15,23,42,.12) !important;
+    transition: transform .14s ease !important;
+  }
+  .order-card:active, .card:active { transform: scale(.99); }
+  .order-card button, .card button, .action-btn {
+    border-radius: 12px !important;
+    font-weight: 800 !important;
+    min-height: 40px !important;
+  }
+  header, .header, .top-bar { box-shadow: 0 4px 16px rgba(15,23,42,.14) !important; }
+  .order-total, .total-amount { font-size: 1.15rem !important; font-weight: 900 !important; }
+
+</style>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
 </head>
