@@ -1741,7 +1741,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.2</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.3</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2322,49 +2322,68 @@
         </label>
         <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:12px;padding:10px;border-radius:12px;border:none;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
       </div>
-      
-      </div>
     </div>
   </div>
   <div id="quickToolsOverlay" class="overlay hidden" style="z-index:151;" onclick="if(event.target===this) this.classList.add('hidden')">
-    <div class="modal-card" style="width:94%;max-width:520px;max-height:86vh;overflow-y:auto;margin:auto;padding:16px;">
+    <div class="modal-card" style="width:94%;max-width:500px;max-height:86vh;overflow-y:auto;overflow-x:hidden;margin:auto;padding:16px;box-sizing:border-box;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="margin:0;font-size:1.05rem;">🛠️ الأدوات السريعة</h3>
         <button type="button" onclick="document.getElementById('quickToolsOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:inherit;line-height:1;">×</button>
       </div>
-      
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
-          <button type="button" onclick="runProQuickAction('send_monthly_summary_now','تم إرسال التقرير الشهري')" style="padding:9px;border-radius:10px;border:none;background:#1d4ed8;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">📅 إرسال شهري الآن</button>
-          <button type="button" onclick="runProQuickAction('run_late_order_watchdog_now','تم فحص الأوردرات المتأخرة')" style="padding:9px;border-radius:10px;border:none;background:#b45309;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">⏰ فحص المتأخرة الآن</button>
-          <button type="button" onclick="loadProReorderList()" style="padding:9px;border-radius:10px;border:none;background:#4338ca;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">📦 اقتراحات الشراء</button>
-          <button type="button" onclick="loadProDebtList()" style="padding:9px;border-radius:10px;border:none;background:#9a3412;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">📒 حسابات الآجل</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
+        <button type="button" onclick="runProQuickAction('send_monthly_summary_now','تم إرسال التقرير الشهري')" style="padding:10px 8px;border-radius:11px;border:none;background:#1d4ed8;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📅 إرسال شهري الآن</button>
+        <button type="button" onclick="runProQuickAction('run_late_order_watchdog_now','تم فحص الأوردرات المتأخرة')" style="padding:10px 8px;border-radius:11px;border:none;background:#b45309;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">⏰ فحص المتأخرة الآن</button>
+        <button type="button" onclick="loadProReorderList()" style="padding:10px 8px;border-radius:11px;border:none;background:#4338ca;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📦 اقتراحات الشراء</button>
+        <button type="button" onclick="loadProDebtList()" style="padding:10px 8px;border-radius:11px;border:none;background:#9a3412;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📒 حسابات الآجل</button>
+      </div>
+
+      <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px;">
+        <div style="font-size:.8rem;font-weight:800;">💵 تقفيل الشيفت وجرد الدرج</div>
+        <div style="display:flex;gap:6px;">
+          <input id="pfShiftCash" type="number" placeholder="نقدية الدرج الفعلية (ج)" style="flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+          <button type="button" onclick="submitProShiftClose()" style="padding:8px 14px;border-radius:9px;border:none;background:#047857;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">تقفيل</button>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="pfShiftCash" type="number" placeholder="نقدية الدرج الفعلية (ج)" style="flex:1;padding:7px;border-radius:9px;border:1px solid #cbd5e1;">
-          <button type="button" onclick="submitProShiftClose()" style="padding:7px 11px;border-radius:9px;border:none;background:#047857;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">💵 تقفيل الشيفت</button>
+      </div>
+
+      <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px;">
+        <div style="font-size:.8rem;font-weight:800;">💸 تسجيل مصروف يومي</div>
+        <input id="pfExpLabel" type="text" placeholder="بند مصروف (كهربا / نقل / أكياس)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+        <div style="display:flex;gap:6px;">
+          <input id="pfExpAmt" type="number" placeholder="المبلغ (ج)" style="flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+          <button type="button" onclick="addProExpense()" style="padding:8px 14px;border-radius:9px;border:none;background:#334155;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">+ إضافة مصروف</button>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="pfExpLabel" type="text" placeholder="بند مصروف (كهربا/نقل)" style="flex:1;padding:7px;border-radius:9px;border:1px solid #cbd5e1;">
-          <input id="pfExpAmt" type="number" placeholder="المبلغ" style="width:90px;padding:7px;border-radius:9px;border:1px solid #cbd5e1;">
-          <button type="button" onclick="addProExpense()" style="padding:7px 11px;border-radius:9px;border:none;background:#334155;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">+ مصروف</button>
+      </div>
+
+      <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px;">
+        <div style="font-size:.8rem;font-weight:800;">📒 تسجيل حركة آجل / سداد</div>
+        <input id="pfCredName" type="text" placeholder="اسم عميل الآجل" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+        <div style="display:flex;gap:6px;">
+          <input id="pfCredAmt" type="number" placeholder="المبلغ (ج)" style="flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+          <select id="pfCredType" style="padding:8px;border-radius:9px;border:1px solid #cbd5e1;"><option value="debt">آجل (+)</option><option value="payment">سداد (-)</option></select>
+          <button type="button" onclick="addProCredit()" style="padding:8px 12px;border-radius:9px;border:none;background:#7c2d12;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">حفظ</button>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="pfCredName" type="text" placeholder="عميل آجل" style="flex:1;padding:7px;border-radius:9px;border:1px solid #cbd5e1;">
-          <input id="pfCredAmt" type="number" placeholder="المبلغ" style="width:85px;padding:7px;border-radius:9px;border:1px solid #cbd5e1;">
-          <select id="pfCredType" style="padding:7px;border-radius:9px;border:1px solid #cbd5e1;"><option value="debt">آجل (+)</option><option value="payment">سداد (-)</option></select>
-          <button type="button" onclick="addProCredit()" style="padding:7px 9px;border-radius:9px;border:none;background:#7c2d12;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">حفظ</button>
+      </div>
+
+      <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px;">
+        <div style="font-size:.8rem;font-weight:800;">🎟️ إنشاء كوبون خصم</div>
+        <input id="pfPromoCode" type="text" placeholder="كود الكوبون (مثال: SMILE10)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+        <div style="display:flex;gap:6px;">
+          <input id="pfPromoVal" type="number" placeholder="قيمة الخصم" style="flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+          <select id="pfPromoType" style="padding:8px;border-radius:9px;border:1px solid #cbd5e1;"><option value="percent">%</option><option value="fixed">ج</option></select>
+          <button type="button" onclick="saveProPromo()" style="padding:8px 12px;border-radius:9px;border:none;background:#6d28d9;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">حفظ</button>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="pfPromoCode" type="text" placeholder="كود كوبون" style="flex:1;padding:7px;border-radius:9px;border:1px solid #cbd5e1;">
-          <input id="pfPromoVal" type="number" placeholder="القيمة" style="width:80px;padding:7px;border-radius:9px;border:1px solid #cbd5e1;">
-          <select id="pfPromoType" style="padding:7px;border-radius:9px;border:1px solid #cbd5e1;"><option value="percent">%</option><option value="fixed">ج</option></select>
-          <button type="button" onclick="saveProPromo()" style="padding:7px 9px;border-radius:9px;border:none;background:#6d28d9;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">كوبون</button>
+      </div>
+
+      <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:10px;">
+        <div style="font-size:.8rem;font-weight:800;">⭐ نقاط ولاء العميل</div>
+        <div style="display:flex;gap:6px;">
+          <input id="pfLoyPhone" type="tel" placeholder="رقم موبايل العميل" style="flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+          <button type="button" onclick="checkProLoyalty()" style="padding:8px 14px;border-radius:9px;border:none;background:#be123c;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">فحص</button>
         </div>
-        <div style="display:flex;gap:6px;margin-bottom:8px;">
-          <input id="pfLoyPhone" type="tel" placeholder="موبايل عميل للولاء" style="flex:1;padding:7px;border-radius:9px;border:1px solid #cbd5e1;">
-          <button type="button" onclick="checkProLoyalty()" style="padding:7px 11px;border-radius:9px;border:none;background:#be123c;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">فحص النقاط</button>
-        </div>
-        <div id="proQuickOutput" style="font-size:.8rem;white-space:pre-wrap;background:#f1f5f9;padding:9px;border-radius:10px;max-height:170px;overflow-y:auto;"></div>
+      </div>
+
+      <div id="proQuickOutput" style="font-size:.82rem;white-space:pre-wrap;background:#f1f5f9;padding:10px;border-radius:10px;max-height:170px;overflow-y:auto;"></div>
+    </div>
   </div>
   <div id="expiryAlertsOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('expiryAlertsOverlay').classList.add('hidden')">
   <div class="modal-card" style="max-width:420px;max-height:82vh;display:flex;flex-direction:column;">
