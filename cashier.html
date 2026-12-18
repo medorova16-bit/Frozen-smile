@@ -2310,7 +2310,7 @@
     let productsBySection = { retail: null, wholesale: null };
     let selectedCat = "الكل";
     let mode = "deduct"; // "deduct" | "add"
-    let draftQty = {}; draftUnit = {};
+    let draftQty = {};
     let draftUnit = {}; // wholesale POS per-item unit: "carton" | "piece"
     function getPosItemUnit(p) {
       if (!p || activeSection !== "wholesale") return "piece";
@@ -2330,7 +2330,7 @@
       renderList();
       updateSummary();
     }
-    let toastTimer = null;
+    var toastTimer = null;
 
     let accTab = "overview";
     let accSub = "sales";
