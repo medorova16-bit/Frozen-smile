@@ -1581,6 +1581,30 @@
     color: #ffffff !important;
   }
 
+
+  /* === v6.2.1 DRAWER FULL DARK FIX === */
+  body.fs-dark aside,
+  body.fs-dark .drawer,
+  body.fs-dark .drawer-head,
+  body.fs-dark .drawer-list,
+  body.fs-dark .drawer-content,
+  body.fs-dark .drawer-scroll,
+  body.fs-dark .drawer-body,
+  body.fs-dark .drawer-foot,
+  body.fs-dark .drawer-panel {
+    background: #0f172a !important;
+    color: #f8fafc !important;
+  }
+  body.fs-dark .drawer-head *,
+  body.fs-dark .drawer-title,
+  body.fs-dark .drawer-brand {
+    color: #f8fafc !important;
+  }
+  body.fs-dark .drawer-foot {
+    color: #cbd5e1 !important;
+    border-top: 1px solid #1e293b !important;
+  }
+
 </style>
 </head>
 <body>
@@ -1707,13 +1731,17 @@
         <span class="drawer-item-right"><span class="drawer-icon">🔄</span><span>تحديث التطبيق (مسح الكاش)</span></span>
         <span>‹</span>
       </button>
+      <button type="button" class="drawer-item" id="fsDarkDrawerBtn" onclick="toggleCashierDarkMode();">
+        <span class="drawer-item-right"><span class="drawer-icon" id="fsDarkDrawerIcon">🌙</span><span id="fsDarkDrawerText">تبديل الوضع الليلي / النهاري</span></span>
+        <span>‹</span>
+      </button>
       <button type="button" class="drawer-item" style="color:#dc2626;" onclick="closeDrawer(); openExitConfirmModal();">
         <span class="drawer-item-right"><span class="drawer-icon">🚪</span><span>خروج من التطبيق</span></span>
         <span>‹</span>
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.2</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2102,7 +2130,7 @@
         <span class="tile-label-pill">⚡ المميزات الاحترافية</span>
       </button>
 
-      <button type="button" class="dash-tile admin-only-item" style="grid-column:1 / -1;min-height:84px;background:linear-gradient(135deg,#334155 0%,#0f172a 100%);" onclick="openProFeaturesModal('tools')">
+      <button type="button" class="dash-tile admin-only-item" style="grid-column:1 / -1;min-height:84px;background:linear-gradient(135deg,#334155 0%,#0f172a 100%);" onclick="openQuickToolsModal()">
         <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         <span class="tile-label-pill">🛠️ الأدوات السريعة (الشيفت • المصاريف • الآجل • الكوبونات • الولاء)</span>
       </button>
@@ -2273,7 +2301,6 @@
       <div class="pf-tabs">
         <button type="button" class="pf-tab-btn active" data-pftab="flags" onclick="switchPfTab('flags')">⚡ المميزات</button>
         <button type="button" class="pf-tab-btn" data-pftab="cfg" onclick="switchPfTab('cfg')">⚙️ الإعدادات</button>
-        <button type="button" class="pf-tab-btn" data-pftab="tools" onclick="switchPfTab('tools')">🛠️ أدوات سريعة</button>
       </div>
       <div id="pfPaneFlags" class="pf-pane active">
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
@@ -2295,7 +2322,17 @@
         </label>
         <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:12px;padding:10px;border-radius:12px;border:none;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
       </div>
-      <div id="pfPaneTools" class="pf-pane">
+      
+      </div>
+    </div>
+  </div>
+  <div id="quickToolsOverlay" class="overlay hidden" style="z-index:151;" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="width:94%;max-width:520px;max-height:86vh;overflow-y:auto;margin:auto;padding:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h3 style="margin:0;font-size:1.05rem;">🛠️ الأدوات السريعة</h3>
+        <button type="button" onclick="document.getElementById('quickToolsOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:inherit;line-height:1;">×</button>
+      </div>
+      
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
           <button type="button" onclick="runProQuickAction('send_monthly_summary_now','تم إرسال التقرير الشهري')" style="padding:9px;border-radius:10px;border:none;background:#1d4ed8;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">📅 إرسال شهري الآن</button>
           <button type="button" onclick="runProQuickAction('run_late_order_watchdog_now','تم فحص الأوردرات المتأخرة')" style="padding:9px;border-radius:10px;border:none;background:#b45309;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">⏰ فحص المتأخرة الآن</button>
@@ -2328,8 +2365,6 @@
           <button type="button" onclick="checkProLoyalty()" style="padding:7px 11px;border-radius:9px;border:none;background:#be123c;color:#fff;font-size:.8rem;font-weight:700;cursor:pointer;">فحص النقاط</button>
         </div>
         <div id="proQuickOutput" style="font-size:.8rem;white-space:pre-wrap;background:#f1f5f9;padding:9px;border-radius:10px;max-height:170px;overflow-y:auto;"></div>
-      </div>
-    </div>
   </div>
   <div id="expiryAlertsOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('expiryAlertsOverlay').classList.add('hidden')">
   <div class="modal-card" style="max-width:420px;max-height:82vh;display:flex;flex-direction:column;">
@@ -6846,6 +6881,11 @@ ${ord.itemsSummary}` : ""
         }
       } catch (e) {}
     })();
+
+      function openQuickToolsModal() {
+      var ov = document.getElementById("quickToolsOverlay");
+      if (ov) ov.classList.remove("hidden");
+    }
 
   </script>
 </body>
