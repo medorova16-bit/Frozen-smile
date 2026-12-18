@@ -5717,7 +5717,7 @@ ${ord.itemsSummary}` : ""
           await Promise.all(regs.map((r) => r.unregister()));
         }
       } catch (_) {}
-      location.reload();
+      location.replace(location.pathname + '?v=' + Date.now());
     }
     
     // ===== Cashier Background FCM Push Notifications =====
