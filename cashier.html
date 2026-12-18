@@ -1576,6 +1576,30 @@
     background: #be123c !important;
     color: #ffffff !important;
   }
+  body.fs-dark .pos-inv-wrap {
+    background:#0f172a !important;
+    border-color:#334155 !important;
+  }
+  body.fs-dark .pos-inv-head {
+    background:#1e293b !important;
+    color:#f8fafc !important;
+  }
+  body.fs-dark .pos-inv-row {
+    background:#0f172a !important;
+    border-bottom-color:#1e293b !important;
+    color:#f8fafc !important;
+  }
+  body.fs-dark .pos-inv-row:nth-child(even) {
+    background:#162033 !important;
+  }
+  body.fs-dark .pos-inv-name,
+  body.fs-dark .pos-inv-name span {
+    color:#f8fafc !important;
+  }
+  body.fs-dark .pos-inv-price,
+  body.fs-dark .pos-inv-total {
+    color:#f8fafc !important;
+  }
   body.fs-dark .section-pill-switch {
     background:#1e293b !important;
     border:1px solid #334155 !important;
@@ -1765,7 +1789,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.6</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.7</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2907,7 +2931,11 @@
       selectedCat = "الكل";
       draftQty = {}; draftUnit = {};
       updateHeaderState();
-      if (!productsBySection[activeSection]) {
+      const sInp = document.getElementById("posSearchInput");
+      if (sInp) sInp.value = "";
+      const sDrop = document.getElementById("posSearchResults");
+      if (sDrop) { sDrop.innerHTML = ""; sDrop.classList.add("hidden"); }
+      if (!Array.isArray(productsBySection[activeSection]) || productsBySection[activeSection].length === 0) {
         fetchProducts(false);
       } else {
         updateHomeBadges();
