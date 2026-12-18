@@ -2296,7 +2296,26 @@
     let productsBySection = { retail: null, wholesale: null };
     let selectedCat = "الكل";
     let mode = "deduct"; // "deduct" | "add"
-    let draftQty = {};
+    let draftQty = {}; draftUnit = {};
+    let draftUnit = {}; // wholesale POS per-item unit: "carton" | "piece"
+    function getPosItemUnit(p) {
+      if (!p || activeSection !== "wholesale") return "piece";
+      const hasCarton = Number(p.cartonPrice || 0) > 0;
+      if (!hasCarton) return "piece";
+      return draftUnit[p.id] === "piece" ? "piece" : "carton";
+    }
+    function getPosItemUnitPrice(p) {
+      if (!p) return 0;
+      if (activeSection === "wholesale") {
+        return getPosItemUnit(p) === "carton" ? Number(p.cartonPrice || p.price || 0) : Number(p.price || 0);
+      }
+      return Number(p.price || 0);
+    }
+    function togglePosItemUnit(id, nextUnit) {
+      draftUnit[id] = (nextUnit === "piece") ? "piece" : "carton";
+      renderList();
+      updateSummary();
+    }
     let toastTimer = null;
 
     let accTab = "overview";
@@ -2392,7 +2411,7 @@
       mode = nextMode === "add" ? "add" : "deduct";
       activeView = "pos";
       pushCashierHistoryStep("pos");
-      draftQty = {};
+      draftQty = {}; draftUnit = {};
       document.getElementById("searchInput").value = "";
       const posInp = document.getElementById("posSearchInput");
       if (posInp) posInp.value = "";
@@ -2553,7 +2572,7 @@
       document.getElementById("secWholesaleBtn").classList.toggle("active", activeSection === "wholesale");
 
       selectedCat = "الكل";
-      draftQty = {};
+      draftQty = {}; draftUnit = {};
       updateHeaderState();
       if (!productsBySection[activeSection]) {
         fetchProducts(false);
@@ -2867,7 +2886,7 @@
     }
 
     function clearSelection() {
-      draftQty = {};
+      draftQty = {}; draftUnit = {};
       document.getElementById("saleNoteInput").value = "";
       renderList();
       updateSummary();
@@ -3024,7 +3043,8 @@
       entries.forEach(([id, qVal]) => {
         const p = list.find((item) => String(item.id) === String(id));
         if (!p) return;
-        const unitP = getDisplayPriceForWarehouse(p);
+        const curUnit = getPosItemUnit(p);
+        const unitP = getPosItemUnitPrice(p);
 
         const row = document.createElement("div");
         row.className = "pos-inv-row";
@@ -3035,10 +3055,33 @@
         delBtn.type = "button";
         delBtn.className = "pos-inv-del";
         delBtn.textContent = "✕";
-        delBtn.onclick = () => { delete draftQty[p.id]; renderList(); updateSummary(); };
+        delBtn.onclick = () => { delete draftQty[p.id]; delete draftUnit[p.id]; renderList(); updateSummary(); };
+        const titleWrap = document.createElement("div");
+        titleWrap.style.cssText = "display:flex;flex-direction:column;gap:4px;min-width:0;";
         const titleSpan = document.createElement("span");
         titleSpan.textContent = p.name;
-        nameEl.append(delBtn, titleSpan);
+        titleWrap.appendChild(titleSpan);
+        if (activeSection === "wholesale" && Number(p.cartonPrice || 0) > 0) {
+          const unitBar = document.createElement("div");
+          unitBar.style.cssText = "display:inline-flex;gap:4px;flex-wrap:wrap;";
+          const cBtn = document.createElement("button");
+          cBtn.type = "button";
+          cBtn.textContent = `📦 كرتونة (${p.cartonPrice})`;
+          cBtn.style.cssText = curUnit === "carton"
+            ? "padding:2px 7px;border-radius:7px;border:1px solid #0369a1;background:#0369a1;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;"
+            : "padding:2px 7px;border-radius:7px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-size:10.5px;font-weight:800;cursor:pointer;";
+          cBtn.onclick = () => togglePosItemUnit(p.id, "carton");
+          const pBtn = document.createElement("button");
+          pBtn.type = "button";
+          pBtn.textContent = `🔹 قطعة (${p.price})`;
+          pBtn.style.cssText = curUnit === "piece"
+            ? "padding:2px 7px;border-radius:7px;border:1px solid #0f766e;background:#0f766e;color:#fff;font-size:10.5px;font-weight:900;cursor:pointer;"
+            : "padding:2px 7px;border-radius:7px;border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-size:10.5px;font-weight:800;cursor:pointer;";
+          pBtn.onclick = () => togglePosItemUnit(p.id, "piece");
+          unitBar.append(cBtn, pBtn);
+          titleWrap.appendChild(unitBar);
+        }
+        nameEl.append(delBtn, titleWrap);
 
         const stepper = document.createElement("div");
         stepper.className = "pos-inv-stepper";
@@ -3486,7 +3529,7 @@
       entries.forEach(([id, q]) => {
         const prod = list.find((p) => String(p.id) === String(id));
         totalPieces += q;
-        const unitP = prod ? getDisplayPriceForWarehouse(prod) : 0;
+        const unitP = prod ? getPosItemUnitPrice(prod) : 0;
         totalMoney += unitP * q;
       });
 
@@ -3510,12 +3553,15 @@
         .filter(([, q]) => q > 0)
         .map(([id, qty]) => {
           const prod = getProducts().find((p) => String(p.id) === String(id));
+          const u = getPosItemUnit(prod);
           return {
             id,
             qty,
+            unit: u,
+            cartonQty: (prod && Number(prod.cartonQty || 0) > 0) ? Number(prod.cartonQty) : 1,
             rowIndex: prod ? prod.rowIndex : undefined,
             name: prod ? prod.name : "",
-            price: prod ? prod.price : 0
+            price: getPosItemUnitPrice(prod)
           };
         });
 
