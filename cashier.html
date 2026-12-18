@@ -1576,6 +1576,18 @@
     background: #be123c !important;
     color: #ffffff !important;
   }
+  body.fs-dark .section-pill-switch {
+    background:#1e293b !important;
+    border:1px solid #334155 !important;
+  }
+  body.fs-dark .section-pill-switch .sec-pill-btn:not(.active) {
+    background:transparent !important;
+    color:#cbd5e1 !important;
+  }
+  body.fs-dark .section-pill-switch .sec-pill-btn.active {
+    background:#9f1239 !important;
+    color:#ffffff !important;
+  }
   body.fs-dark .tile-label-pill {
     background: rgba(15,23,42,.72) !important;
     color: #ffffff !important;
@@ -1723,6 +1735,18 @@
         <span class="drawer-item-right"><span class="drawer-icon">📷</span><span>إدارة ونسخ الباركود</span></span>
         <span>‹</span>
       </button>
+      <button type="button" class="drawer-item admin-only-item" onclick="closeDrawer(); openBackupToolsModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">💾</span><span>نسخة احتياطية (Drive)</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item admin-only-item" onclick="closeDrawer(); openStaffPinModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">🔐</span><span>رمز وصلاحيات الموظف</span></span>
+        <span>‹</span>
+      </button>
+      <button type="button" class="drawer-item admin-only-item" onclick="closeDrawer(); openDailySummaryModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">📲</span><span>ملخص اليوم تليجرام</span></span>
+        <span>‹</span>
+      </button>
       <button type="button" class="drawer-item" onclick="closeDrawer(); enableCashierPushNotifications(true);">
         <span class="drawer-item-right"><span class="drawer-icon">🔔</span><span>تفعيل إشعارات الموبايل (بالخلفية)</span></span>
         <span>‹</span>
@@ -1741,7 +1765,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.3</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.5</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2127,12 +2151,17 @@
 
       <button type="button" class="dash-tile admin-only-item" style="background:linear-gradient(135deg,#4f46e5 0%,#3730a3 100%);" onclick="openProFeaturesModal('flags')">
         <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span class="tile-label-pill">⚡ المميزات الاحترافية</span>
+        <span class="tile-label-pill" style="white-space:nowrap;font-size:.76rem;padding:6px 10px;">⚡ المميزات الاحترافية</span>
       </button>
 
-      <button type="button" class="dash-tile admin-only-item" style="grid-column:1 / -1;min-height:84px;background:linear-gradient(135deg,#334155 0%,#0f172a 100%);" onclick="openQuickToolsModal()">
+      <button type="button" class="dash-tile admin-only-item" style="background:linear-gradient(135deg,#0f766e 0%,#134e4a 100%);" onclick="openProSettingsModal()">
+        <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="tile-label-pill" style="white-space:nowrap;">⚙️ الإعدادات</span>
+      </button>
+
+      <button type="button" class="dash-tile admin-only-item" style="background:linear-gradient(135deg,#334155 0%,#0f172a 100%);" onclick="openQuickToolsModal()">
         <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-        <span class="tile-label-pill">🛠️ الأدوات السريعة (الشيفت • المصاريف • الآجل • الكوبونات • الولاء)</span>
+        <span class="tile-label-pill" style="white-space:nowrap;">🛠️ الأدوات السريعة</span>
       </button>
 
       <button type="button" class="dash-tile" style="grid-column:1 / -1;min-height:92px;background:linear-gradient(135deg,#0f766e 0%,#115e59 100%);" onclick="openDriversModal()">
@@ -2290,38 +2319,36 @@
   </div>
 </div>
 
-  <!-- Pro Feature Flags Control Center (v6.0) -->
+  <!-- Pro Feature Flags Control Center (v6.2.5) -->
   <div id="proFeaturesOverlay" class="overlay hidden" style="z-index:150;" onclick="if(event.target===this) this.classList.add('hidden')">
-    <div class="modal-card" style="width:94%;max-width:520px;max-height:86vh;overflow-y:auto;margin:auto;padding:16px;">
+    <div class="modal-card" style="width:94%;max-width:500px;max-height:86vh;overflow-y:auto;margin:auto;padding:16px;box-sizing:border-box;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
         <h3 style="margin:0;font-size:1.05rem;">⚡ المميزات الاحترافية</h3>
         <button type="button" onclick="document.getElementById('proFeaturesOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:inherit;line-height:1;">×</button>
       </div>
       <div id="proFeaturesStatus" style="font-size:.8rem;opacity:.85;margin-bottom:10px;">كل المميزات تبدأ متوقفة (OFF) ولا تعمل إلا عند تفعيلها.</div>
-      <div class="pf-tabs">
-        <button type="button" class="pf-tab-btn active" data-pftab="flags" onclick="switchPfTab('flags')">⚡ المميزات</button>
-        <button type="button" class="pf-tab-btn" data-pftab="cfg" onclick="switchPfTab('cfg')">⚙️ الإعدادات</button>
+      <div id="proFeaturesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Standalone Pro Features Settings Modal (v6.2.5) -->
+  <div id="proSettingsOverlay" class="overlay hidden" style="z-index:152;" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="width:94%;max-width:500px;max-height:86vh;overflow-y:auto;margin:auto;padding:16px;box-sizing:border-box;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:1.05rem;">⚙️ إعدادات المميزات</h3>
+        <button type="button" onclick="document.getElementById('proSettingsOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:inherit;line-height:1;">×</button>
       </div>
-      <div id="pfPaneFlags" class="pf-pane active">
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px;">
-          <button type="button" onclick="document.getElementById('proFeaturesOverlay').classList.add('hidden'); openBackupToolsModal();" style="padding:9px 6px;border-radius:11px;border:none;background:#0369a1;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;line-height:1.35;">💾<br>نسخة احتياطية<br>Drive</button>
-          <button type="button" onclick="document.getElementById('proFeaturesOverlay').classList.add('hidden'); openStaffPinModal();" style="padding:9px 6px;border-radius:11px;border:none;background:#7c3aed;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;line-height:1.35;">🔐<br>رمز وصلاحيات<br>الموظف</button>
-          <button type="button" onclick="document.getElementById('proFeaturesOverlay').classList.add('hidden'); openDailySummaryModal();" style="padding:9px 6px;border-radius:11px;border:none;background:#0f766e;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;line-height:1.35;">📲<br>ملخص اليوم<br>تليجرام</button>
-        </div>
-        <div id="proFeaturesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="proSettingsStatus" style="font-size:.8rem;opacity:.85;margin-bottom:12px;">عدّل القيم واضغط حفظ لتطبيقها على السيرفر.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.82rem;">
+        <label>حد النواقص الفوري <input id="pfLowTh" type="number" min="0" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
+        <label>تأخير الأوردر (دقيقة) <input id="pfLateMin" type="number" min="5" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
+        <label>أيام الأرشفة التلقائية <input id="pfArchDays" type="number" min="30" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
+        <label>جنيه لكل نقطة ولاء <input id="pfLoyaltyRate" type="number" min="1" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
       </div>
-      <div id="pfPaneCfg" class="pf-pane">
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.82rem;">
-          <label>حد النواقص الفوري <input id="pfLowTh" type="number" min="0" style="width:100%;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
-          <label>تأخير الأوردر (دقيقة) <input id="pfLateMin" type="number" min="5" style="width:100%;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
-          <label>أيام الأرشفة التلقائية <input id="pfArchDays" type="number" min="30" style="width:100%;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
-          <label>جنيه لكل نقطة ولاء <input id="pfLoyaltyRate" type="number" min="1" style="width:100%;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
-        </div>
-        <label style="display:block;font-size:.82rem;margin-top:10px;">رسالة وضع الصيانة
-          <input id="pfMaintMsg" type="text" style="width:100%;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;">
-        </label>
-        <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:12px;padding:10px;border-radius:12px;border:none;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
-      </div>
+      <label style="display:block;font-size:.82rem;margin-top:12px;">رسالة وضع الصيانة
+        <input id="pfMaintMsg" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;">
+      </label>
+      <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:14px;padding:11px;border-radius:12px;border:none;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
     </div>
   </div>
   <div id="quickToolsOverlay" class="overlay hidden" style="z-index:151;" onclick="if(event.target===this) this.classList.add('hidden')">
@@ -6677,7 +6704,22 @@ ${ord.itemsSummary}` : ""
       { key: "auto_archive_trigger", label: "🗄️ أرشفة تلقائية شهرية للبيانات القديمة" }
     ];
 
-    async function openProFeaturesModal(initialTab) { if (typeof switchPfTab === "function") switchPfTab(initialTab || "flags");
+    async function openProSettingsModal() {
+      const ov = document.getElementById("proSettingsOverlay");
+      const status = document.getElementById("proSettingsStatus");
+      ov.classList.remove("hidden");
+      status.textContent = "جاري تحميل الإعدادات من السيرفر...";
+      try {
+        const res = await callApi({ action: "get_feature_flags" });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر التحميل");
+        renderProFeaturesUI(res);
+        status.textContent = "تم التحميل ✓ — عدّل القيم واضغط حفظ.";
+      } catch (e) {
+        status.textContent = "تنبيه: " + (e.message || e);
+      }
+    }
+
+    async function openProFeaturesModal() {
       const ov = document.getElementById("proFeaturesOverlay");
       const status = document.getElementById("proFeaturesStatus");
       const list = document.getElementById("proFeaturesList");
@@ -6726,7 +6768,7 @@ ${ord.itemsSummary}` : ""
     }
 
     async function saveProFeaturesConfig() {
-      const status = document.getElementById("proFeaturesStatus");
+      const status = document.getElementById("proSettingsStatus") || document.getElementById("proFeaturesStatus");
       status.textContent = "جاري حفظ الإعدادات...";
       try {
         const res = await callApi({
