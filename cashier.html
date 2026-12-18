@@ -1789,7 +1789,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.8</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.9</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -6755,16 +6755,27 @@ ${ord.itemsSummary}` : ""
       { key: "auto_archive_trigger", label: "🗄️ أرشفة تلقائية شهرية للبيانات القديمة" }
     ];
 
+    const FS_PRO_CACHE_KEY = "fs_pro_features_cache_v1";
+    function readProFeaturesCache() {
+      try { return JSON.parse(localStorage.getItem(FS_PRO_CACHE_KEY) || "null") || { flags: {}, config: {} }; }
+      catch (_) { return { flags: {}, config: {} }; }
+    }
+    function writeProFeaturesCache(res) {
+      try { localStorage.setItem(FS_PRO_CACHE_KEY, JSON.stringify({ flags: res.flags || {}, config: res.config || {} })); }
+      catch (_) {}
+    }
+
     async function openProSettingsModal() {
       const ov = document.getElementById("proSettingsOverlay");
       const status = document.getElementById("proSettingsStatus");
       ov.classList.remove("hidden");
-      status.textContent = "جاري تحميل الإعدادات من السيرفر...";
+      renderProFeaturesUI(readProFeaturesCache(), true);
+      status.textContent = "عدّل القيم واضغط حفظ لتطبيقها على السيرفر.";
       try {
         const res = await callApi({ action: "get_feature_flags" });
         if (!res || !res.ok) throw new Error((res && res.message) || "تعذر التحميل");
         renderProFeaturesUI(res);
-        status.textContent = "تم التحميل ✓ — عدّل القيم واضغط حفظ.";
+        status.textContent = "محدّث ✓ — عدّل القيم واضغط حفظ.";
       } catch (e) {
         status.textContent = "تنبيه: " + (e.message || e);
       }
@@ -6773,23 +6784,23 @@ ${ord.itemsSummary}` : ""
     async function openProFeaturesModal() {
       const ov = document.getElementById("proFeaturesOverlay");
       const status = document.getElementById("proFeaturesStatus");
-      const list = document.getElementById("proFeaturesList");
       ov.classList.remove("hidden");
-      status.textContent = "جاري تحميل حالة المميزات من السيرفر...";
-      list.innerHTML = "";
+      renderProFeaturesUI(readProFeaturesCache(), true);
+      status.textContent = "أي تغيير يُحفظ فوراً في السيرفر.";
       try {
         const res = await callApi({ action: "get_feature_flags" });
         if (!res || !res.ok) throw new Error((res && res.message) || "تأكد من نشر أحدث نسخة من اكاشير.gs (v6.0)");
         renderProFeaturesUI(res);
-        status.textContent = "تم التحميل ✓ — أي تغيير يُحفظ فوراً في السيرفر.";
+        status.textContent = "محدّث ✓ — أي تغيير يُحفظ فوراً في السيرفر.";
       } catch (e) {
         status.textContent = "تنبيه: " + (e.message || e);
       }
     }
 
-    function renderProFeaturesUI(res) {
-      const flags = res.flags || {};
-      const cfg = res.config || {};
+    function renderProFeaturesUI(res, skipSave) {
+      if (!skipSave && res && (res.flags || res.config)) writeProFeaturesCache(res);
+      const flags = (res && res.flags) || {};
+      const cfg = (res && res.config) || {};
       const list = document.getElementById("proFeaturesList");
       list.innerHTML = PRO_FEATURES_META.map(function (m) {
         const on = Boolean(flags[m.key]);
