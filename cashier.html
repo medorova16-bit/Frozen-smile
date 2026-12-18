@@ -1789,7 +1789,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.7</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.8</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2373,6 +2373,26 @@
         <input id="pfMaintMsg" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;">
       </label>
       <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:14px;padding:11px;border-radius:12px;border:none;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid #cbd5e1;">
+        <div style="font-size:.86rem;font-weight:900;margin-bottom:8px;">⏱️ التايمرات التلقائية (السيرفر)</div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:.8rem;">
+          <div class="pf-row" style="gap:6px;">
+            <span style="flex:1;font-weight:700;">📅 التقرير الشهري التلقائي</span>
+            <button type="button" onclick="runTriggerAction('setup_monthly_summary_trigger','تم تشغيل التقرير الشهري التلقائي')" style="padding:6px 10px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">تشغيل</button>
+            <button type="button" onclick="runTriggerAction('disable_monthly_summary_trigger','تم إيقاف التقرير الشهري التلقائي')" style="padding:6px 10px;border-radius:8px;border:none;background:#b91c1c;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">إيقاف</button>
+          </div>
+          <div class="pf-row" style="gap:6px;">
+            <span style="flex:1;font-weight:700;">⏰ مراقب الأوردرات المتأخرة</span>
+            <button type="button" onclick="runTriggerAction('setup_late_order_watchdog_trigger','تم تشغيل مراقب المتأخرة')" style="padding:6px 10px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">تشغيل</button>
+            <button type="button" onclick="runTriggerAction('disable_late_order_watchdog_trigger','تم إيقاف مراقب المتأخرة')" style="padding:6px 10px;border-radius:8px;border:none;background:#b91c1c;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">إيقاف</button>
+          </div>
+          <div class="pf-row" style="gap:6px;">
+            <span style="flex:1;font-weight:700;">🗄️ الأرشفة التلقائية الشهرية</span>
+            <button type="button" onclick="runTriggerAction('setup_auto_archive_trigger','تم تشغيل الأرشفة التلقائية')" style="padding:6px 10px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">تشغيل</button>
+            <button type="button" onclick="runTriggerAction('disable_auto_archive_trigger','تم إيقاف الأرشفة التلقائية')" style="padding:6px 10px;border-radius:8px;border:none;background:#b91c1c;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">إيقاف</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
   <div id="quickToolsOverlay" class="overlay hidden" style="z-index:151;" onclick="if(event.target===this) this.classList.add('hidden')">
@@ -2403,6 +2423,7 @@
           <input id="pfExpAmt" type="number" placeholder="المبلغ (ج)" style="flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
           <button type="button" onclick="addProExpense()" style="padding:8px 14px;border-radius:9px;border:none;background:#334155;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">+ إضافة مصروف</button>
         </div>
+        <button type="button" onclick="loadProExpensesList()" style="padding:7px 10px;border-radius:8px;border:1px solid #475569;background:transparent;color:inherit;font-size:.76rem;font-weight:700;cursor:pointer;">📋 عرض وحذف المصاريف المسجلة</button>
       </div>
 
       <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px;">
@@ -2423,6 +2444,7 @@
           <select id="pfPromoType" style="padding:8px;border-radius:9px;border:1px solid #cbd5e1;"><option value="percent">%</option><option value="fixed">ج</option></select>
           <button type="button" onclick="saveProPromo()" style="padding:8px 12px;border-radius:9px;border:none;background:#6d28d9;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">حفظ</button>
         </div>
+        <button type="button" onclick="loadProPromosList()" style="padding:7px 10px;border-radius:8px;border:1px solid #6d28d9;background:transparent;color:inherit;font-size:.76rem;font-weight:700;cursor:pointer;">📋 عرض وحذف الكوبونات</button>
       </div>
 
       <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:10px;">
@@ -2430,6 +2452,10 @@
         <div style="display:flex;gap:6px;">
           <input id="pfLoyPhone" type="tel" placeholder="رقم موبايل العميل" style="flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
           <button type="button" onclick="checkProLoyalty()" style="padding:8px 14px;border-radius:9px;border:none;background:#be123c;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">فحص</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <input id="pfLoyRedeemPts" type="number" min="1" placeholder="نقاط للخصم / الاستبدال" style="flex:1;min-width:0;padding:8px;border-radius:9px;border:1px solid #cbd5e1;">
+          <button type="button" onclick="redeemProLoyalty()" style="padding:8px 14px;border-radius:9px;border:none;background:#9a3412;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">خصم</button>
         </div>
       </div>
 
@@ -2933,15 +2959,14 @@
       updateHeaderState();
       const sInp = document.getElementById("posSearchInput");
       if (sInp) sInp.value = "";
-      const sDrop = document.getElementById("posSearchResults");
+      const sDrop = document.getElementById("posSuggestList");
       if (sDrop) { sDrop.innerHTML = ""; sDrop.classList.add("hidden"); }
-      if (!Array.isArray(productsBySection[activeSection]) || productsBySection[activeSection].length === 0) {
-        fetchProducts(false);
-      } else {
+      if (Array.isArray(productsBySection[activeSection]) && productsBySection[activeSection].length > 0) {
         updateHomeBadges();
         renderCats();
         renderList();
       }
+      fetchProducts(false);
       cachedReportsData = {};
       if (activeView === "accounting") {
         setAccScope(activeSection);
@@ -6845,9 +6870,140 @@ ${ord.itemsSummary}` : ""
     }
     async function loadProDebtList() {
       const out = document.getElementById("proQuickOutput");
-      const res = await callApi({ action: "get_credit_ledger" });
-      if (!res || !res.ok) { out.textContent = "تعذر التحميل."; return; }
-      out.textContent = "📒 إجمالي الديون: " + res.totalDebt + " ج\n" + (res.balances || []).map(function (b) { return "• " + b.customerName + ": " + b.balance + " ج"; }).join("\n");
+      out.textContent = "جاري تحميل حسابات الآجل...";
+      try {
+        const res = await callApi({ action: "get_credit_ledger" });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر التحميل");
+        const bals = Array.isArray(res.balances) ? res.balances : [];
+        const ents = Array.isArray(res.entries) ? res.entries.slice(0, 15) : [];
+        let html = '<div style="font-weight:900;margin-bottom:6px;">إجمالي الديون: ' + Number(res.totalDebt || 0) + ' ج</div>';
+        if (bals.length) {
+          html += bals.map(b => '<div style="padding:3px 0;border-bottom:1px solid #cbd5e144;">• ' + escapeHtml(b.customerName) + ': <b>' + b.balance + ' ج</b></div>').join('');
+        } else {
+          html += '<div style="opacity:.75;margin-bottom:6px;">لا توجد مديونيات حالية.</div>';
+        }
+        if (ents.length) {
+          html += '<div style="font-weight:800;margin:8px 0 4px;">آخر الحركات (مع إمكانية الحذف):</div>';
+          html += ents.map(e => '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #cbd5e133;font-size:.75rem;">' +
+            '<span>' + escapeHtml(e.customerName) + ' (' + (e.amount > 0 ? '+' : '') + e.amount + ' ج)</span>' +
+            '<button type="button" onclick="deleteProCreditEntry(\'' + escapeHtml(e.id) + '\')" style="padding:2px 7px;border-radius:6px;border:none;background:#b91c1c;color:#fff;font-size:.7rem;cursor:pointer;">حذف</button>' +
+            '</div>').join('');
+        }
+        out.innerHTML = html;
+      } catch (e) {
+        out.textContent = "خطأ: " + (e.message || e);
+      }
+    }
+
+    async function deleteProCreditEntry(id) {
+      if (!id || !confirm("هل تريد حذف حركة الآجل هذه نهائياً؟")) return;
+      const out = document.getElementById("proQuickOutput");
+      try {
+        const res = await callApi({ action: "delete_credit_entry", id: id });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر الحذف");
+        loadProDebtList();
+      } catch (e) {
+        out.textContent = "خطأ: " + (e.message || e);
+      }
+    }
+
+    async function loadProExpensesList() {
+      const out = document.getElementById("proQuickOutput");
+      out.textContent = "جاري تحميل المصاريف...";
+      try {
+        const res = await callApi({ action: "get_expenses" });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر التحميل");
+        const items = Array.isArray(res.items) ? res.items.slice(0, 20) : [];
+        let html = '<div style="font-weight:900;margin-bottom:6px;">إجمالي المصاريف: ' + Number(res.total || 0) + ' ج</div>';
+        if (!items.length) {
+          html += '<div style="opacity:.75;">لا توجد مصاريف مسجلة.</div>';
+        } else {
+          html += items.map(x => '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #cbd5e133;font-size:.76rem;">' +
+            '<span>' + escapeHtml(x.label) + ' — <b>' + x.amount + ' ج</b></span>' +
+            '<button type="button" onclick="deleteProExpense(\'' + escapeHtml(x.id) + '\')" style="padding:2px 7px;border-radius:6px;border:none;background:#b91c1c;color:#fff;font-size:.7rem;cursor:pointer;">حذف</button>' +
+            '</div>').join('');
+        }
+        out.innerHTML = html;
+      } catch (e) {
+        out.textContent = "خطأ: " + (e.message || e);
+      }
+    }
+
+    async function deleteProExpense(id) {
+      if (!id || !confirm("هل تريد حذف هذا المصروف؟")) return;
+      const out = document.getElementById("proQuickOutput");
+      try {
+        const res = await callApi({ action: "delete_expense", id: id });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر الحذف");
+        loadProExpensesList();
+      } catch (e) {
+        out.textContent = "خطأ: " + (e.message || e);
+      }
+    }
+
+    async function loadProPromosList() {
+      const out = document.getElementById("proQuickOutput");
+      out.textContent = "جاري تحميل الكوبونات...";
+      try {
+        const res = await callApi({ action: "get_promos" });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر التحميل");
+        const promos = Array.isArray(res.promos) ? res.promos : [];
+        if (!promos.length) {
+          out.textContent = "لا توجد كوبونات مسجلة حالياً.";
+          return;
+        }
+        out.innerHTML = '<div style="font-weight:900;margin-bottom:6px;">الكوبونات المسجلة (' + promos.length + '):</div>' +
+          promos.map(p => '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 0;border-bottom:1px solid #cbd5e133;font-size:.76rem;">' +
+            '<span><b>' + escapeHtml(p.code) + '</b> — ' + p.value + (p.type === "percent" ? "%" : " ج") + (p.active ? "" : " (موقوف)") + '</span>' +
+            '<button type="button" onclick="deleteProPromo(\'' + escapeHtml(p.code) + '\')" style="padding:2px 7px;border-radius:6px;border:none;background:#b91c1c;color:#fff;font-size:.7rem;cursor:pointer;">حذف</button>' +
+            '</div>').join('');
+      } catch (e) {
+        out.textContent = "خطأ: " + (e.message || e);
+      }
+    }
+
+    async function deleteProPromo(code) {
+      if (!code || !confirm("هل تريد حذف الكوبون " + code + "؟")) return;
+      const out = document.getElementById("proQuickOutput");
+      try {
+        const res = await callApi({ action: "delete_promo", code: code });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر الحذف");
+        loadProPromosList();
+      } catch (e) {
+        out.textContent = "خطأ: " + (e.message || e);
+      }
+    }
+
+    async function redeemProLoyalty() {
+      const phone = (document.getElementById("pfLoyPhone").value || "").trim();
+      const pts = Number(document.getElementById("pfLoyRedeemPts").value || 0);
+      const out = document.getElementById("proQuickOutput");
+      if (!phone || pts <= 0) {
+        out.textContent = "اكتب رقم موبايل العميل وعدد النقاط المطلوب خصمها.";
+        return;
+      }
+      out.textContent = "جاري خصم النقاط...";
+      try {
+        const res = await callApi({ action: "redeem_loyalty_points", phone: phone, points: pts });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تعذر الخصم");
+        document.getElementById("pfLoyRedeemPts").value = "";
+        out.textContent = "تم خصم " + pts + " نقطة ✓ — الرصيد المتبقي: " + res.remaining + " نقطة.";
+      } catch (e) {
+        out.textContent = "خطأ: " + (e.message || e);
+      }
+    }
+
+    async function runTriggerAction(action, okMsg) {
+      const status = document.getElementById("proSettingsStatus");
+      if (status) status.textContent = "جاري التنفيذ...";
+      try {
+        const res = await callApi({ action: action });
+        if (!res || !res.ok) throw new Error((res && res.message) || "فشلت العملية");
+        if (status) status.textContent = (res.message || okMsg) + " ✓";
+        if (typeof showToast === "function") showToast(okMsg, "ok");
+      } catch (e) {
+        if (status) status.textContent = "خطأ: " + (e.message || e);
+      }
     }
     async function loadProReorderList() {
       const out = document.getElementById("proQuickOutput");
