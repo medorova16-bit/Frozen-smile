@@ -1546,6 +1546,10 @@
         <span class="drawer-item-right"><span class="drawer-icon">⏳</span><span>تنبيهات الصلاحية (20 يوم)</span></span>
         <span>‹</span>
       </button>
+      <button type="button" class="drawer-item admin-only-item" onclick="closeDrawer(); openProFeaturesModal();">
+        <span class="drawer-item-right"><span class="drawer-icon">⚡</span><span>المميزات الاحترافية (ON/OFF)</span></span>
+        <span>‹</span>
+      </button>
       <button type="button" class="drawer-item admin-only-item" onclick="closeDrawer(); openBackupToolsModal();">
         <span class="drawer-item-right"><span class="drawer-icon">💾</span><span>نسخة احتياطية (Drive)</span></span>
         <span>‹</span>
@@ -1674,6 +1678,10 @@
       <div>
         <label class="field-label">سعر التكلفة / الشراء للقطعة (يُحفظ للقطاعي والجملة معاً)</label>
         <input id="editCostPriceInput" class="field-input" type="number" min="0" step="0.5" placeholder="مثال: 165" />
+      </div>
+      <div>
+        <label class="field-label">تاريخ الصلاحية (اختياري — للتنبيه قبل 20 يوم)</label>
+        <input id="editExpiryDateInput" class="field-input" type="date" />
       </div>
       <div style="display:flex;gap:8px;margin-top:4px;">
         <button type="button" class="primary-btn" id="saveEditPriceBtn" onclick="submitEditPrice()">حفظ السعر</button>
@@ -2079,6 +2087,14 @@
   <!-- ===== Bottom POS Action Bar ===== -->
   <div class="bottom-bar empty-cart" id="bottomBar">
     <input id="saleNoteInput" class="mini-input" type="text" placeholder="ملاحظة اختيارية (اسم العميل / رقم الفاتورة)..." />
+    <div id="posPayRow" style="display:none;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap;">
+      <input id="salePaidInput" class="mini-input" type="number" inputmode="decimal" min="0" step="any" placeholder="المدفوع من العميل (ج)..." oninput="updatePosPaymentCalc()" style="flex:1;min-width:130px;margin:0;" />
+      <span id="saleChangeBadge" style="font-size:12px;font-weight:800;padding:4px 9px;border-radius:8px;background:#f1f5f9;color:#334155;white-space:nowrap;"></span>
+      <label id="saleCreditWrap" style="display:none;align-items:center;gap:4px;font-size:11.5px;font-weight:700;color:#9a3412;cursor:pointer;white-space:nowrap;">
+        <input id="salePostCreditChk" type="checkbox" style="width:14px;height:14px;" />
+        <span>ترحيل للآجل</span>
+      </label>
+    </div>
     <div class="bottom-bar-row">
       <div class="summary-text">
         <span id="summaryCount">0 صنف • 0 قطعة</span>
@@ -2102,7 +2118,63 @@
   </div>
 </div>
 
-<div id="expiryAlertsOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('expiryAlertsOverlay').classList.add('hidden')">
+  <!-- Pro Feature Flags Control Center (v6.0) -->
+  <div id="proFeaturesOverlay" class="modal-overlay hidden" style="z-index:10060;">
+    <div class="modal-card" style="max-width:560px;max-height:88vh;overflow-y:auto;">
+      <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.05rem;">⚡ المميزات الاحترافية (تشغيل / إيقاف)</h3>
+        <button type="button" onclick="document.getElementById('proFeaturesOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:inherit;">×</button>
+      </div>
+      <div id="proFeaturesStatus" style="font-size:.82rem;opacity:.85;margin-bottom:10px;">كل المميزات تبدأ متوقفة (OFF) ولا تعمل إلا عند تفعيلها.</div>
+      <div id="proFeaturesList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <hr style="border:none;border-top:1px solid rgba(148,163,184,.25);margin:14px 0;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:.82rem;">
+        <label>حد النواقص الفوري <input id="pfLowTh" type="number" min="0" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;"></label>
+        <label>تأخير الأوردر (دقيقة) <input id="pfLateMin" type="number" min="5" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;"></label>
+        <label>أيام الأرشفة التلقائية <input id="pfArchDays" type="number" min="30" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;"></label>
+        <label>جنيه لكل نقطة ولاء <input id="pfLoyaltyRate" type="number" min="1" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;"></label>
+      </div>
+      <label style="display:block;font-size:.82rem;margin-top:8px;">رسالة وضع الصيانة
+        <input id="pfMaintMsg" type="text" style="width:100%;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+      </label>
+      <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:8px;padding:9px;border-radius:10px;border:none;background:#0f766e;color:#fff;font-weight:700;cursor:pointer;">💾 حفظ الإعدادات الرقمية والرسالة</button>
+      <hr style="border:none;border-top:1px solid rgba(148,163,184,.25);margin:14px 0;">
+      <div style="font-weight:700;font-size:.9rem;margin-bottom:8px;">🛠️ أدوات سريعة</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px;">
+        <button type="button" onclick="runProQuickAction('send_monthly_summary_now','تم إرسال التقرير الشهري')" style="padding:8px;border-radius:8px;border:none;background:#1d4ed8;color:#fff;font-size:.8rem;cursor:pointer;">📅 إرسال شهري الآن</button>
+        <button type="button" onclick="runProQuickAction('run_late_order_watchdog_now','تم فحص الأوردرات المتأخرة')" style="padding:8px;border-radius:8px;border:none;background:#b45309;color:#fff;font-size:.8rem;cursor:pointer;">⏰ فحص المتأخرة الآن</button>
+        <button type="button" onclick="loadProReorderList()" style="padding:8px;border-radius:8px;border:none;background:#4338ca;color:#fff;font-size:.8rem;cursor:pointer;">📦 اقتراحات الشراء</button>
+        <button type="button" onclick="loadProDebtList()" style="padding:8px;border-radius:8px;border:none;background:#9a3412;color:#fff;font-size:.8rem;cursor:pointer;">📒 حسابات الآجل</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="pfShiftCash" type="number" placeholder="نقدية الدرج الفعلية (ج)" style="flex:1;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+        <button type="button" onclick="submitProShiftClose()" style="padding:6px 10px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:.8rem;cursor:pointer;">💵 تقفيل الشيفت</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="pfExpLabel" type="text" placeholder="بند مصروف (كهربا/نقل)" style="flex:1;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+        <input id="pfExpAmt" type="number" placeholder="المبلغ" style="width:90px;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+        <button type="button" onclick="addProExpense()" style="padding:6px 10px;border-radius:8px;border:none;background:#334155;color:#fff;font-size:.8rem;cursor:pointer;">+ مصروف</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="pfCredName" type="text" placeholder="عميل آجل" style="flex:1;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+        <input id="pfCredAmt" type="number" placeholder="المبلغ" style="width:85px;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+        <select id="pfCredType" style="padding:6px;border-radius:8px;border:1px solid #cbd5e1;"><option value="debt">آجل (+)</option><option value="payment">سداد (-)</option></select>
+        <button type="button" onclick="addProCredit()" style="padding:6px 8px;border-radius:8px;border:none;background:#7c2d12;color:#fff;font-size:.8rem;cursor:pointer;">حفظ</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="pfPromoCode" type="text" placeholder="كود كوبون" style="flex:1;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+        <input id="pfPromoVal" type="number" placeholder="القيمة" style="width:80px;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+        <select id="pfPromoType" style="padding:6px;border-radius:8px;border:1px solid #cbd5e1;"><option value="percent">%</option><option value="fixed">ج</option></select>
+        <button type="button" onclick="saveProPromo()" style="padding:6px 8px;border-radius:8px;border:none;background:#6d28d9;color:#fff;font-size:.8rem;cursor:pointer;">كوبون</button>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <input id="pfLoyPhone" type="tel" placeholder="موبايل عميل للولاء" style="flex:1;padding:6px;border-radius:8px;border:1px solid #cbd5e1;">
+        <button type="button" onclick="checkProLoyalty()" style="padding:6px 10px;border-radius:8px;border:none;background:#be123c;color:#fff;font-size:.8rem;cursor:pointer;">فحص النقاط</button>
+      </div>
+      <div id="proQuickOutput" style="font-size:.8rem;white-space:pre-wrap;background:rgba(15,23,42,.06);padding:8px;border-radius:8px;max-height:180px;overflow-y:auto;"></div>
+    </div>
+  </div>
+  <div id="expiryAlertsOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('expiryAlertsOverlay').classList.add('hidden')">
   <div class="modal-card" style="max-width:420px;max-height:82vh;display:flex;flex-direction:column;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
       <h3 style="margin:0;font-size:16px;font-weight:900;color:#b45309;">⏳ تنبيهات الصلاحية</h3>
@@ -2147,6 +2219,14 @@
       <button type="button" class="btn btn-outline" onclick="saveTelegramConfig()">💾 حفظ إعدادات تيليجرام</button>
       <button type="button" class="btn btn-primary" onclick="sendDailySummaryNow()">📤 إرسال ملخص اليوم الآن</button>
       <button type="button" class="btn btn-outline" onclick="setupDailySummaryTrigger()">⏰ تفعيل الإرسال التلقائي (11 مساءً)</button>
+      <div style="margin-top:4px;padding-top:8px;border-top:1px dashed #cbd5e1;display:flex;flex-direction:column;gap:6px;">
+        <div id="weeklySummaryStatus" style="font-size:12px;font-weight:800;color:#475569;text-align:center;">📅 التقرير الأسبوعي: جاري الفحص...</div>
+        <button type="button" class="btn btn-outline" onclick="sendWeeklySummaryNow()">📅 إرسال التقرير الأسبوعي الآن</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn btn-outline" style="flex:1;color:#065f46;border-color:#a7f3d0;" onclick="setupWeeklySummaryTrigger()">⏰ تفعيل (الجمعة 10 م)</button>
+          <button type="button" class="btn btn-outline" style="flex:1;color:#991b1b;border-color:#fecaca;" onclick="disableWeeklySummaryTrigger()">⏹️ إيقاف</button>
+        </div>
+      </div>
       <pre id="dailySummaryPreview" style="display:none;margin:4px 0 0;white-space:pre-wrap;font-family:inherit;font-size:12px;font-weight:700;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:8px;color:#0f172a;"></pre>
     </div>
     <button type="button" class="btn btn-outline" style="width:100%;" onclick="document.getElementById('dailySummaryOverlay').classList.add('hidden')">إغلاق</button>
@@ -2198,7 +2278,7 @@
 </div>
 
   <script>
-    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFHS7XaaNfmNLpMLQ0Rn0djlSMB0nsT8SUePAfvPc6JZGsNtMk6fnLXXj-TaF7cRXmCw/exec";
+    const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyZO5_9d6ih-n7yCqKVb24OabmBo1tDywwZfLqt3MMTXS6Wk0Wd-qcrhj73BTWAhS0Dyw/exec";
     const STORE_KEY = "frozen_smile_cashier_cfg_v4";
     const OFFLINE_PRODUCTS_KEY = "frozen_smile_offline_products_v1";
     const OFFLINE_DASH_KEY = "frozen_smile_offline_dash_v1";
@@ -2354,6 +2434,7 @@
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzu6HW42KQHSz0xdP8Fw5G83aWB7rJ1rgPreVlonx8G2CRBuduySNAXLzubLHLxZnUmWQ/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbyMSPpx-bd44KB-Yn-UeyCix3mC233hQw16xJjZARU0wtVQIUXivDj5T3Mn1EEXGUXKFg/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbxt8W42A9WTecoph4QVL3Xo4w7jaSxCPT1AYRXAOaO8GRyDfnyjumPvfOVxgGFrkchgqw/exec" ||
+          cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbzFHS7XaaNfmNLpMLQ0Rn0djlSMB0nsT8SUePAfvPc6JZGsNtMk6fnLXXj-TaF7cRXmCw/exec" ||
           cfg.scriptUrl === "https://script.google.com/macros/s/AKfycbwbhsKaeUssFwibD9MsvTQwhAdzY4Q6aNhzPDf727k8Uyh64ru6q7AKi9IcshPAOL7cZA/exec"
         )) {
           cfg.scriptUrl = DEFAULT_SCRIPT_URL;
@@ -2675,6 +2756,7 @@
       document.getElementById("editPriceMainLabel").textContent = isW ? "سعر القطعة الجديد (جنيه)" : "السعر الجديد (جنيه)";
       document.getElementById("editPriceInput").value = Number(prod.price || 0);
       document.getElementById("editCostPriceInput").value = Number(prod.costPrice || 0) || "";
+      const _expEl = document.getElementById("editExpiryDateInput"); if (_expEl) { _expEl.value = String(prod.expiryDate || "").replace(/\//g, "-").slice(0, 10); }
       const cWrap = document.getElementById("editCartonPriceWrap");
       if (isW) {
         cWrap.classList.remove("hidden");
@@ -2708,7 +2790,8 @@
           id: editingPriceProd.id,
           rowIndex: editingPriceProd.rowIndex,
           price: newPrice,
-          costPrice: costRaw !== "" ? Math.max(0, Number(costRaw) || 0) : undefined
+          costPrice: costRaw !== "" ? Math.max(0, Number(costRaw) || 0) : undefined,
+          expiryDate: (document.getElementById("editExpiryDateInput") ? document.getElementById("editExpiryDateInput").value.trim() : undefined)
         };
         if (activeSection === "wholesale") {
           payload.cartonPrice = Number(document.getElementById("editCartonPriceInput").value || 0);
@@ -2719,6 +2802,7 @@
         if (activeSection === "wholesale" && res.cartonPrice !== undefined) {
           editingPriceProd.cartonPrice = Number(res.cartonPrice);
         }
+        if (res.expiryDate !== undefined) { editingPriceProd.expiryDate = res.expiryDate; }
         if (res.costPrice !== undefined) {
           editingPriceProd.costPrice = Number(res.costPrice || 0);
           productsBySection.retail = null;
@@ -2901,7 +2985,7 @@
 
     function clearSelection() {
       draftQty = {}; draftUnit = {};
-      document.getElementById("saleNoteInput").value = "";
+      document.getElementById("saleNoteInput").value = ""; const _pi = document.getElementById("salePaidInput"); if (_pi) _pi.value = ""; const _cc = document.getElementById("salePostCreditChk"); if (_cc) _cc.checked = false; if (typeof updatePosPaymentCalc === "function") updatePosPaymentCalc(false);
       renderList();
       updateSummary();
     }
@@ -3551,6 +3635,8 @@
       document.getElementById("summaryTotal").textContent = mode === "deduct"
         ? `الإجمالي: ${Math.round(totalMoney * 100) / 100} ج`
         : `إجمالي التوريد: ${totalPieces} قطعة`;
+      window.__lastPosInvoiceTotal = Math.round(totalMoney * 100) / 100;
+      if (typeof updatePosPaymentCalc === "function") updatePosPaymentCalc(entries.length > 0 && mode === "deduct");
 
       const submitBtn = document.getElementById("submitBtn");
       submitBtn.disabled = entries.length === 0;
@@ -3590,12 +3676,13 @@
           section: activeSection,
           mode,
           items,
-          note: document.getElementById("saleNoteInput").value.trim()
+          note: buildPosNoteWithPayment_(document.getElementById("saleNoteInput").value.trim())
         });
         if (!data || data.ok !== true) {
           showToast((data && (data.message || data.error)) || "تعذر تحديث المخزون.", "err");
           return;
         }
+        await tryPostPosCreditIfChecked_();
         clearSelection();
         productsBySection.retail = null;
         productsBySection.wholesale = null;
@@ -5965,7 +6052,50 @@ ${ord.itemsSummary}` : ""
       }
     }
 
-    async function sendDailySummaryNow() {
+    function updateWeeklyStatusLabel(enabled) {
+      const el = document.getElementById("weeklySummaryStatus");
+      if (!el) return;
+      el.textContent = enabled ? "📅 التقرير الأسبوعي: مفعّل ✅ (الجمعة 10 م)" : "📅 التقرير الأسبوعي: متوقف ⏹️";
+      el.style.color = enabled ? "#065f46" : "#64748b";
+    }
+
+    async function sendWeeklySummaryNow() {
+      const out = document.getElementById("dailySummaryResult");
+      if (out) out.textContent = "جاري تجهيز التقرير الأسبوعي...";
+      try {
+        const res = await callApi({ action: "send_weekly_summary_now" });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "تعذر الإرسال");
+        if (out) out.textContent = res.summary || "تم الإرسال.";
+        showToast("✅ تم إرسال التقرير الأسبوعي على تيليجرام", "ok");
+      } catch (err) {
+        if (out) out.textContent = "❌ " + err.message;
+        showToast("خطأ: " + err.message, "err");
+      }
+    }
+
+    async function setupWeeklySummaryTrigger() {
+      try {
+        const res = await callApi({ action: "setup_weekly_summary_trigger" });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "تعذر التفعيل");
+        updateWeeklyStatusLabel(true);
+        showToast("✅ " + (res.message || "تم تفعيل التقرير الأسبوعي"), "ok");
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      }
+    }
+
+    async function disableWeeklySummaryTrigger() {
+      try {
+        const res = await callApi({ action: "disable_weekly_summary_trigger" });
+        if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "تعذر الإيقاف");
+        updateWeeklyStatusLabel(false);
+        showToast("⏹️ " + (res.message || "تم إيقاف التقرير الأسبوعي"), "ok");
+      } catch (err) {
+        showToast("خطأ: " + err.message, "err");
+      }
+    }
+
+        async function sendDailySummaryNow() {
       try {
         const res = await callApi({ action: "send_daily_summary_now" });
         if (!res || !res.ok) throw new Error((res && (res.message || res.error)) || "فشل الإرسال");
@@ -6316,6 +6446,225 @@ ${ord.itemsSummary}` : ""
         startDriverResponsePolling();
       }
     })();
+  
+    // === PRO FEATURE FLAGS CONTROL CENTER (v6.0) ===
+    const PRO_FEATURES_META = [
+      { key: "new_order_tg_alert", label: "🛒 تنبيه فوري بالأوردرات الجديدة (تليجرام)" },
+      { key: "instant_low_stock_alert", label: "⚠️ تنبيه فوري عند نفاذ/هبوط صنف" },
+      { key: "auto_hide_out_of_stock", label: "👁️ إخفاء تلقائي للصنف عند 0 (قطاعي فقط)" },
+      { key: "audit_price_delete_alert", label: "🛡️ رادار أمان لتعديل الأسعار/الحذف/المخزون" },
+      { key: "monthly_summary_trigger", label: "📅 التقرير الشهري التلقائي (يوم 1 • 9 ص)" },
+      { key: "tg_find_command", label: "🔎 بحث سريع من بوت تليجرام (/find)" },
+      { key: "maintenance_mode", label: "🚧 وضع الصيانة / إغلاق المتجر مؤقتاً" },
+      { key: "expenses_tracking", label: "💸 دفتر المصاريف اليومية (صافي الربح الحقيقي)" },
+      { key: "credit_ledger", label: "📒 حسابات الآجل والديون لعملاء الجملة" },
+      { key: "late_order_watchdog", label: "⏰ تنبيه الأوردرات المتأخرة (كل 30 د)" },
+      { key: "shift_close_drawer", label: "💵 تقفيل الشيفت وجرد الدرج" },
+      { key: "smart_reorder_list", label: "📦 قائمة طلبات الشراء الذكية" },
+      { key: "promo_codes", label: "🎟️ أكواد خصم / كوبونات" },
+      { key: "loyalty_points", label: "⭐ نقاط ولاء للعملاء برقم الموبايل" },
+      { key: "auto_archive_trigger", label: "🗄️ أرشفة تلقائية شهرية للبيانات القديمة" }
+    ];
+
+    async function openProFeaturesModal() {
+      const ov = document.getElementById("proFeaturesOverlay");
+      const status = document.getElementById("proFeaturesStatus");
+      const list = document.getElementById("proFeaturesList");
+      ov.classList.remove("hidden");
+      status.textContent = "جاري تحميل حالة المميزات من السيرفر...";
+      list.innerHTML = "";
+      try {
+        const res = await callApi({ action: "get_feature_flags" });
+        if (!res || !res.ok) throw new Error((res && res.message) || "تأكد من نشر أحدث نسخة من اكاشير.gs (v6.0)");
+        renderProFeaturesUI(res);
+        status.textContent = "تم التحميل ✓ — أي تغيير يُحفظ فوراً في السيرفر.";
+      } catch (e) {
+        status.textContent = "تنبيه: " + (e.message || e);
+      }
+    }
+
+    function renderProFeaturesUI(res) {
+      const flags = res.flags || {};
+      const cfg = res.config || {};
+      const list = document.getElementById("proFeaturesList");
+      list.innerHTML = PRO_FEATURES_META.map(function (m) {
+        const on = Boolean(flags[m.key]);
+        return '<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(148,163,184,.12);">' +
+          '<span style="font-size:.84rem;font-weight:600;">' + m.label + '</span>' +
+          '<button type="button" onclick="toggleProFeature(\'' + m.key + '\',' + (!on) + ')" style="padding:5px 12px;border-radius:999px;border:none;font-weight:700;font-size:.76rem;cursor:pointer;background:' + (on ? '#16a34a' : '#64748b') + ';color:#fff;">' + (on ? 'ON' : 'OFF') + '</button>' +
+        '</div>';
+      }).join("");
+      document.getElementById("pfLowTh").value = cfg.low_stock_threshold ?? 3;
+      document.getElementById("pfLateMin").value = cfg.late_order_minutes ?? 30;
+      document.getElementById("pfArchDays").value = cfg.auto_archive_days ?? 90;
+      document.getElementById("pfLoyaltyRate").value = cfg.loyalty_egp_per_point ?? 20;
+      document.getElementById("pfMaintMsg").value = cfg.maintenance_message || "";
+    }
+
+    async function toggleProFeature(key, enabled) {
+      const status = document.getElementById("proFeaturesStatus");
+      status.textContent = "جاري التحديث...";
+      try {
+        const res = await callApi({ action: "set_feature_flag", key: key, enabled: enabled });
+        if (!res || !res.ok) throw new Error((res && res.message) || "فشل التحديث");
+        renderProFeaturesUI(res);
+        status.textContent = "تم حفظ الحالة: " + (enabled ? "مفعّلة ON" : "متوقفة OFF");
+      } catch (e) {
+        status.textContent = "خطأ: " + (e.message || e);
+      }
+    }
+
+    async function saveProFeaturesConfig() {
+      const status = document.getElementById("proFeaturesStatus");
+      status.textContent = "جاري حفظ الإعدادات...";
+      try {
+        const res = await callApi({
+          action: "set_feature_flag",
+          config: {
+            low_stock_threshold: Number(document.getElementById("pfLowTh").value || 3),
+            late_order_minutes: Number(document.getElementById("pfLateMin").value || 30),
+            auto_archive_days: Number(document.getElementById("pfArchDays").value || 90),
+            loyalty_egp_per_point: Number(document.getElementById("pfLoyaltyRate").value || 20),
+            maintenance_message: String(document.getElementById("pfMaintMsg").value || "").trim()
+          }
+        });
+        if (!res || !res.ok) throw new Error("فشل الحفظ");
+        renderProFeaturesUI(res);
+        status.textContent = "✅ تم حفظ الإعدادات بنجاح.";
+      } catch (e) { status.textContent = "خطأ: " + (e.message || e); }
+    }
+
+    async function runProQuickAction(action, okMsg) {
+      const out = document.getElementById("proQuickOutput");
+      out.textContent = "جاري التنفيذ...";
+      try {
+        const res = await callApi({ action: action });
+        out.textContent = (res && res.ok) ? ("✅ " + okMsg + "\n" + JSON.stringify(res)) : ("⚠️ " + ((res && res.message) || "تعذر التنفيذ"));
+      } catch (e) { out.textContent = "خطأ: " + (e.message || e); }
+    }
+    async function submitProShiftClose() {
+      const cash = Number(document.getElementById("pfShiftCash").value || 0);
+      const out = document.getElementById("proQuickOutput");
+      out.textContent = "جاري تقفيل الشيفت...";
+      const res = await callApi({ action: "submit_shift_close", actualCash: cash });
+      out.textContent = (res && res.ok) ? ("💵 مبيعات اليوم: " + res.expected + " ج | الدرج: " + res.actualCash + " ج | الفرق: " + res.diff + " ج") : "تعذر التقفيل.";
+    }
+    async function addProExpense() {
+      const label = document.getElementById("pfExpLabel").value.trim();
+      const amount = Number(document.getElementById("pfExpAmt").value || 0);
+      const out = document.getElementById("proQuickOutput");
+      const res = await callApi({ action: "add_expense", label: label, amount: amount });
+      out.textContent = (res && res.ok) ? ("✅ تم تسجيل المصروف: " + label + " (" + amount + " ج)") : ((res && res.message) || "تعذر الحفظ.");
+    }
+    async function addProCredit() {
+      const customerName = document.getElementById("pfCredName").value.trim();
+      const amount = Number(document.getElementById("pfCredAmt").value || 0);
+      const type = document.getElementById("pfCredType").value;
+      const out = document.getElementById("proQuickOutput");
+      const res = await callApi({ action: "add_credit_entry", customerName: customerName, amount: amount, type: type });
+      out.textContent = (res && res.ok) ? ("✅ تم حفظ حركة الآجل للعميل: " + customerName) : ((res && res.message) || "تعذر الحفظ.");
+    }
+    async function loadProDebtList() {
+      const out = document.getElementById("proQuickOutput");
+      const res = await callApi({ action: "get_credit_ledger" });
+      if (!res || !res.ok) { out.textContent = "تعذر التحميل."; return; }
+      out.textContent = "📒 إجمالي الديون: " + res.totalDebt + " ج\n" + (res.balances || []).map(function (b) { return "• " + b.customerName + ": " + b.balance + " ج"; }).join("\n");
+    }
+    async function loadProReorderList() {
+      const out = document.getElementById("proQuickOutput");
+      const res = await callApi({ action: "get_reorder_suggestions", daysAhead: 14 });
+      if (!res || !res.ok) { out.textContent = "تعذر التحميل."; return; }
+      out.textContent = (res.items || []).length ? ("📦 اقتراحات الشراء (14 يوم):\n" + res.items.slice(0, 25).map(function (i) { return "• " + i.name + " | حالياً: " + i.stock + " | اطلب: " + i.suggestedQty; }).join("\n")) : "✅ المخزون كافٍ.";
+    }
+    async function saveProPromo() {
+      const code = document.getElementById("pfPromoCode").value.trim();
+      const value = Number(document.getElementById("pfPromoVal").value || 0);
+      const type = document.getElementById("pfPromoType").value;
+      const out = document.getElementById("proQuickOutput");
+      const res = await callApi({ action: "save_promo", code: code, value: value, type: type });
+      out.textContent = (res && res.ok) ? ("✅ تم حفظ الكوبون: " + code.toUpperCase()) : ((res && res.message) || "تعذر الحفظ.");
+    }
+    async function checkProLoyalty() {
+      const phone = document.getElementById("pfLoyPhone").value.trim();
+      const out = document.getElementById("proQuickOutput");
+      const res = await callApi({ action: "get_loyalty_balance", phone: phone });
+      out.textContent = (res && res.ok) ? ("⭐ رصيد العميل " + (res.customerName || phone) + ": " + res.points + " نقطة") : ((res && res.message) || "تعذر الفحص.");
+    }
+
+  
+    // === POS PAID / CHANGE / PARTIAL CREDIT CALCULATOR ===
+    window.__lastPosInvoiceTotal = 0;
+    function getPosPaidMetrics_() {
+      const total = Math.round((Number(window.__lastPosInvoiceTotal || 0)) * 100) / 100;
+      const inp = document.getElementById("salePaidInput");
+      const raw = inp ? String(inp.value || "").trim() : "";
+      if (raw === "") return { hasPaid: false, total: total, paid: 0, diff: 0 };
+      const paid = Math.round((Number(raw) || 0) * 100) / 100;
+      const diff = Math.round((paid - total) * 100) / 100;
+      return { hasPaid: true, total: total, paid: paid, diff: diff };
+    }
+    function updatePosPaymentCalc(forceShow) {
+      const row = document.getElementById("posPayRow");
+      const badge = document.getElementById("saleChangeBadge");
+      const credWrap = document.getElementById("saleCreditWrap");
+      if (!row || !badge) return;
+      const show = forceShow !== undefined ? Boolean(forceShow) : (mode === "deduct" && window.__lastPosInvoiceTotal > 0);
+      row.style.display = show ? "flex" : "none";
+      if (!show) return;
+      const m = getPosPaidMetrics_();
+      if (!m.hasPaid) {
+        badge.textContent = "اختياري: اكتب المدفوع";
+        badge.style.background = "#f1f5f9";
+        badge.style.color = "#475569";
+        if (credWrap) credWrap.style.display = "none";
+        return;
+      }
+      if (m.diff > 0) {
+        badge.textContent = "الباقي للعميل: " + m.diff + " ج";
+        badge.style.background = "#dbeafe";
+        badge.style.color = "#1e40af";
+        if (credWrap) credWrap.style.display = "none";
+      } else if (m.diff < 0) {
+        badge.textContent = "المتبقي عليه: " + Math.abs(m.diff) + " ج";
+        badge.style.background = "#fee2e2";
+        badge.style.color = "#991b1b";
+        if (credWrap) credWrap.style.display = "inline-flex";
+      } else {
+        badge.textContent = "✅ خالص بالكامل";
+        badge.style.background = "#dcfce7";
+        badge.style.color = "#166534";
+        if (credWrap) credWrap.style.display = "none";
+      }
+    }
+    function buildPosNoteWithPayment_(baseNote) {
+      if (mode !== "deduct") return baseNote;
+      const m = getPosPaidMetrics_();
+      if (!m.hasPaid) return baseNote;
+      const part = m.diff > 0
+        ? ("مدفوع " + m.paid + " ج • باقي للعميل " + m.diff + " ج")
+        : (m.diff < 0 ? ("مدفوع " + m.paid + " ج • متبقي عليه " + Math.abs(m.diff) + " ج") : ("مدفوع " + m.paid + " ج • خالص"));
+      return baseNote ? (baseNote + " | " + part) : part;
+    }
+    async function tryPostPosCreditIfChecked_() {
+      try {
+        if (mode !== "deduct") return;
+        const chk = document.getElementById("salePostCreditChk");
+        if (!chk || !chk.checked) return;
+        const m = getPosPaidMetrics_();
+        if (!m.hasPaid || m.diff >= 0) return;
+        const cust = (document.getElementById("saleNoteInput").value || "").trim() || "عميل كاشير";
+        const debtAmt = Math.abs(m.diff);
+        await callApi({
+          action: "add_credit_entry",
+          customerName: cust,
+          amount: debtAmt,
+          type: "debt",
+          note: "متبقي فاتورة بيع (إجمالي " + m.total + " ج • مدفوع " + m.paid + " ج)"
+        });
+        showToast("تم ترحيل " + debtAmt + " ج لحساب الآجل (" + cust + ")", "ok");
+      } catch (_) {}
+    }
+
   </script>
 </body>
 </html>
