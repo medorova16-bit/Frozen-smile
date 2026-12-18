@@ -2119,8 +2119,8 @@
 </div>
 
   <!-- Pro Feature Flags Control Center (v6.0) -->
-  <div id="proFeaturesOverlay" class="modal-overlay hidden" style="z-index:10060;">
-    <div class="modal-card" style="max-width:560px;max-height:88vh;overflow-y:auto;">
+  <div id="proFeaturesOverlay" class="overlay hidden" style="z-index:150;" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="width:94%;max-width:520px;max-height:86vh;overflow-y:auto;margin:auto;">
       <div class="modal-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <h3 style="margin:0;font-size:1.05rem;">⚡ المميزات الاحترافية (تشغيل / إيقاف)</h3>
         <button type="button" onclick="document.getElementById('proFeaturesOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.4rem;cursor:pointer;color:inherit;">×</button>
