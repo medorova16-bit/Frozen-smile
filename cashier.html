@@ -2518,6 +2518,159 @@
       color: #fda4af !important;
     }
 
+
+    /* ===== v7.2.1 COMPACT ONE-PAGE COLORFUL 3D SIDE DRAWER ===== */
+    #sideDrawer.side-drawer {
+      background:
+        radial-gradient(120% 45% at 85% 0%, rgba(56,189,248,.22) 0%, transparent 55%),
+        linear-gradient(180deg, #0b2450 0%, #071633 58%, #040d21 100%) !important;
+      border-left: 1.5px solid rgba(125,211,252,.28) !important;
+      box-shadow: -10px 0 36px rgba(0,0,0,.55) !important;
+    }
+    body.fs-burgundy #sideDrawer.side-drawer {
+      background:
+        radial-gradient(120% 45% at 85% 0%, rgba(244,63,94,.24) 0%, transparent 55%),
+        linear-gradient(180deg, #4b071d 0%, #2b0411 58%, #150208 100%) !important;
+      border-left: 1.5px solid rgba(253,164,175,.30) !important;
+    }
+    #sideDrawer .drawer-head {
+      background: rgba(255,255,255,.06) !important;
+      border-bottom: 1px solid rgba(255,255,255,.14) !important;
+      padding: 8px 12px !important;
+      min-height: 44px !important;
+    }
+    #sideDrawer .drawer-brand {
+      color: #ffffff !important;
+      font-weight: 900 !important;
+      font-size: 13.5px !important;
+      text-shadow: 0 2px 6px rgba(0,0,0,.35) !important;
+    }
+    #sideDrawer .drawer-close {
+      background: rgba(255,255,255,.14) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255,255,255,.28) !important;
+      border-radius: 10px !important;
+      width: 28px !important;
+      height: 28px !important;
+      font-size: 13px !important;
+      font-weight: 900 !important;
+      padding: 0 !important;
+    }
+    #sideDrawer .drawer-list {
+      padding: 6px 8px 6px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 4px !important;
+      overflow-y: auto !important;
+    }
+    #sideDrawer .drawer-item {
+      position: relative !important;
+      overflow: hidden !important;
+      border-radius: 11px !important;
+      border: 1px solid rgba(255,255,255,.30) !important;
+      padding: 3px 7px !important;
+      min-height: 36px !important;
+      height: 36px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      gap: 6px !important;
+      color: #ffffff !important;
+      font-size: 11.5px !important;
+      font-weight: 800 !important;
+      line-height: 1.15 !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,.32) !important;
+      box-shadow:
+        0 3px 8px rgba(0,0,0,.28),
+        inset 0 1px 0 rgba(255,255,255,.36),
+        inset 0 -1.5px 3px rgba(0,0,0,.18) !important;
+      transition: transform .12s ease !important;
+      margin: 0 !important;
+      box-sizing: border-box !important;
+      flex-shrink: 0 !important;
+    }
+    #sideDrawer .drawer-item::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 54% 0;
+      background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.03) 100%);
+      pointer-events: none;
+      border-radius: 10px 10px 60% 60%;
+    }
+    #sideDrawer .drawer-item:active {
+      transform: scale(.97) !important;
+    }
+    #sideDrawer .drawer-item-right {
+      position: relative;
+      z-index: 2;
+      display: flex !important;
+      align-items: center !important;
+      gap: 7px !important;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+    }
+    #sideDrawer .drawer-item-right > span:last-child {
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+    }
+    #sideDrawer .dr3d-img {
+      width: 26px !important;
+      height: 26px !important;
+      object-fit: contain !important;
+      flex-shrink: 0 !important;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,.34)) !important;
+      pointer-events: none !important;
+    }
+    #sideDrawer .dr3d-chev {
+      position: relative;
+      z-index: 2;
+      width: 18px !important;
+      height: 18px !important;
+      border-radius: 50% !important;
+      background: rgba(255,255,255,.20) !important;
+      border: 1px solid rgba(255,255,255,.55) !important;
+      color: #ffffff !important;
+      font-size: 12px !important;
+      font-weight: 900 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      flex-shrink: 0 !important;
+      line-height: 1 !important;
+      padding-bottom: 1px !important;
+    }
+    #sideDrawer .drawer-sep {
+      display: none !important;
+    }
+    #sideDrawer .drawer-foot {
+      background: rgba(0,0,0,.22) !important;
+      border-top: 1px solid rgba(255,255,255,.12) !important;
+      color: rgba(255,255,255,.78) !important;
+      font-size: 10.5px !important;
+      font-weight: 800 !important;
+      padding: 6px 10px !important;
+      text-align: center !important;
+    }
+
+    /* Vibrant glossy gradients per drawer row */
+    .dr3d-blue    { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 58%, #1e3a8a 100%) !important; }
+    .dr3d-indigo  { background: linear-gradient(135deg, #818cf8 0%, #4f46e5 58%, #312e81 100%) !important; }
+    .dr3d-slate   { background: linear-gradient(135deg, #64748b 0%, #334155 58%, #0f172a 100%) !important; }
+    .dr3d-cyan    { background: linear-gradient(135deg, #22d3ee 0%, #0284c7 58%, #0c4a6e 100%) !important; }
+    .dr3d-emerald { background: linear-gradient(135deg, #34d399 0%, #059669 58%, #064e3b 100%) !important; }
+    .dr3d-violet  { background: linear-gradient(135deg, #c084fc 0%, #7c3aed 58%, #4c1d95 100%) !important; }
+    .dr3d-teal    { background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 58%, #115e59 100%) !important; }
+    .dr3d-amber   { background: linear-gradient(135deg, #fbbf24 0%, #d97706 58%, #78350f 100%) !important; }
+    .dr3d-sky     { background: linear-gradient(135deg, #38bdf8 0%, #0284c7 58%, #075985 100%) !important; }
+    .dr3d-orange  { background: linear-gradient(135deg, #fb923c 0%, #ea580c 58%, #7c2d12 100%) !important; }
+    .dr3d-mint    { background: linear-gradient(135deg, #4ade80 0%, #16a34a 58%, #14532d 100%) !important; }
+    .dr3d-night   { background: linear-gradient(135deg, #6366f1 0%, #3730a3 58%, #1e1b4b 100%) !important; }
+    .dr3d-berry   { background: linear-gradient(135deg, #f43f5e 0%, #be123c 58%, #881337 100%) !important; }
+    .dr3d-ai      { background: linear-gradient(135deg, #a855f7 0%, #ec4899 54%, #4f46e5 100%) !important; }
+    .dr3d-red     { background: linear-gradient(135deg, #f87171 0%, #dc2626 58%, #7f1d1d 100%) !important; }
+
 </style>
 </head>
 <body>
@@ -2673,7 +2826,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.0</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.1</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -6772,141 +6925,6 @@ ${ord.itemsSummary}` : ""
       .box{border-top:1px dashed #999;border-bottom:1px dashed #999;padding:8px 0;margin:8px 0;font-size:13px;line-height:1.7}
       .tot{font-size:17px;font-weight:bold;text-align:center;margin-top:10px}
       @media print{button{display:none}}
-    /* ===== v7.2.0 COLORFUL 3D GLOSSY SIDE DRAWER ===== */
-    #sideDrawer.side-drawer {
-      background:
-        radial-gradient(120% 45% at 85% 0%, rgba(56,189,248,.22) 0%, transparent 55%),
-        linear-gradient(180deg, #0b2450 0%, #071633 58%, #040d21 100%) !important;
-      border-left: 1.5px solid rgba(125,211,252,.28) !important;
-      box-shadow: -10px 0 36px rgba(0,0,0,.55) !important;
-    }
-    body.fs-burgundy #sideDrawer.side-drawer {
-      background:
-        radial-gradient(120% 45% at 85% 0%, rgba(244,63,94,.24) 0%, transparent 55%),
-        linear-gradient(180deg, #4b071d 0%, #2b0411 58%, #150208 100%) !important;
-      border-left: 1.5px solid rgba(253,164,175,.30) !important;
-    }
-    #sideDrawer .drawer-head {
-      background: rgba(255,255,255,.06) !important;
-      border-bottom: 1px solid rgba(255,255,255,.14) !important;
-      padding: 14px 14px 12px !important;
-    }
-    #sideDrawer .drawer-brand {
-      color: #ffffff !important;
-      font-weight: 900 !important;
-      font-size: 15px !important;
-      text-shadow: 0 2px 6px rgba(0,0,0,.35) !important;
-    }
-    #sideDrawer .drawer-close {
-      background: rgba(255,255,255,.14) !important;
-      color: #ffffff !important;
-      border: 1px solid rgba(255,255,255,.28) !important;
-      border-radius: 12px !important;
-      width: 34px !important;
-      height: 34px !important;
-      font-size: 15px !important;
-      font-weight: 900 !important;
-    }
-    #sideDrawer .drawer-list {
-      padding: 10px 10px 14px !important;
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 8px !important;
-    }
-    #sideDrawer .drawer-item {
-      position: relative !important;
-      overflow: hidden !important;
-      border-radius: 16px !important;
-      border: 1.2px solid rgba(255,255,255,.32) !important;
-      padding: 8px 10px 8px 10px !important;
-      min-height: 52px !important;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      color: #ffffff !important;
-      font-size: 13px !important;
-      font-weight: 900 !important;
-      text-shadow: 0 1px 3px rgba(0,0,0,.32) !important;
-      box-shadow:
-        0 6px 14px rgba(0,0,0,.30),
-        inset 0 1.5px 0 rgba(255,255,255,.38),
-        inset 0 -2px 5px rgba(0,0,0,.20) !important;
-      transition: transform .13s ease !important;
-      margin: 0 !important;
-    }
-    #sideDrawer .drawer-item::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 54% 0;
-      background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.03) 100%);
-      pointer-events: none;
-      border-radius: 14px 14px 60% 60%;
-    }
-    #sideDrawer .drawer-item:active {
-      transform: scale(.97) !important;
-    }
-    #sideDrawer .drawer-item-right {
-      position: relative;
-      z-index: 2;
-      display: flex !important;
-      align-items: center !important;
-      gap: 10px !important;
-      min-width: 0;
-    }
-    #sideDrawer .dr3d-img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-      flex-shrink: 0;
-      filter: drop-shadow(0 4px 6px rgba(0,0,0,.34));
-      pointer-events: none;
-    }
-    #sideDrawer .dr3d-chev {
-      position: relative;
-      z-index: 2;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: rgba(255,255,255,.20);
-      border: 1.2px solid rgba(255,255,255,.58);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      line-height: 1;
-      padding-bottom: 1px;
-    }
-    #sideDrawer .drawer-sep {
-      display: none !important;
-    }
-    #sideDrawer .drawer-foot {
-      background: rgba(0,0,0,.22) !important;
-      border-top: 1px solid rgba(255,255,255,.12) !important;
-      color: rgba(255,255,255,.78) !important;
-      font-weight: 800 !important;
-      letter-spacing: .2px;
-    }
-
-    /* Vibrant glossy gradients per drawer row */
-    .dr3d-blue    { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 58%, #1e3a8a 100%) !important; }
-    .dr3d-indigo  { background: linear-gradient(135deg, #818cf8 0%, #4f46e5 58%, #312e81 100%) !important; }
-    .dr3d-slate   { background: linear-gradient(135deg, #64748b 0%, #334155 58%, #0f172a 100%) !important; }
-    .dr3d-cyan    { background: linear-gradient(135deg, #22d3ee 0%, #0284c7 58%, #0c4a6e 100%) !important; }
-    .dr3d-emerald { background: linear-gradient(135deg, #34d399 0%, #059669 58%, #064e3b 100%) !important; }
-    .dr3d-violet  { background: linear-gradient(135deg, #c084fc 0%, #7c3aed 58%, #4c1d95 100%) !important; }
-    .dr3d-teal    { background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 58%, #115e59 100%) !important; }
-    .dr3d-amber   { background: linear-gradient(135deg, #fbbf24 0%, #d97706 58%, #78350f 100%) !important; }
-    .dr3d-sky     { background: linear-gradient(135deg, #38bdf8 0%, #0284c7 58%, #075985 100%) !important; }
-    .dr3d-orange  { background: linear-gradient(135deg, #fb923c 0%, #ea580c 58%, #7c2d12 100%) !important; }
-    .dr3d-mint    { background: linear-gradient(135deg, #4ade80 0%, #16a34a 58%, #14532d 100%) !important; }
-    .dr3d-night   { background: linear-gradient(135deg, #6366f1 0%, #3730a3 58%, #1e1b4b 100%) !important; }
-    .dr3d-berry   { background: linear-gradient(135deg, #f43f5e 0%, #be123c 58%, #881337 100%) !important; }
-    .dr3d-ai      { background: linear-gradient(135deg, #a855f7 0%, #ec4899 54%, #4f46e5 100%) !important; }
-    .dr3d-red     { background: linear-gradient(135deg, #f87171 0%, #dc2626 58%, #7f1d1d 100%) !important; }
-
 </style></head><body>
       <h2>❄️ FROZEN SMILE</h2><div class="sub">فاتورة طلب (${secLabel})</div>
       <div><b>رقم الطلب:</b> #${ord.orderRef}</div>
