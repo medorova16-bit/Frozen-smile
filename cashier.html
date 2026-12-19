@@ -1905,7 +1905,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.5.0</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.6.0</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -3118,19 +3118,74 @@
       document.getElementById("setupOverlay").classList.add("hidden");
     }
 
+    const FS_LOCK_KEY = "fs_pin_lock_v1";
+    const FS_MAX_FAILS = 5;
+    const FS_LOCK_MS = 15 * 60 * 1000;
+
+    function readLockState() {
+      try { return JSON.parse(localStorage.getItem(FS_LOCK_KEY) || "{}") || {}; } catch (_) { return {}; }
+    }
+    function writeLockState(st) {
+      try { localStorage.setItem(FS_LOCK_KEY, JSON.stringify(st || {})); } catch (_) {}
+    }
+    function sendSecurityTgAlert(text) {
+      try {
+        const raw = localStorage.getItem("frozen_smile_tg_cfg_v1");
+        if (!raw) return;
+        const cfg = JSON.parse(raw);
+        const token = String((cfg && (cfg.token || cfg.botToken)) || "").trim();
+        const chatIdsRaw = String((cfg && (cfg.chatId || cfg.chatIds)) || "").trim();
+        if (!token || !chatIdsRaw) return;
+        const ids = chatIdsRaw.split(/[\s,;]+/).filter(Boolean);
+        ids.forEach(function (cid) {
+          fetch("https://api.telegram.org/bot" + encodeURIComponent(token) + "/sendMessage", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ chat_id: cid, text: text })
+          }).catch(function () {});
+        });
+      } catch (_) {}
+    }
+
     async function connectAndLoad() {
+      const now = Date.now();
+      const lockSt = readLockState();
+      if (lockSt.until && now < lockSt.until) {
+        const remSec = Math.ceil((lockSt.until - now) / 1000);
+        const m = Math.floor(remSec / 60);
+        const sec = remSec % 60;
+        showToast("🔒 مقفول مؤقتاً لكثرة المحاولات — حاول بعد " + m + " د و " + sec + " ث", "err");
+        return;
+      }
       const scriptUrl = document.getElementById("scriptUrlInput").value.trim();
       const pin = document.getElementById("adminPinInput").value.trim();
       if (!scriptUrl || !pin) {
         showToast("أدخل رابط السكربت وكلمة السر أولاً.", "err");
         return;
       }
+      const prevPin = config.pin || "";
       saveCfg({ scriptUrl, pin });
       const ok = await fetchProducts(true);
+      const tStr = new Date().toLocaleString("ar-EG");
+      const dev = /Android/i.test(navigator.userAgent) ? "أندرويد" : (/iPhone|iPad/i.test(navigator.userAgent) ? "آيفون" : "كمبيوتر");
       if (ok) {
+        writeLockState({ fails: 0, until: 0 });
         closeSettings();
         showToast("تم الاتصال بنجاح!", "ok");
+        const roleLabel = (typeof currentUserRole !== "undefined" && currentUserRole === "staff") ? "موظف" : "مدير";
+        sendSecurityTgAlert("🔐 تسجيل دخول ناجح للكاشير\n• الصلاحية: " + roleLabel + "\n• الجهاز: " + dev + "\n• الوقت: " + tStr);
         startDriverResponsePolling();
+      } else {
+        const fails = Number(lockSt.fails || 0) + 1;
+        if (fails >= FS_MAX_FAILS) {
+          writeLockState({ fails: 0, until: Date.now() + FS_LOCK_MS });
+          showToast("🔒 تم قفل الدخول مؤقتاً لمدة 15 دقيقة بعد 5 محاولات خاطئة.", "err");
+          sendSecurityTgAlert("🚨 تنبيه أمان: تم قفل شاشة الكاشير لمدة 15 دقيقة!\n• السبب: 5 محاولات رمز PIN خاطئة\n• الجهاز: " + dev + "\n• الوقت: " + tStr);
+        } else {
+          writeLockState({ fails: fails, until: 0 });
+          showToast("⚠️ الرمز غير صحيح — متبقي " + (FS_MAX_FAILS - fails) + " محاولات قبل القفل المؤقت.", "err");
+        }
+        if (prevPin) saveCfg({ scriptUrl, pin: prevPin });
       }
     }
 
