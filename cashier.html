@@ -2217,11 +2217,29 @@
     }
 
 
-    /* ===== v7.0.0 3D GLOSSY EDITION (Matched to Mockup) ===== */
+    /* ===== v7.1.1 3D GLOSSY EDITION (Deep Matching Backdrop) ===== */
     body:not(.fs-dark) {
       background:
-        radial-gradient(120% 60% at 50% 0%, #dbeafe 0%, #eef6ff 42%, #f1f5f9 100%) !important;
+        radial-gradient(110% 50% at 50% 0%, rgba(56,189,248,.22) 0%, transparent 60%),
+        linear-gradient(180deg, #0a2048 0%, #071633 52%, #040d21 100%) !important;
+      background-attachment: fixed !important;
       padding-bottom: 92px !important;
+    }
+    body:not(.fs-dark) #homeView .home-search-input {
+      background: rgba(255,255,255,.96) !important;
+      border-color: rgba(125,211,252,.42) !important;
+      box-shadow: 0 6px 18px rgba(0,0,0,.28) !important;
+    }
+    body:not(.fs-dark) #homeView #fsAiHomeBar {
+      border: 1.5px solid rgba(125,211,252,.36) !important;
+      box-shadow: 0 12px 26px rgba(0,0,0,.38) !important;
+    }
+    body:not(.fs-dark) #homeView .dash-hero-card,
+    body:not(.fs-dark) #homeView .dash-tile {
+      box-shadow:
+        0 12px 26px rgba(0,0,0,.42),
+        inset 0 2px 1px rgba(255,255,255,.45),
+        inset 0 -3px 6px rgba(0,0,0,.22) !important;
     }
     body.fs-dark { padding-bottom: 92px !important; }
 
@@ -2296,29 +2314,30 @@
       transform: scale(.965) !important;
     }
     #homeView .dash-hero-card {
-      min-height: 112px !important;
+      min-height: 124px !important;
       margin-bottom: 12px !important;
       background: linear-gradient(135deg, #9333ea 0%, #7c3aed 52%, #581c87 100%) !important;
     }
     #homeView .dash-tile {
-      min-height: 102px !important;
+      min-height: 110px !important;
       width: 100% !important;
       box-sizing: border-box !important;
-      padding: 10px 10px 10px 8px !important;
+      padding: 10px 9px 10px 6px !important;
+      gap: 6px !important;
     }
     .fs3d-img {
       position: relative;
       z-index: 2;
-      width: 54px;
-      height: 54px;
+      width: 68px;
+      height: 68px;
       object-fit: contain;
-      filter: drop-shadow(0 6px 8px rgba(0,0,0,.28));
+      filter: drop-shadow(0 7px 10px rgba(0,0,0,.32));
       flex-shrink: 0;
       pointer-events: none;
     }
     .dash-hero-card .fs3d-img {
-      width: 82px;
-      height: 82px;
+      width: 102px;
+      height: 102px;
     }
     .fs3d-info {
       position: relative;
@@ -2450,9 +2469,21 @@
     .fs-bnav-btn:active { transform: scale(.93); }
 
 
-    /* ===== v7.1.0 BURGUNDY 3D GLOSSY THEME (Toggleable vs Royal Blue) ===== */
+    /* ===== v7.1.1 BURGUNDY 3D GLOSSY THEME (Deep Matching Backdrop) ===== */
     body.fs-burgundy:not(.fs-dark) {
-      background: radial-gradient(120% 60% at 50% 0%, #ffe4e6 0%, #fff1f2 42%, #f8fafc 100%) !important;
+      background:
+        radial-gradient(110% 50% at 50% 0%, rgba(244,63,94,.22) 0%, transparent 60%),
+        linear-gradient(180deg, #4a061b 0%, #2d0411 52%, #160208 100%) !important;
+      background-attachment: fixed !important;
+    }
+    body.fs-burgundy:not(.fs-dark) #homeView .home-search-input {
+      background: rgba(255,255,255,.96) !important;
+      border-color: rgba(253,164,175,.45) !important;
+      box-shadow: 0 6px 18px rgba(0,0,0,.32) !important;
+    }
+    body.fs-burgundy:not(.fs-dark) #homeView #fsAiHomeBar {
+      border: 1.5px solid rgba(253,164,175,.38) !important;
+      box-shadow: 0 12px 26px rgba(0,0,0,.42) !important;
     }
     body.fs-burgundy .app-header {
       background:
