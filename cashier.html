@@ -1905,7 +1905,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.6.0</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.8.0</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2770,6 +2770,52 @@
     <div id="barcodeManageList" style="overflow-y:auto;flex:1;font-size:12.5px;border-top:1px solid #e2e8f0;"></div>
   </div>
 </div>
+
+
+  <!-- ===== v6.7.0 Smart Voice & Text AI Bot ===== -->
+  <button type="button" id="fsAiFab" title="مساعد الكاشير الذكي" onclick="openAiBot()">
+    <span class="ai-fab-ring"></span>
+    <span>🤖</span>
+  </button>
+
+  <div id="aiBotOverlay" class="hidden" onclick="if(event.target===this) closeAiBot()">
+    <div class="ai-bot-sheet">
+      <div class="ai-bot-head">
+        <div>
+          <div class="ai-bot-title">🤖 مساعد الكاشير الذكي</div>
+          <div class="ai-bot-sub" id="aiBotModeBadge">صوت + كتابة • محلي فوري</div>
+        </div>
+        <div class="ai-head-actions">
+          <button type="button" class="ai-head-btn" id="aiVoiceToggleBtn" onclick="toggleAiSpeechOut()">🔊 صوت</button>
+          <button type="button" class="ai-head-btn" title="مفتاح Gemini AI (اختياري)" onclick="promptAiApiKey()">🔑</button>
+          <button type="button" class="ai-head-btn" onclick="closeAiBot()">✕</button>
+        </div>
+      </div>
+
+      <div class="ai-quick-bar">
+        <button type="button" class="ai-chip" onclick="sendAiQuick('تقرير اليوم')">📊 تقرير اليوم</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('الطلبات الجديدة')">📦 الطلبات</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('حساب الفاتورة كام؟')">🧾 حساب الفاتورة</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('النواقص إيه؟')">📉 النواقص</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('المصاريف إيه؟')">💸 المصاريف</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('الآجل')">💳 الآجل</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('الصلاحية')">⏳ الصلاحية</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('افتح الجرد')">📋 الجرد</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('افتح الفاتورة الورقية')">📸 فاتورة</button>
+        <button type="button" class="ai-chip" onclick="sendAiQuick('تقدر تعمل إيه؟')">❓ الأوامر</button>
+      </div>
+
+      <div id="aiListenBar" class="ai-listen-bar hidden">🎙️ جاري الاستماع... اتكلم الآن بالعامية أو الفصحى</div>
+
+      <div id="aiChatBody" class="ai-chat-body"></div>
+
+      <form class="ai-bot-foot" onsubmit="event.preventDefault(); sendAiMessage();">
+        <button type="button" id="aiMicBtn" title="تحدث بالصوت" onclick="toggleAiMic()">🎙️</button>
+        <input id="aiTextInput" type="text" placeholder="اكتب أو اتكلم: سعر كذا؟ / نزلي 2 كذا..." autocomplete="off" />
+        <button type="submit" id="aiSendBtn">إرسال</button>
+      </form>
+    </div>
+  </div>
 
   <script>
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyZO5_9d6ih-n7yCqKVb24OabmBo1tDywwZfLqt3MMTXS6Wk0Wd-qcrhj73BTWAhS0Dyw/exec";
@@ -7952,6 +7998,1054 @@ ${ord.itemsSummary}` : ""
         btn.disabled = false;
       }
     }
+
+    // ===== v6.8.0 Full-Power Cashier AI Assistant (Voice + Text + All Cashier Actions) =====
+    let aiSpeechOutEnabled = true;
+    let aiRecognition = null;
+    let aiIsListening = false;
+    let aiBooted = false;
+
+    function isAiAdmin() {
+      return typeof currentRole !== "undefined" && currentRole === "admin";
+    }
+
+    function refreshAiModeBadge() {
+      const el = document.getElementById("aiBotModeBadge");
+      if (!el) return;
+      const hasKey = !!(localStorage.getItem("fs_gemini_api_key_v1") || "").trim();
+      el.textContent = hasKey ? "تحكم كامل • صوت + كتابة + Gemini AI ✨" : "تحكم كامل • صوت + كتابة • محلي فوري";
+    }
+
+    function openAiBot() {
+      const ov = document.getElementById("aiBotOverlay");
+      if (!ov) return;
+      ov.classList.remove("hidden");
+      refreshAiModeBadge();
+      if (!aiBooted) {
+        aiBooted = true;
+        appendAiBotMsg(
+          "أهلاً بيك! أنا مساعد الكاشير الذكي 🤖\nأقدر أنفذلك كل شغل الكاشير بالصوت 🎙️ أو الكتابة:\n• بيع وأسعار: «سعر كذا؟» / «نزلي 2 كذا»\n• تعديلات (بتأكيد): «غير سعر كذا لـ 50» / «زود مخزن كذا 10» / «اقفل كذا»\n• مصاريف وطلبات وتقارير: «سجل مصروف 150 كهرباء» / «تقرير اليوم» / «الطلبات الجديدة»\nاكتب «تقدر تعمل إيه؟» عشان تشوف كل الأوامر.",
+          []
+        );
+      }
+      setTimeout(() => {
+        const inp = document.getElementById("aiTextInput");
+        if (inp) inp.focus();
+      }, 150);
+    }
+
+    function closeAiBot() {
+      stopAiMic();
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
+      document.getElementById("aiBotOverlay")?.classList.add("hidden");
+    }
+
+    function toggleAiSpeechOut() {
+      aiSpeechOutEnabled = !aiSpeechOutEnabled;
+      const btn = document.getElementById("aiVoiceToggleBtn");
+      if (btn) {
+        btn.textContent = aiSpeechOutEnabled ? "🔊 صوت" : "🔇 صامت";
+        btn.classList.toggle("off", !aiSpeechOutEnabled);
+      }
+      if (!aiSpeechOutEnabled) {
+        try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function promptAiApiKey() {
+      const cur = (localStorage.getItem("fs_gemini_api_key_v1") || "").trim();
+      const val = prompt(
+        "أدخل مفتاح Gemini API المجاني (اختياري) عشان البوت يجاوب على أي سؤال حر بذكاء اصطناعي.\nلو سيبته فاضي هيفضل شغال محلي وفوري لكل أوامر الكاشير.\n(سيبه فارغ لمسح المفتاح)",
+        cur
+      );
+      if (val === null) return;
+      const cleaned = val.trim();
+      if (cleaned) localStorage.setItem("fs_gemini_api_key_v1", cleaned);
+      else localStorage.removeItem("fs_gemini_api_key_v1");
+      refreshAiModeBadge();
+      if (typeof showToast === "function") showToast(cleaned ? "تم تفعيل Gemini AI ✓" : "تم مسح مفتاح Gemini", "ok");
+    }
+
+    function aiSpeak(text) {
+      if (!aiSpeechOutEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(text || "")
+          .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "")
+          .replace(/[•*«»#]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 320);
+        if (!clean) return;
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.lang = "ar-EG";
+        utter.rate = 1.03;
+        utter.pitch = 1.0;
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        const arVoice = voices.find((v) => /ar-EG/i.test(v.lang)) || voices.find((v) => /^ar/i.test(v.lang));
+        if (arVoice) utter.voice = arVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function toggleAiMic() {
+      if (aiIsListening) { stopAiMic(); return; }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        appendAiBotMsg("المتصفح الحالي مش بيدعم الميكروفون المباشر — اكتب سؤالك أو استخدم ميكروفون كيبورد الموبايل.", []);
+        return;
+      }
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
+      try {
+        aiRecognition = new SR();
+        aiRecognition.lang = "ar-EG";
+        aiRecognition.interimResults = true;
+        aiRecognition.maxAlternatives = 1;
+        aiRecognition.onstart = () => {
+          aiIsListening = true;
+          document.getElementById("aiMicBtn")?.classList.add("listening");
+          document.getElementById("aiListenBar")?.classList.remove("hidden");
+        };
+        aiRecognition.onresult = (event) => {
+          let transcript = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          const inp = document.getElementById("aiTextInput");
+          if (inp) inp.value = transcript;
+          if (event.results[event.results.length - 1].isFinal && transcript.trim()) {
+            stopAiMic();
+            sendAiMessage();
+          }
+        };
+        aiRecognition.onerror = () => { stopAiMic(); };
+        aiRecognition.onend = () => { stopAiMic(); };
+        aiRecognition.start();
+      } catch (_) {
+        stopAiMic();
+      }
+    }
+
+    function stopAiMic() {
+      aiIsListening = false;
+      document.getElementById("aiMicBtn")?.classList.remove("listening");
+      document.getElementById("aiListenBar")?.classList.add("hidden");
+      try { if (aiRecognition) aiRecognition.stop(); } catch (_) {}
+      aiRecognition = null;
+    }
+
+    function scrollAiBottom() {
+      const box = document.getElementById("aiChatBody");
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function appendAiUserMsg(text) {
+      const box = document.getElementById("aiChatBody");
+      if (!box) return;
+      const div = document.createElement("div");
+      div.className = "ai-msg user";
+      div.textContent = text;
+      box.appendChild(div);
+      scrollAiBottom();
+    }
+
+    function appendAiBotMsg(text, actions, extraHtml) {
+      const box = document.getElementById("aiChatBody");
+      if (!box) return;
+      const div = document.createElement("div");
+      div.className = "ai-msg bot";
+      const main = document.createElement("div");
+      main.style.whiteSpace = "pre-line";
+      main.textContent = text;
+      div.appendChild(main);
+      if (extraHtml) {
+        const extra = document.createElement("div");
+        extra.innerHTML = extraHtml;
+        div.appendChild(extra);
+      }
+      if (Array.isArray(actions) && actions.length) {
+        const bar = document.createElement("div");
+        bar.className = "ai-msg-actions";
+        actions.forEach((act) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ai-inline-btn" + (act.cls ? " " + act.cls : "");
+          btn.textContent = act.label;
+          btn.onclick = act.onClick;
+          bar.appendChild(btn);
+        });
+        div.appendChild(bar);
+      }
+      box.appendChild(div);
+      scrollAiBottom();
+      return div;
+    }
+
+    function removeAiTempNode(node) {
+      try { if (node && node.parentNode) node.parentNode.removeChild(node); } catch (_) {}
+    }
+
+    function sendAiQuick(txt) {
+      const inp = document.getElementById("aiTextInput");
+      if (inp) inp.value = txt;
+      sendAiMessage();
+    }
+
+    function aiNorm(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[ًٌٍَُِّْـ]/g, "")
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/[؟?.,!،:؛"«»()]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function aiLevenshtein(a, b) {
+      const m = a.length, n = b.length;
+      if (!m) return n;
+      if (!n) return m;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    function aiWordSim(w1, w2) {
+      if (w1 === w2) return 1;
+      if (w1.includes(w2) || w2.includes(w1)) return 0.92;
+      const dist = aiLevenshtein(w1, w2);
+      const maxL = Math.max(w1.length, w2.length, 1);
+      return 1 - dist / maxL;
+    }
+
+    function aiExtractNumbers(raw) {
+      const s = String(raw || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+      const m = s.match(/\d+(?:\.\d+)?/g);
+      return m ? m.map(Number) : [];
+    }
+
+    function aiParseQty(raw) {
+      const nums = aiExtractNumbers(raw);
+      if (nums.length && nums[0] > 0 && nums[0] < 10000) return nums[0];
+      const s = aiNorm(raw);
+      const wordsMap = [
+        [/\bنص\b|\bنصف\b/, 0.5],
+        [/\bربع\b/, 0.25],
+        [/\bواحد\b|\bواحده\b|\bقطعه\b|\bعلبه\b|\bكيس\b/, 1],
+        [/\bاتنين\b|\bاثنين\b|\bتنين\b/, 2],
+        [/\bتلاته\b|\bثلاثه\b|\bتلت\b/, 3],
+        [/\bاربعه\b|\bاربع\b/, 4],
+        [/\bخمسه\b|\bخمس\b/, 5],
+        [/\bسته\b|\bست\b/, 6],
+        [/\bسبعه\b|\bسبع\b/, 7],
+        [/\bتمانيه\b|\bثمانيه\b/, 8],
+        [/\bتسعه\b|\bتسع\b/, 9],
+        [/\bعشره\b|\bعشر\b/, 10]
+      ];
+      for (const [rx, val] of wordsMap) {
+        if (rx.test(s)) return val;
+      }
+      return 1;
+    }
+
+    function aiCleanProductQuery(raw) {
+      let s = " " + aiNorm(String(raw || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))) + " ";
+      const stopWords = [
+        "سعر", "بكام", "كام", "ثمن", "تمن", "موجود", "عندنا", "عندكم", "في", "فيه", "هل",
+        "عايز", "عاوز", "نزلي", "نزل", "ضف", "ضيف", "حط", "سجل", "ضيفلي", "هات", "هاتلي",
+        "للفاتوره", "علي", "على", "الفاتوره", "فاتوره", "جنيه", "المخزن", "مخزن", "كميه", "الكميه",
+        "صنف", "منتج", "كده", "يا", "باشا", "غالي", "لو", "سمحت", "بسرعه", "من", "فضلك",
+        "قطعه", "علبه", "كيس", "كيلو", "كرتونه", "واحد", "واحده", "اتنين", "اثنين", "تلاته",
+        "ثلاثه", "اربعه", "خمسه", "سته", "سبعه", "تمانيه", "تسعه", "عشره", "ده", "دي", "ايه",
+        "هو", "هي", "معايا", "شوف", "شوفلي", "قولي", "عرفني", "غير", "عدل", "خلي", "خليه",
+        "زود", "نقص", "شيل", "احذف", "امسح", "اقفل", "اخفي", "عطل", "افتح", "فعل", "اظهر",
+        "الي", "إلى", "الى", "لـ", "ل", "ج", "قرش", "بدل", "من", "تحديث", "حساب"
+      ];
+      stopWords.forEach((w) => {
+        s = s.replace(new RegExp(" " + w + " ", "g"), " ");
+      });
+      s = s.replace(/\d+(?:\.\d+)?/g, " ").replace(/\s+/g, " ").trim();
+      return s;
+    }
+
+    function aiSearchAllProducts(queryText) {
+      const q = aiCleanProductQuery(queryText);
+      const qWords = q.split(" ").filter((w) => w.length >= 2);
+      if (!qWords.length) return [];
+      const results = [];
+      ["retail", "wholesale"].forEach((sec) => {
+        const list = (typeof productsBySection === "object" && Array.isArray(productsBySection[sec]))
+          ? productsBySection[sec] : [];
+        list.forEach((p) => {
+          const nameN = aiNorm(p.name);
+          const nWords = nameN.split(" ").filter(Boolean);
+          let score = 0;
+          if (nameN.includes(q)) score += 3.0;
+          qWords.forEach((qw) => {
+            let best = 0;
+            nWords.forEach((nw) => {
+              const sim = aiWordSim(qw, nw);
+              if (sim > best) best = sim;
+            });
+            if (best >= 0.62) score += best;
+          });
+          const avg = score / Math.max(qWords.length, 1);
+          if (nameN.includes(q) || avg >= 0.68) {
+            results.push({ prod: p, section: sec, score });
+          }
+        });
+      });
+      results.sort((a, b) => b.score - a.score);
+      return results.slice(0, 6);
+    }
+
+    function aiEnsurePosMode() {
+      if (activeView !== "pos" || mode !== "deduct") {
+        mode = "deduct";
+        activeView = "pos";
+        if (typeof updateHeaderState === "function") updateHeaderState();
+        if (typeof renderCats === "function") renderCats();
+        if (typeof renderList === "function") renderList();
+      }
+    }
+
+    function aiAddItemToInvoice(prod, section, qty) {
+      if (!prod) return;
+      if (section && section !== activeSection && typeof setSection === "function") setSection(section);
+      aiEnsurePosMode();
+      const addCount = Math.max(1, Math.round(Number(qty) || 1));
+      changeQty(prod.id, addCount);
+      const unitP = (section === "wholesale" && Number(prod.cartonPrice || 0) > 0)
+        ? Number(prod.cartonPrice) : Number(prod.price || 0);
+      const msg = "تم إضافة " + addCount + " × " + prod.name + " للفاتورة (" + (addCount * unitP) + " ج) ✓";
+      appendAiBotMsg(msg, [{ label: "🧾 عرض الفاتورة", cls: "alt", onClick: () => closeAiBot() }]);
+      aiSpeak("تم إضافة " + addCount + " من " + prod.name + " للفاتورة");
+    }
+
+    function aiRemoveItemFromInvoice(prod, qty) {
+      if (!prod) return;
+      const cur = Number(draftQty[prod.id] || 0);
+      if (!cur) {
+        appendAiBotMsg("الصنف «" + prod.name + "» مش موجود أصلاً في الفاتورة الحالية.", []);
+        aiSpeak("الصنف مش موجود في الفاتورة");
+        return;
+      }
+      if (qty >= cur) delete draftQty[prod.id];
+      else draftQty[prod.id] = cur - qty;
+      if (typeof renderList === "function") renderList();
+      const msg = qty >= cur
+        ? "تم حذف «" + prod.name + "» من الفاتورة ✓"
+        : "تم تنقيص " + qty + " من «" + prod.name + "» (المتبقي: " + draftQty[prod.id] + ") ✓";
+      appendAiBotMsg(msg, [{ label: "🧾 عرض الفاتورة", cls: "alt", onClick: () => closeAiBot() }]);
+      aiSpeak(msg);
+    }
+
+    function aiComputeInvoiceTotal() {
+      const list = typeof getProducts === "function" ? getProducts() : [];
+      const entries = Object.entries(draftQty || {}).filter(([, q]) => q > 0);
+      let total = 0;
+      const lines = [];
+      entries.forEach(([id, q]) => {
+        const p = list.find((x) => String(x.id) === String(id));
+        if (!p) return;
+        const unitP = getDisplayPriceForWarehouse(p);
+        const sub = unitP * q;
+        total += sub;
+        lines.push("• " + p.name + " × " + q + " = " + sub + " ج");
+      });
+      return { total, count: entries.length, lines };
+    }
+
+    async function aiExecUpdatePrice(prod, section, newPrice) {
+      if (!isAiAdmin()) {
+        appendAiBotMsg("تعديل الأسعار متاح للمدير فقط.", []);
+        aiSpeak("تعديل الأسعار متاح للمدير فقط");
+        return;
+      }
+      const loading = appendAiBotMsg("⏳ جاري تعديل سعر " + prod.name + " لـ " + newPrice + " ج...", []);
+      try {
+        const res = await callApi({
+          action: "update_price",
+          section: section || activeSection,
+          id: prod.id,
+          rowIndex: prod.rowIndex,
+          price: newPrice,
+          costPrice: Number(prod.costPrice || 0)
+        });
+        removeAiTempNode(loading);
+        if (res && res.ok) {
+          if (typeof fetchProducts === "function") await fetchProducts(false);
+          const msg = "تم تحديث سعر «" + prod.name + "» إلى " + newPrice + " ج ✓";
+          appendAiBotMsg(msg, []);
+          aiSpeak("تم تعديل سعر " + prod.name + " إلى " + newPrice + " جنيه");
+        } else {
+          appendAiBotMsg("تعذر تعديل السعر: " + (res?.error || "خطأ غير معروف"), []);
+        }
+      } catch (e) {
+        removeAiTempNode(loading);
+        appendAiBotMsg("حصل خطأ في الاتصال أثناء تعديل السعر.", []);
+      }
+    }
+
+    async function aiExecSetStock(prod, section, newStock) {
+      if (!isAiAdmin()) {
+        appendAiBotMsg("تعديل المخزن متاح للمدير فقط.", []);
+        aiSpeak("تعديل المخزن متاح للمدير فقط");
+        return;
+      }
+      const loading = appendAiBotMsg("⏳ جاري ضبط مخزن " + prod.name + " على " + newStock + "...", []);
+      try {
+        const res = await callApi({
+          action: "set_stock",
+          section: section || activeSection,
+          id: prod.id,
+          rowIndex: prod.rowIndex,
+          name: prod.name,
+          newStock: newStock,
+          logType: "مساعد ذكي",
+          note: "تعديل عبر المساعد الذكي"
+        });
+        removeAiTempNode(loading);
+        if (res && res.ok) {
+          if (typeof fetchProducts === "function") await fetchProducts(false);
+          const msg = "تم ضبط مخزن «" + prod.name + "» على " + newStock + " ✓";
+          appendAiBotMsg(msg, []);
+          aiSpeak("تم ضبط مخزن " + prod.name + " على " + newStock);
+        } else {
+          appendAiBotMsg("تعذر تعديل المخزن: " + (res?.error || "خطأ"), []);
+        }
+      } catch (_) {
+        removeAiTempNode(loading);
+        appendAiBotMsg("حصل خطأ في الاتصال أثناء تعديل المخزن.", []);
+      }
+    }
+
+    async function aiExecAddStock(prod, section, addQty) {
+      if (!isAiAdmin()) {
+        appendAiBotMsg("إضافة المخزن متاحة للمدير فقط.", []);
+        aiSpeak("إضافة المخزن متاحة للمدير فقط");
+        return;
+      }
+      const loading = appendAiBotMsg("⏳ جاري إضافة " + addQty + " لمخزن " + prod.name + "...", []);
+      try {
+        const res = await callApi({
+          action: "update_stock",
+          section: section || activeSection,
+          mode: "add",
+          items: [{ id: prod.id, rowIndex: prod.rowIndex, name: prod.name, qty: addQty }],
+          note: "إضافة عبر المساعد الذكي"
+        });
+        removeAiTempNode(loading);
+        if (res && res.ok) {
+          if (typeof fetchProducts === "function") await fetchProducts(false);
+          const msg = "تم إضافة " + addQty + " إلى مخزن «" + prod.name + "» ✓";
+          appendAiBotMsg(msg, []);
+          aiSpeak("تم إضافة " + addQty + " لمخزن " + prod.name);
+        } else {
+          appendAiBotMsg("تعذر الإضافة للمخزن: " + (res?.error || "خطأ"), []);
+        }
+      } catch (_) {
+        removeAiTempNode(loading);
+        appendAiBotMsg("حصل خطأ في الاتصال أثناء الإضافة.", []);
+      }
+    }
+
+    async function aiExecToggleAvail(prod, section, avail) {
+      if (!isAiAdmin()) {
+        appendAiBotMsg("إخفاء أو تفعيل الأصناف متاح للمدير فقط.", []);
+        aiSpeak("الأمر ده للمدير فقط");
+        return;
+      }
+      const loading = appendAiBotMsg("⏳ جاري تحديث حالة «" + prod.name + "»...", []);
+      try {
+        const res = await callApi({
+          action: "toggle_available",
+          section: section || activeSection,
+          id: prod.id,
+          name: prod.name,
+          rowIndex: prod.rowIndex,
+          available: !!avail
+        });
+        removeAiTempNode(loading);
+        if (res && res.ok) {
+          if (typeof fetchProducts === "function") await fetchProducts(false);
+          const msg = avail ? "تم تفعيل وإظهار «" + prod.name + "» ✓" : "تم إيقاف وإخفاء «" + prod.name + "» ✓";
+          appendAiBotMsg(msg, []);
+          aiSpeak(msg);
+        } else {
+          appendAiBotMsg("تعذر تحديث الحالة: " + (res?.error || "خطأ"), []);
+        }
+      } catch (_) {
+        removeAiTempNode(loading);
+        appendAiBotMsg("حصل خطأ في الاتصال.", []);
+      }
+    }
+
+    async function aiExecAddExpense(amount, label) {
+      if (!isAiAdmin()) {
+        appendAiBotMsg("تسجيل المصاريف متاح للمدير فقط.", []);
+        aiSpeak("تسجيل المصاريف للمدير فقط");
+        return;
+      }
+      const loading = appendAiBotMsg("⏳ جاري تسجيل المصروف...", []);
+      try {
+        const res = await callApi({ action: "add_expense", label: label || "مصروف عام", amount: Number(amount) });
+        removeAiTempNode(loading);
+        if (res && res.ok) {
+          const msg = "تم تسجيل مصروف " + amount + " ج — " + (label || "مصروف عام") + " ✓";
+          appendAiBotMsg(msg, [{ label: "📊 عرض الحسابات", cls: "alt", onClick: () => { closeAiBot(); openAccountingView(); } }]);
+          aiSpeak("تم تسجيل مصروف " + amount + " جنيه");
+        } else {
+          appendAiBotMsg("تعذر تسجيل المصروف: " + (res?.error || "خطأ"), []);
+        }
+      } catch (_) {
+        removeAiTempNode(loading);
+        appendAiBotMsg("حصل خطأ في الاتصال.", []);
+      }
+    }
+
+    async function aiCallGemini(userText) {
+      const key = (localStorage.getItem("fs_gemini_api_key_v1") || "").trim();
+      if (!key) return null;
+      const curList = (typeof getProducts === "function" ? getProducts() : []).slice(0, 80);
+      const catSummary = curList.map((p) => `${p.name}:${getDisplayPriceForWarehouse(p)}ج(مخزن:${p.stock ?? "?"})`).join(" | ");
+      const prompt = `أنت مساعد ذكي داخل تطبيق كاشير Frozen Smile باللهجة المصرية المختصرة والمفيدة. جاوب في سطرين أو 3 بالكتير.\nالقسم الحالي: ${activeSection === "wholesale" ? "جملة" : "قطاعي"}\nعينة من الأصناف: ${catSummary}\nسؤال الكاشير: ${userText}`;
+      try {
+        const resp = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+          }
+        );
+        const data = await resp.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function sendAiMessage() {
+      const inp = document.getElementById("aiTextInput");
+      const raw = (inp?.value || "").trim();
+      if (!raw) return;
+      inp.value = "";
+      appendAiUserMsg(raw);
+
+      const n = aiNorm(raw);
+      const nums = aiExtractNumbers(raw);
+
+      // 0) Help / command list
+      if (/تقدر تعمل ايه|الاوامر|اوامر المساعد|مساعده|help/.test(n)) {
+        const help =
+          "أوامر مساعد الكاشير الذكي:\n" +
+          "1️⃣ بيع وفواتير: «سعر كذا؟»، «نزلي 2 كذا»، «شيل كذا»، «حساب الفاتورة»، «امسح الفاتورة»\n" +
+          "2️⃣ تعديل أصناف (بتأكيد): «غير سعر كذا لـ 50»، «خلي مخزن كذا 20»، «زود مخزن كذا 10»، «اقفل كذا» / «افتح كذا»\n" +
+          "3️⃣ مصاريف وحسابات: «سجل مصروف 150 كهرباء»، «المصاريف إيه؟»، «الآجل»، «تقرير اليوم»\n" +
+          "4️⃣ طلبات وولاء: «الطلبات الجديدة»، «ابحث عن طلب 010...»، «نقاط ولاء 010...»\n" +
+          "5️⃣ متابعة وتقارير: «النواقص»، «الصلاحية»، «اقتراحات الطلب»، «الكوبونات»، «ابعت ملخص اليوم تليجرام»، «نسخة احتياطية»\n" +
+          "6️⃣ تنقّل وتحكم: «افتح الجرد / الفاتورة الورقية / المناديب / العروض / الإعدادات»، «حول جملة / قطاعي»، «الوضع الليلي / النهاري»، «تحديث الأصناف»";
+        appendAiBotMsg(help, []);
+        aiSpeak("عرضتلك كل أوامر المساعد على الشاشة");
+        return;
+      }
+
+      // 1) Quick Toggles / Section / Refresh
+      if (/وضع ليلي|دارك|غامق|ليل/.test(n)) {
+        if (!document.body.classList.contains("dark-mode") && typeof toggleCashierDarkMode === "function") toggleCashierDarkMode();
+        appendAiBotMsg("تم تفعيل الوضع الليلي 🌙", []);
+        aiSpeak("تم تفعيل الوضع الليلي");
+        return;
+      }
+      if (/وضع نهاري|فاتح|لايت|نهار/.test(n)) {
+        if (document.body.classList.contains("dark-mode") && typeof toggleCashierDarkMode === "function") toggleCashierDarkMode();
+        appendAiBotMsg("تم تفعيل الوضع النهاري ☀️", []);
+        aiSpeak("تم تفعيل الوضع النهاري");
+        return;
+      }
+      if (/حول.*جمل|قسم.*جمل|افتح.*جمل/.test(n)) {
+        if (typeof setSection === "function") setSection("wholesale");
+        appendAiBotMsg("تم التحويل لقسم الجملة ✓", []);
+        aiSpeak("حولتلك لقسم الجملة");
+        return;
+      }
+      if (/حول.*قطاع|قسم.*قطاع|افتح.*قطاع/.test(n)) {
+        if (typeof setSection === "function") setSection("retail");
+        appendAiBotMsg("تم التحويل لقسم القطاعي ✓", []);
+        aiSpeak("حولتلك لقسم القطاعي");
+        return;
+      }
+      if (/حدث الاصناف|تحديث الاصناف|حدث الشيت|تحديث الشيت/.test(n)) {
+        const loading = appendAiBotMsg("⏳ جاري تحديث الأصناف من الشيت...", []);
+        if (typeof fetchProducts === "function") await fetchProducts(true);
+        removeAiTempNode(loading);
+        appendAiBotMsg("تم تحديث الأصناف من الشيت ✓", []);
+        aiSpeak("تم تحديث الأصناف");
+        return;
+      }
+
+      // 2) Direct Screen Navigation
+      const navMap = [
+        [/جرد|افتح الجرد/, "openStockAuditModal", "فتحتلك جرد المخزن"],
+        [/فاتوره ورق|صور فاتور|مسح فاتور/, "openInvoiceScanModal", "فتحتلك شاشة الفاتورة الورقية"],
+        [/مناديب|سمايلي|دليفري/, "openDriversModal", "فتحتلك شاشة المناديب"],
+        [/اداره الحسابات|الخزينه|افتح الحسابات/, "openAccountingView", "فتحتلك إدارة الحسابات"],
+        [/افتح المبيعات|نقطه البيع|شاشه البيع/, () => openPosView("deduct"), "فتحتلك شاشة المبيعات"],
+        [/افتح المخزن|المخزن/, "openWarehouseView", "فتحتلك المخزن"],
+        [/افتح العروض|العروض/, "openOffersManageModal", "فتحتلك العروض"],
+        [/الباركود|باركود/, "openBarcodeManageModal", "فتحتلك إدارة الباركود"],
+        [/المميزات الاحترافيه|المميزات/, () => openProFeaturesModal("flags"), "فتحتلك المميزات الاحترافية"],
+        [/الادوات السريعه/, "openQuickToolsModal", "فتحتلك الأدوات السريعة"],
+        [/اعدادات|الاعدادات/, "openProSettingsModal", "فتحتلك الإعدادات"],
+        [/رمز الموظف|باسورد الموظف/, "openStaffPinModal", "فتحتلك إعداد رمز الموظف"],
+        [/موقع المحل/, "openStoreLocationModal", "فتحتلك موقع المحل"],
+        [/اضف صنف جديد|صنف جديد|اضافه صنف/, "openAddProductModal", "فتحتلك نافذة إضافة صنف جديد"]
+      ];
+      for (const [rx, fn, spoken] of navMap) {
+        if (rx.test(n) && !/غير سعر|عدل مخزن|زود مخزن|سجل مصروف|تقرير/.test(n)) {
+          closeAiBot();
+          if (typeof fn === "function") fn();
+          else if (typeof window[fn] === "function") window[fn]();
+          aiSpeak(spoken);
+          return;
+        }
+      }
+
+      // 3) Telegram summaries & backup
+      if (/ملخص الاسبوع|تقرير الاسبوع.*تليجرام/.test(n)) {
+        if (!isAiAdmin()) { appendAiBotMsg("الأمر ده للمدير فقط.", []); return; }
+        appendAiBotMsg("هل تريد إرسال ملخص الأسبوع على تليجرام الآن؟", [
+          { label: "✅ إرسال الآن", onClick: async () => { if (typeof sendWeeklySummaryNow === "function") await sendWeeklySummaryNow(); appendAiBotMsg("تم تنفيذ الإرسال ✓", []); } }
+        ]);
+        aiSpeak("أكد إرسال ملخص الأسبوع على تليجرام");
+        return;
+      }
+      if (/ملخص اليوم.*تليجرام|ابعت.*ملخص|ارسل.*ملخص/.test(n)) {
+        if (!isAiAdmin()) { appendAiBotMsg("الأمر ده للمدير فقط.", []); return; }
+        appendAiBotMsg("هل تريد إرسال ملخص اليوم على تليجرام الآن؟", [
+          { label: "✅ إرسال الآن", onClick: async () => { if (typeof sendDailySummaryNow === "function") await sendDailySummaryNow(); appendAiBotMsg("تم تنفيذ الإرسال ✓", []); } }
+        ]);
+        aiSpeak("أكد إرسال ملخص اليوم على تليجرام");
+        return;
+      }
+      if (/نسخه احتياطي|باك اب|backup/.test(n)) {
+        if (!isAiAdmin()) { appendAiBotMsg("الأمر ده للمدير فقط.", []); return; }
+        appendAiBotMsg("عايز تعمل نسخة احتياطية كاملة على Google Drive دلوقتي؟", [
+          { label: "💾 اعمل نسخة الآن", onClick: async () => {
+            const ld = appendAiBotMsg("⏳ جاري إنشاء النسخة الاحتياطية...", []);
+            try {
+              const res = await callApi({ action: "run_backup_now" });
+              removeAiTempNode(ld);
+              appendAiBotMsg(res && res.ok ? "تم إنشاء النسخة الاحتياطية على Drive بنجاح ✓" : ("تعذر النسخ: " + (res?.error || "خطأ")), []);
+              aiSpeak(res && res.ok ? "تم عمل النسخة الاحتياطية" : "تعذر عمل النسخة الاحتياطية");
+            } catch (_) { removeAiTempNode(ld); appendAiBotMsg("خطأ في الاتصال.", []); }
+          }},
+          { label: "فتح شاشة النسخ", cls: "ghost", onClick: () => { closeAiBot(); openBackupToolsModal(); } }
+        ]);
+        aiSpeak("أكد إنشاء النسخة الاحتياطية");
+        return;
+      }
+
+      // 4) Dashboard / Today's Report
+      if (/تقرير اليوم|مبيعات النهارده|ملخص اليوم|المبيعات النهارده|عملنا كام/.test(n)) {
+        const loading = appendAiBotMsg("⏳ جاري سحب تقرير اليوم...", []);
+        try {
+          const res = await callApi({ action: "get_dashboard_summary", section: activeSection });
+          removeAiTempNode(loading);
+          if (res && res.ok) {
+            const rev = res.todayRevenue ?? res.revenue ?? res.totalSales ?? 0;
+            const ord = res.todayOrders ?? res.ordersCount ?? res.newOrders ?? 0;
+            const exp = res.todayExpenses ?? res.expenses ?? 0;
+            const txt = `📊 ملخص اليوم:\n• إجمالي المبيعات: ${rev} ج\n• عدد الطلبات: ${ord}\n• المصاريف: ${exp} ج`;
+            appendAiBotMsg(txt, [{ label: "📊 افتح الحسابات", cls: "alt", onClick: () => { closeAiBot(); openAccountingView(); } }]);
+            aiSpeak("مبيعات النهارده " + rev + " جنيه، وعدد الطلبات " + ord);
+          } else {
+            appendAiBotMsg("تعذر جلب التقرير حالياً.", []);
+          }
+        } catch (_) {
+          removeAiTempNode(loading);
+          appendAiBotMsg("حصل خطأ في الاتصال أثناء جلب التقرير.", []);
+        }
+        return;
+      }
+
+      // 5) Orders Lookup / New Orders
+      if (/طلبات|الطلبات|اوردر|طلب رقم|ابحث عن طلب/.test(n)) {
+        const loading = appendAiBotMsg("⏳ جاري جلب الطلبات...", []);
+        try {
+          const res = await callApi({ action: "get_orders", section: activeSection });
+          removeAiTempNode(loading);
+          const all = Array.isArray(res?.orders) ? res.orders : [];
+          const phoneOrId = (raw.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\d{3,}/) || [""])[0];
+          let filtered = all;
+          if (phoneOrId) {
+            filtered = all.filter((o) => String(o.orderId || o.id || "").includes(phoneOrId) || String(o.phone || o.customerPhone || "").includes(phoneOrId));
+          } else if (/جديد|معلق|لسه/.test(n)) {
+            filtered = all.filter((o) => !/تم التسليم|ملغي/.test(String(o.status || "")));
+          }
+          const top = filtered.slice(0, 6);
+          if (!top.length) {
+            appendAiBotMsg(phoneOrId ? "ملقتش طلب بالرقم " + phoneOrId : "مفيش طلبات مطابقة حالياً.", [
+              { label: "📦 افتح شاشة الطلبات", onClick: () => { closeAiBot(); openOrdersModal(); } }
+            ]);
+            aiSpeak("ملقتش طلبات مطابقة");
+          } else {
+            const lines = top.map((o) => {
+              const id = o.orderId || o.id || "";
+              const nm = o.customerName || o.name || "عميل";
+              const st = o.status || "جديد";
+              const tot = o.total || o.amount || 0;
+              return `• #${id} — ${nm} (${tot} ج) [${st}]`;
+            });
+            appendAiBotMsg(`لقيت ${filtered.length} طلب (أحدث ${top.length}):\n` + lines.join("\n"), [
+              { label: "📦 افتح الطلبات", cls: "alt", onClick: () => { closeAiBot(); openOrdersModal(); } }
+            ]);
+            aiSpeak("عندك " + filtered.length + " طلب");
+          }
+        } catch (_) {
+          removeAiTempNode(loading);
+          appendAiBotMsg("تعذر جلب الطلبات حالياً.", []);
+        }
+        return;
+      }
+
+      // 6) Add Expense ("سجل مصروف 150 كهرباء")
+      if (/سجل مصروف|اضف مصروف|ضيف مصروف|مصروف\s+\d|صرفت/.test(n) && nums.length) {
+        if (!isAiAdmin()) { appendAiBotMsg("تسجيل المصاريف للمدير فقط.", []); return; }
+        const amt = nums[0];
+        let lbl = raw.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+          .replace(/(سجل|أضف|اضف|ضيف|مصروف|صرفت|جنيه|ج|على|في)/gi, "")
+          .replace(String(amt), "")
+          .trim() || "مصروف عام";
+        appendAiBotMsg(`تأكيد تسجيل مصروف:\n• المبلغ: ${amt} ج\n• البيان: ${lbl}`, [
+          { label: "✅ تأكيد التسجيل", onClick: () => aiExecAddExpense(amt, lbl) },
+          { label: "إلغاء", cls: "ghost", onClick: () => appendAiBotMsg("تم الإلغاء.", []) }
+        ]);
+        aiSpeak("أكد تسجيل مصروف " + amt + " جنيه " + lbl);
+        return;
+      }
+
+      // 7) Get Expenses
+      if (/المصاريف|مصاريف النهارده|عرض المصاريف/.test(n)) {
+        const loading = appendAiBotMsg("⏳ جاري جلب المصاريف...", []);
+        try {
+          const res = await callApi({ action: "get_expenses" });
+          removeAiTempNode(loading);
+          const arr = Array.isArray(res?.expenses) ? res.expenses : [];
+          const total = arr.reduce((s, x) => s + Number(x.amount || 0), 0);
+          if (!arr.length) {
+            appendAiBotMsg("مفيش مصاريف مسجلة حالياً.", []);
+            aiSpeak("مفيش مصاريف مسجلة");
+          } else {
+            const top = arr.slice(0, 6).map((x) => `• ${x.label || "مصروف"}: ${x.amount} ج`).join("\n");
+            appendAiBotMsg(`إجمالي المصاريف: ${total} ج (${arr.length} بند)\n` + top, [
+              { label: "📊 افتح الحسابات", cls: "alt", onClick: () => { closeAiBot(); openAccountingView(); } }
+            ]);
+            aiSpeak("إجمالي المصاريف " + total + " جنيه");
+          }
+        } catch (_) {
+          removeAiTempNode(loading);
+          appendAiBotMsg("تعذر جلب المصاريف.", []);
+        }
+        return;
+      }
+
+      // 8) Credit / Debt Ledger
+      if (/الاجل|الآجل|الديون|حسابات الاجل|مديونيات/.test(n)) {
+        const loading = appendAiBotMsg("⏳ جاري جلب حسابات الآجل...", []);
+        try {
+          const res = await callApi({ action: "get_credit_ledger" });
+          removeAiTempNode(loading);
+          const arr = Array.isArray(res?.entries) ? res.entries : (Array.isArray(res?.ledger) ? res.ledger : []);
+          const total = res?.totalBalance ?? arr.reduce((s, x) => s + Number(x.amount || 0), 0);
+          if (!arr.length) {
+            appendAiBotMsg("مفيش حسابات آجل مسجلة حالياً 👍", []);
+            aiSpeak("مفيش حسابات آجل حالياً");
+          } else {
+            const top = arr.slice(0, 6).map((x) => `• ${x.name || x.customer || "عميل"}: ${x.amount || x.balance || 0} ج`).join("\n");
+            appendAiBotMsg(`إجمالي الآجل: ${total} ج\n` + top, [
+              { label: "🛠️ الأدوات السريعة", cls: "alt", onClick: () => { closeAiBot(); openQuickToolsModal(); } }
+            ]);
+            aiSpeak("إجمالي الآجل " + total + " جنيه");
+          }
+        } catch (_) {
+          removeAiTempNode(loading);
+          appendAiBotMsg("تعذر جلب حسابات الآجل.", []);
+        }
+        return;
+      }
+
+      // 9) Loyalty Points Lookup
+      if (/نقاط|ولاء/.test(n)) {
+        const ph = (raw.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/01\d{9}/) || [""])[0];
+        if (!ph) {
+          appendAiBotMsg("اكتب رقم الموبايل عشان أشوفلك نقاط الولاء، مثلاً: «نقاط ولاء 01012345678»", []);
+          aiSpeak("قول رقم الموبايل عشان أجيب النقاط");
+          return;
+        }
+        const loading = appendAiBotMsg("⏳ جاري البحث عن نقاط " + ph + "...", []);
+        try {
+          const res = await callApi({ action: "get_loyalty_balance", phone: ph });
+          removeAiTempNode(loading);
+          if (res && res.ok) {
+            const pts = res.points ?? res.balance ?? 0;
+            appendAiBotMsg(`رصيد نقاط الولاء للرقم ${ph}: ${pts} نقطة ⭐`, []);
+            aiSpeak("الرقم ده عليه " + pts + " نقطة ولاء");
+          } else {
+            appendAiBotMsg("تعذر جلب نقاط الرقم: " + (res?.error || "غير موجود"), []);
+          }
+        } catch (_) {
+          removeAiTempNode(loading);
+          appendAiBotMsg("خطأ في الاتصال.", []);
+        }
+        return;
+      }
+
+      // 10) Expiring products & Reorder & Promos
+      if (/صلاحيه|الصلاحيه|هينتهي|تنتهي|اكسباير/.test(n)) {
+        const loading = appendAiBotMsg("⏳ جاري فحص الصلاحية...", []);
+        try {
+          const res = await callApi({ action: "get_expiring_products", section: activeSection, daysAhead: 20 });
+          removeAiTempNode(loading);
+          const arr = Array.isArray(res?.items) ? res.items : [];
+          if (!arr.length) {
+            appendAiBotMsg("مفيش أصناف قريبة من انتهاء الصلاحية خلال 20 يوم 👍", []);
+            aiSpeak("مفيش أصناف قريبة من انتهاء الصلاحية");
+          } else {
+            const txt = `أصناف قريبة الصلاحية (${arr.length}):\n` + arr.slice(0, 8).map((x) => `• ${x.name} — ${x.expiryDate || x.daysLeft + " يوم"}`).join("\n");
+            appendAiBotMsg(txt, [{ label: "⏳ افتح تنبيهات الصلاحية", cls: "alt", onClick: () => { closeAiBot(); openExpiryAlertsModal(); } }]);
+            aiSpeak("عندك " + arr.length + " أصناف قريبة من انتهاء الصلاحية");
+          }
+        } catch (_) {
+          removeAiTempNode(loading);
+          appendAiBotMsg("تعذر فحص الصلاحية.", []);
+        }
+        return;
+      }
+
+      if (/اقتراحات الطلب|المشتريات|محتاجين نشتري|نطلب ايه/.test(n)) {
+        const loading = appendAiBotMsg("⏳ جاري جلب اقتراحات الطلب...", []);
+        try {
+          const res = await callApi({ action: "get_reorder_suggestions", daysAhead: 14 });
+          removeAiTempNode(loading);
+          const arr = Array.isArray(res?.suggestions) ? res.suggestions : (Array.isArray(res?.items) ? res.items : []);
+          if (!arr.length) {
+            appendAiBotMsg("المخزن ممتاز، مفيش اقتراحات طلب حالياً 👍", []);
+            aiSpeak("المخزن تمام ومفيش حاجة محتاجة طلب");
+          } else {
+            const txt = `مقترح تطلبه (${arr.length} صنف):\n` + arr.slice(0, 8).map((x) => `• ${x.name} — مقترح: ${x.suggestedQty || x.qty || 1}`).join("\n");
+            appendAiBotMsg(txt, [{ label: "🛠️ الأدوات السريعة", cls: "alt", onClick: () => { closeAiBot(); openQuickToolsModal(); } }]);
+            aiSpeak("في " + arr.length + " أصناف مقترح تطلبها");
+          }
+        } catch (_) {
+          removeAiTempNode(loading);
+          appendAiBotMsg("تعذر جلب اقتراحات الطلب.", []);
+        }
+        return;
+      }
+
+      if (/كوبون|كوبونات|خصم|برومو/.test(n)) {
+        const loading = appendAiBotMsg("⏳ جاري جلب الكوبونات...", []);
+        try {
+          const res = await callApi({ action: "get_promos" });
+          removeAiTempNode(loading);
+          const arr = Array.isArray(res?.promos) ? res.promos : [];
+          if (!arr.length) {
+            appendAiBotMsg("مفيش كوبونات خصم مضافة حالياً.", []);
+            aiSpeak("مفيش كوبونات حالياً");
+          } else {
+            const txt = `الكوبونات (${arr.length}):\n` + arr.slice(0, 8).map((x) => `• ${x.code}: خصم ${x.value}${x.type === "percent" ? "%" : " ج"}`).join("\n");
+            appendAiBotMsg(txt, [{ label: "⚙️ إدارة الكوبونات", cls: "alt", onClick: () => { closeAiBot(); openQuickToolsModal(); } }]);
+            aiSpeak("عندك " + arr.length + " كوبونات خصم");
+          }
+        } catch (_) {
+          removeAiTempNode(loading);
+          appendAiBotMsg("تعذر جلب الكوبونات.", []);
+        }
+        return;
+      }
+
+      // 11) Invoice total / clear
+      if (/امسح الفاتور|صفر الفاتور|الغي الفاتور/.test(n)) {
+        draftQty = {};
+        if (typeof renderList === "function") renderList();
+        appendAiBotMsg("تم مسح الفاتورة الحالية ✓", []);
+        aiSpeak("تم مسح الفاتورة");
+        return;
+      }
+      if (/حساب الفاتور|اجمالي الفاتور|مجموع الفاتور|الفاتوره كام/.test(n)) {
+        const inv = aiComputeInvoiceTotal();
+        if (!inv.count) {
+          appendAiBotMsg("الفاتورة فاضية حالياً — قولي مثلاً: «نزلي 2 برجر».", []);
+          aiSpeak("الفاتورة فاضية حالياً");
+        } else {
+          appendAiBotMsg("إجمالي الفاتورة الحالية: " + inv.total + " ج (" + inv.count + " صنف)\n" + inv.lines.join("\n"), [
+            { label: "🧾 عرض الفاتورة", cls: "alt", onClick: () => closeAiBot() }
+          ]);
+          aiSpeak("إجمالي الفاتورة " + inv.total + " جنيه");
+        }
+        return;
+      }
+
+      // 12) Low stock / out of stock
+      if (/نواقص|النواقص|اللي خلص|قرب يخلص/.test(n)) {
+        const list = typeof getProducts === "function" ? getProducts() : [];
+        const low = list.filter((p) => p.stock !== null && Number(p.stock) <= 3)
+          .sort((a, b) => Number(a.stock || 0) - Number(b.stock || 0))
+          .slice(0, 10);
+        if (!low.length) {
+          appendAiBotMsg("مفيش نواقص دلوقتي في قسم " + (activeSection === "wholesale" ? "الجملة" : "القطاعي") + " 👍", []);
+          aiSpeak("مفيش نواقص دلوقتي");
+        } else {
+          const txt = "أهم النواقص (" + low.length + " صنف):\n" + low.map((p) => "• " + p.name + " — متاح: " + (p.stock ?? 0)).join("\n");
+          appendAiBotMsg(txt, [{ label: "📋 افتح الجرد", onClick: () => { closeAiBot(); openStockAuditModal(); } }]);
+          aiSpeak("عندك " + low.length + " أصناف ناقصة أو خلصت");
+        }
+        return;
+      }
+
+      // 13) Mutating product commands (Price / Stock / Avail / Remove from Invoice)
+      const matches = aiSearchAllProducts(raw);
+
+      if (/(غير|عدل|خلي).*(سعر)/.test(n) && nums.length && matches.length) {
+        const target = matches[0];
+        const newPrice = nums[nums.length - 1];
+        appendAiBotMsg(`تأكيد تعديل سعر:\n• الصنف: ${target.prod.name}\n• السعر الجديد: ${newPrice} ج`, [
+          { label: "✅ تأكيد التعديل", onClick: () => aiExecUpdatePrice(target.prod, target.section, newPrice) },
+          { label: "إلغاء", cls: "ghost", onClick: () => appendAiBotMsg("تم الإلغاء.", []) }
+        ]);
+        aiSpeak("أكد تعديل سعر " + target.prod.name + " إلى " + newPrice + " جنيه");
+        return;
+      }
+
+      if (/(زود|اضف|ضيف).*(مخزن|رصيد|كميه)/.test(n) && nums.length && matches.length) {
+        const target = matches[0];
+        const qty = nums[nums.length - 1];
+        appendAiBotMsg(`تأكيد إضافة للمخزن:\n• الصنف: ${target.prod.name}\n• الكمية المضافة: +${qty}`, [
+          { label: "✅ تأكيد الإضافة", onClick: () => aiExecAddStock(target.prod, target.section, qty) },
+          { label: "إلغاء", cls: "ghost", onClick: () => appendAiBotMsg("تم الإلغاء.", []) }
+        ]);
+        aiSpeak("أكد إضافة " + qty + " لمخزن " + target.prod.name);
+        return;
+      }
+
+      if (/(عدل|خلي|اضبط|ظبط).*(مخزن|رصيد|كميه)/.test(n) && nums.length && matches.length) {
+        const target = matches[0];
+        const newStk = nums[nums.length - 1];
+        appendAiBotMsg(`تأكيد ضبط المخزن:\n• الصنف: ${target.prod.name}\n• الرصيد الجديد: ${newStk}`, [
+          { label: "✅ تأكيد الضبط", onClick: () => aiExecSetStock(target.prod, target.section, newStk) },
+          { label: "إلغاء", cls: "ghost", onClick: () => appendAiBotMsg("تم الإلغاء.", []) }
+        ]);
+        aiSpeak("أكد ضبط مخزن " + target.prod.name + " على " + newStk);
+        return;
+      }
+
+      if (/(اقفل|اخفي|عطل|وقف)/.test(n) && matches.length) {
+        const target = matches[0];
+        appendAiBotMsg(`تأكيد إخفاء/إيقاف «${target.prod.name}»؟`, [
+          { label: "🚫 إخفاء الآن", onClick: () => aiExecToggleAvail(target.prod, target.section, false) },
+          { label: "إلغاء", cls: "ghost", onClick: () => appendAiBotMsg("تم الإلغاء.", []) }
+        ]);
+        aiSpeak("أكد إخفاء " + target.prod.name);
+        return;
+      }
+
+      if (/(افتح|فعل|اظهر)/.test(n) && matches.length) {
+        const target = matches[0];
+        appendAiBotMsg(`تأكيد تفعيل وإظهار «${target.prod.name}»؟`, [
+          { label: "✅ تفعيل الآن", onClick: () => aiExecToggleAvail(target.prod, target.section, true) },
+          { label: "إلغاء", cls: "ghost", onClick: () => appendAiBotMsg("تم الإلغاء.", []) }
+        ]);
+        aiSpeak("أكد تفعيل " + target.prod.name);
+        return;
+      }
+
+      if (/(شيل|نقص|احذف).*/.test(n) && matches.length) {
+        const qty = aiParseQty(raw);
+        aiRemoveItemFromInvoice(matches[0].prod, qty);
+        return;
+      }
+
+      // 14) Add-to-invoice intent ("نزلي 2 ...", "ضف ...", "حط ...", "عايز ...")
+      const isAddIntent = /(نزلي|نزل|ضف|ضيف|ضيفلي|حط|سجل|هاتلي|هات|عايز|عاوز)/.test(n);
+      const isPriceIntent = /(سعر|بكام|كام|ثمن|تمن|موجود|عندنا|عندكم|متاح|مخزن|كميه)/.test(n);
+
+      if (isAddIntent && matches.length) {
+        const qty = aiParseQty(raw);
+        const top = matches[0];
+        if (matches.length === 1 || top.score >= 1.2) {
+          aiAddItemToInvoice(top.prod, top.section, qty);
+          return;
+        }
+        const actions = matches.slice(0, 3).map((m) => ({
+          label: "➕ " + qty + " × " + m.prod.name,
+          onClick: () => aiAddItemToInvoice(m.prod, m.section, qty)
+        }));
+        appendAiBotMsg("لقيت أكتر من صنف قريب، اختار الصنف اللي عايز تنزله (" + qty + "):", actions);
+        aiSpeak("لقيت أكتر من صنف، اختار من الشاشة");
+        return;
+      }
+
+      // 15) Price / stock lookup
+      if (matches.length && (isPriceIntent || !isAddIntent)) {
+        const top = matches[0];
+        const p = top.prod;
+        const secLabel = top.section === "wholesale" ? "جملة" : "قطاعي";
+        const price = (top.section === "wholesale" && Number(p.cartonPrice || 0) > 0)
+          ? Number(p.cartonPrice) : Number(p.price || 0);
+        const stk = p.stock === null || p.stock === undefined ? "غير محدد" : p.stock;
+        let cardHtml = `<div class="ai-item-card"><div class="ai-item-row"><span>${escapeHtml(p.name)}</span><span style="color:#be123c;">${price} ج (${secLabel})</span></div>`;
+        cardHtml += `<div style="margin-top:4px;font-size:12px;opacity:.85;">المخزن: <b>${stk}</b>`;
+        if (isAiAdmin() && Number(p.costPrice || 0) > 0) cardHtml += ` • التكلفة: <b>${p.costPrice} ج</b>`;
+        cardHtml += `</div></div>`;
+
+        if (matches.length > 1) {
+          cardHtml += matches.slice(1, 3).map((m) => {
+            const mp = (m.section === "wholesale" && Number(m.prod.cartonPrice || 0) > 0)
+              ? Number(m.prod.cartonPrice) : Number(m.prod.price || 0);
+            const ml = m.section === "wholesale" ? "جملة" : "قطاعي";
+            return `<div class="ai-item-card"><div class="ai-item-row"><span>${escapeHtml(m.prod.name)}</span><span>${mp} ج (${ml}) • مخزن: ${m.prod.stock ?? "?"}</span></div></div>`;
+          }).join("");
+        }
+
+        const spoken = p.name + " سعره " + price + " جنيه " + secLabel + "، والمتاح في المخزن " + stk;
+        appendAiBotMsg("لقيت الصنف ده:", [
+          { label: "➕ أضف 1 للفاتورة", onClick: () => aiAddItemToInvoice(p, top.section, 1) },
+          { label: "➕ أضف 2", cls: "alt", onClick: () => aiAddItemToInvoice(p, top.section, 2) }
+        ], cardHtml);
+        aiSpeak(spoken);
+        return;
+      }
+
+      // 16) Optional Gemini AI fallback
+      const hasKey = !!(localStorage.getItem("fs_gemini_api_key_v1") || "").trim();
+      if (hasKey) {
+        const ld = appendAiBotMsg("⏳ جاري التفكير...", []);
+        const reply = await aiCallGemini(raw);
+        removeAiTempNode(ld);
+        if (reply) {
+          appendAiBotMsg(reply, []);
+          aiSpeak(reply);
+          return;
+        }
+      }
+
+      appendAiBotMsg("مقدرتش أنفذ الأمر أو ألاقي الصنف حالياً.\nاكتب «تقدر تعمل إيه؟» عشان تشوف كل الصيغ المدعومة.", hasKey ? [] : [
+        { label: "🔑 تفعيل Gemini AI", cls: "ghost", onClick: () => promptAiApiKey() }
+      ]);
+      aiSpeak("مقدرتش أنفذ الأمر ده حالياً");
+    }
+
 </script>
 </body>
 </html>
