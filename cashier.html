@@ -2093,14 +2093,16 @@
       flex: 1;
       height: 38px;
       border: none;
-      background: transparent;
-      color: #0f172a;
+      background: transparent !important;
+      color: #0f172a !important;
       padding: 0 12px;
       font-size: 14px;
       font-weight: 700;
       outline: none;
       min-width: 0;
     }
+    #aiTextInput::placeholder { color: #64748b !important; }
+    body.fs-dark #aiTextInput { color: #f8fafc !important; }
     body.dark-mode #aiTextInput { color: #f8fafc; }
     #aiMicBtn {
       width: 40px;
@@ -2386,16 +2388,20 @@
     }
     #homeView .tile-meta-badge {
       position: absolute !important;
-      top: 9px !important;
-      left: 10px !important;
+      top: 10px !important;
+      right: 14px !important;
+      left: auto !important;
       z-index: 3 !important;
-      background: rgba(15,23,42,.55) !important;
+      background: rgba(15,23,42,.52) !important;
       color: #fff !important;
       border: 1px solid rgba(255,255,255,.35) !important;
       font-size: 11px !important;
       font-weight: 800 !important;
-      padding: 3px 9px !important;
+      padding: 3px 10px !important;
       border-radius: 999px !important;
+    }
+    #homeView .dash-hero-card .fs3d-info {
+      padding-top: 26px !important;
     }
 
     /* Individual vibrant glossy gradients matching mockup */
@@ -2568,10 +2574,10 @@
     }
     #sideDrawer .drawer-list {
       flex: 1 !important;
-      padding: 8px 8px 8px !important;
+      padding: 6px 8px 6px !important;
       display: flex !important;
       flex-direction: column !important;
-      gap: 6px !important;
+      gap: 4.5px !important;
       overflow-y: auto !important;
       overscroll-behavior: contain !important;
       touch-action: pan-y !important;
@@ -2583,9 +2589,9 @@
       border-radius: 13px !important;
       border: 1px solid rgba(255,255,255,.30) !important;
       padding: 4px 10px !important;
-      flex: 1 0 auto !important;
-      min-height: 38px !important;
-      max-height: 52px !important;
+      flex: 1 1 0 !important;
+      min-height: 33px !important;
+      max-height: 48px !important;
       height: auto !important;
       display: flex !important;
       align-items: center !important;
@@ -2670,21 +2676,58 @@
     }
 
     /* Vibrant glossy gradients per drawer row */
-    .dr3d-blue    { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 58%, #1e3a8a 100%) !important; }
-    .dr3d-indigo  { background: linear-gradient(135deg, #818cf8 0%, #4f46e5 58%, #312e81 100%) !important; }
-    .dr3d-slate   { background: linear-gradient(135deg, #64748b 0%, #334155 58%, #0f172a 100%) !important; }
-    .dr3d-cyan    { background: linear-gradient(135deg, #22d3ee 0%, #0284c7 58%, #0c4a6e 100%) !important; }
-    .dr3d-emerald { background: linear-gradient(135deg, #34d399 0%, #059669 58%, #064e3b 100%) !important; }
-    .dr3d-violet  { background: linear-gradient(135deg, #c084fc 0%, #7c3aed 58%, #4c1d95 100%) !important; }
-    .dr3d-teal    { background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 58%, #115e59 100%) !important; }
-    .dr3d-amber   { background: linear-gradient(135deg, #fbbf24 0%, #d97706 58%, #78350f 100%) !important; }
-    .dr3d-sky     { background: linear-gradient(135deg, #38bdf8 0%, #0284c7 58%, #075985 100%) !important; }
-    .dr3d-orange  { background: linear-gradient(135deg, #fb923c 0%, #ea580c 58%, #7c2d12 100%) !important; }
-    .dr3d-mint    { background: linear-gradient(135deg, #4ade80 0%, #16a34a 58%, #14532d 100%) !important; }
-    .dr3d-night   { background: linear-gradient(135deg, #6366f1 0%, #3730a3 58%, #1e1b4b 100%) !important; }
-    .dr3d-berry   { background: linear-gradient(135deg, #f43f5e 0%, #be123c 58%, #881337 100%) !important; }
-    .dr3d-ai      { background: linear-gradient(135deg, #a855f7 0%, #ec4899 54%, #4f46e5 100%) !important; }
-    .dr3d-red     { background: linear-gradient(135deg, #f87171 0%, #dc2626 58%, #7f1d1d 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-blue,    body.fs-dark #sideDrawer .drawer-item.dr3d-blue    { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 58%, #1e3a8a 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-indigo,    body.fs-dark #sideDrawer .drawer-item.dr3d-indigo  { background: linear-gradient(135deg, #818cf8 0%, #4f46e5 58%, #312e81 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-slate,    body.fs-dark #sideDrawer .drawer-item.dr3d-slate   { background: linear-gradient(135deg, #64748b 0%, #334155 58%, #0f172a 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-cyan,    body.fs-dark #sideDrawer .drawer-item.dr3d-cyan    { background: linear-gradient(135deg, #22d3ee 0%, #0284c7 58%, #0c4a6e 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-emerald,    body.fs-dark #sideDrawer .drawer-item.dr3d-emerald { background: linear-gradient(135deg, #34d399 0%, #059669 58%, #064e3b 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-violet,    body.fs-dark #sideDrawer .drawer-item.dr3d-violet  { background: linear-gradient(135deg, #c084fc 0%, #7c3aed 58%, #4c1d95 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-teal,    body.fs-dark #sideDrawer .drawer-item.dr3d-teal    { background: linear-gradient(135deg, #2dd4bf 0%, #0d9488 58%, #115e59 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-amber,    body.fs-dark #sideDrawer .drawer-item.dr3d-amber   { background: linear-gradient(135deg, #fbbf24 0%, #d97706 58%, #78350f 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-sky,    body.fs-dark #sideDrawer .drawer-item.dr3d-sky     { background: linear-gradient(135deg, #38bdf8 0%, #0284c7 58%, #075985 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-orange,    body.fs-dark #sideDrawer .drawer-item.dr3d-orange  { background: linear-gradient(135deg, #fb923c 0%, #ea580c 58%, #7c2d12 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-mint,    body.fs-dark #sideDrawer .drawer-item.dr3d-mint    { background: linear-gradient(135deg, #4ade80 0%, #16a34a 58%, #14532d 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-night,    body.fs-dark #sideDrawer .drawer-item.dr3d-night   { background: linear-gradient(135deg, #6366f1 0%, #3730a3 58%, #1e1b4b 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-berry,    body.fs-dark #sideDrawer .drawer-item.dr3d-berry   { background: linear-gradient(135deg, #f43f5e 0%, #be123c 58%, #881337 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-ai,    body.fs-dark #sideDrawer .drawer-item.dr3d-ai      { background: linear-gradient(135deg, #a855f7 0%, #ec4899 54%, #4f46e5 100%) !important; }
+    #sideDrawer .drawer-item.dr3d-red,    body.fs-dark #sideDrawer .drawer-item.dr3d-red     { background: linear-gradient(135deg, #f87171 0%, #dc2626 58%, #7f1d1d 100%) !important; }
+
+
+    /* ===== v7.2.6 PRODUCT DETAIL & WHOLESALE DUAL-PRICE CONTRAST FIX ===== */
+    body:not(.fs-dark) #pdNameTitle,
+    body.fs-burgundy:not(.fs-dark) #pdNameTitle {
+      color: #ffffff !important;
+      text-shadow: 0 2px 6px rgba(0,0,0,.38) !important;
+    }
+    #pdMetaRow .stock-pill {
+      background: #ffffff !important;
+      color: #0f172a !important;
+      border: 1px solid rgba(15,23,42,.15) !important;
+      font-weight: 800 !important;
+    }
+    body:not(.fs-dark) #pdExtraInfo,
+    body.fs-burgundy:not(.fs-dark) #pdExtraInfo {
+      background: rgba(255,255,255,.14) !important;
+      border: 1px solid rgba(255,255,255,.28) !important;
+      color: #f8fafc !important;
+      border-radius: 14px !important;
+      padding: 10px 14px !important;
+      font-size: 13px !important;
+      font-weight: 800 !important;
+      line-height: 1.5 !important;
+      margin-top: 12px !important;
+      text-align: center !important;
+      backdrop-filter: blur(6px);
+    }
+
+
+    body.fs-dark #sideDrawer .drawer-item {
+      border: 1px solid rgba(255,255,255,.32) !important;
+      color: #ffffff !important;
+    }
+    body.fs-dark #sideDrawer .drawer-list {
+      background: transparent !important;
+    }
 
 </style>
 </head>
@@ -2841,7 +2884,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.4</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.8</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -4904,7 +4947,15 @@
 
         const priceEl = document.createElement("div");
         priceEl.className = "wh-price";
-        priceEl.textContent = getDisplayPriceForWarehouse(p);
+        if (activeSection === "wholesale" && Number(p.cartonPrice || 0) > 0) {
+          const pieceP = Number(p.price || 0);
+          const qtyC = Number(p.cartonQty || 1);
+          priceEl.innerHTML =
+            `<div style="font-weight:900;font-size:13.5px;line-height:1.15;">${Number(p.cartonPrice)} <span style="font-size:10px;opacity:.72;">كرتونة</span></div>` +
+            (pieceP > 0 ? `<div style="font-size:10.5px;font-weight:800;color:#0284c7;margin-top:2px;">قطعة: ${pieceP}${qtyC > 1 ? ` (${qtyC}ق)` : ""}</div>` : "");
+        } else {
+          priceEl.textContent = getDisplayPriceForWarehouse(p);
+        }
 
         row.append(nameEl, qtyEl, priceEl);
         wrap.appendChild(row);
@@ -4948,7 +4999,10 @@
 
       const extra = document.getElementById("pdExtraInfo");
       if (activeSection === "wholesale" && Number(fresh.cartonPrice || 0) > 0) {
-        extra.textContent = `سعر القطعة: ${fresh.price} ج • سعر الكرتونة: ${fresh.cartonPrice} ج (${fresh.cartonQty || 1} ق)`;
+        const pieceStr = Number(fresh.price || 0) > 0 ? `${fresh.price} ج` : "غير محدد";
+        extra.innerHTML =
+          `<div>📦 سعر الكرتونة: <b style="color:#fde047;">${fresh.cartonPrice} ج</b> (${fresh.cartonQty || 1} ق)</div>` +
+          `<div style="margin-top:4px;">🏷️ سعر القطعة: <b style="color:#7dd3fc;">${pieceStr}</b></div>`;
       } else {
         const savedBc = findBarcodeForProductName(fresh.name);
         extra.textContent = savedBc ? `كود الصنف: ${fresh.id} • 🏷️ الباركود: ${savedBc}` : `كود الصنف: ${fresh.id}`;
@@ -9604,24 +9658,35 @@ ${ord.itemsSummary}` : ""
 
     async function aiCallGemini(userText) {
       const key = (localStorage.getItem("fs_gemini_api_key_v1") || "").trim();
-      if (!key) return null;
+      if (!key) return { text: null, error: "مفتاح Gemini مش متسجل" };
       const curList = (typeof getProducts === "function" ? getProducts() : []).slice(0, 80);
       const catSummary = curList.map((p) => `${p.name}:${getDisplayPriceForWarehouse(p)}ج(مخزن:${p.stock ?? "?"})`).join(" | ");
       const prompt = `أنت مساعد ذكي داخل تطبيق كاشير Frozen Smile باللهجة المصرية المختصرة والمفيدة. جاوب في سطرين أو 3 بالكتير.\nالقسم الحالي: ${activeSection === "wholesale" ? "جملة" : "قطاعي"}\nعينة من الأصناف: ${catSummary}\nسؤال الكاشير: ${userText}`;
-      try {
-        const resp = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      const models = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-2.5-flash"];
+      let lastErr = "";
+      for (const model of models) {
+        try {
+          const resp = await fetch(
+            "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(key),
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+            }
+          );
+          const data = await resp.json();
+          const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+          if (txt) return { text: txt, error: null };
+          lastErr = data?.error?.message || ("HTTP " + resp.status);
+          // Retry next model only if model not found / unavailable
+          if (!/not found|no longer available|not supported|404/i.test(lastErr) && resp.status !== 404) {
+            break;
           }
-        );
-        const data = await resp.json();
-        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
-      } catch (_) {
-        return null;
+        } catch (err) {
+          lastErr = (err && err.message) ? err.message : "خطأ في الاتصال بالإنترنت";
+        }
       }
+      return { text: null, error: lastErr || "تعذر الاتصال بـ Gemini" };
     }
 
     async function sendAiMessage() {
@@ -10122,11 +10187,17 @@ ${ord.itemsSummary}` : ""
       const hasKey = !!(localStorage.getItem("fs_gemini_api_key_v1") || "").trim();
       if (hasKey) {
         const ld = appendAiBotMsg("⏳ جاري التفكير...", []);
-        const reply = await aiCallGemini(raw);
+        const res = await aiCallGemini(raw);
         removeAiTempNode(ld);
-        if (reply) {
-          appendAiBotMsg(reply, []);
-          aiSpeak(reply);
+        if (res && res.text) {
+          appendAiBotMsg(res.text, []);
+          aiSpeak(res.text);
+          return;
+        }
+        if (res && res.error) {
+          appendAiBotMsg("⚠️ تعذر الرد من Gemini AI:\n" + res.error, [
+            { label: "🔑 مراجعة المفتاح", cls: "ghost", onClick: () => promptAiApiKey() }
+          ]);
           return;
         }
       }
