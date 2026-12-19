@@ -724,11 +724,8 @@
       padding: 9px 14px;
       font-size: 12.5px;
       font-weight: 900;
-      cursor: grab;
+      cursor: pointer;
       white-space: nowrap;
-      touch-action: none;
-      user-select: none;
-      -webkit-user-select: none;
     }
     .submit-btn.add-mode { background: #10b981; color: #ffffff; }
     .submit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
@@ -1781,11 +1778,16 @@
       font-size: 13.5px;
       font-weight: 900;
       letter-spacing: -.1px;
-      cursor: pointer;
+      cursor: grab;
       white-space: nowrap;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
       transition: transform .16s ease, box-shadow .16s ease;
     }
-    body.ai-bot-open #fsAiFab { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+    body.ai-bot-open { overflow: hidden !important; }
+    body.ai-bot-open #fsAiFab { display: none !important; pointer-events: none !important; }
     #fsAiFab:active {
       transform: scale(.95);
       box-shadow: 0 5px 16px rgba(79,70,229,.35);
@@ -2252,7 +2254,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.8.7</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.8.9</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -6475,6 +6477,10 @@ ${ord.itemsSummary}` : ""
       if (allowCashierExit) return;
       cashierTrapDepth = Math.max(0, cashierTrapDepth - 1);
 
+      if (isShownEl("aiBotOverlay")) {
+        closeAiBot();
+        return;
+      }
       if (isShownEl("deleteProdConfirmOverlay")) {
         closeDeleteProdConfirm();
         return;
@@ -8374,26 +8380,35 @@ ${ord.itemsSummary}` : ""
     }
 
     function openAiBot() {
-      const ov = document.getElementById("aiBotOverlay");
-      if (!ov) return;
-      ov.classList.remove("hidden");
-      document.body.classList.add("ai-bot-open");
-      document.body.style.overflow = "hidden";
-      const fab = document.getElementById("fsAiFab");
-      if (fab) fab.style.display = "none";
-      resetAiChatToHero();
-      refreshAiModeBadge();
-      aiBooted = true;
+      try {
+        const ov = document.getElementById("aiBotOverlay");
+        if (!ov) return;
+        // Close any accidental underlying modal so nothing sits behind/above
+        const locOv = document.getElementById("storeLocationOverlay");
+        if (locOv) locOv.classList.add("hidden");
+        ov.classList.remove("hidden");
+        document.body.classList.add("ai-bot-open");
+        if (typeof pushCashierHistoryStep === "function") pushCashierHistoryStep("ai");
+        resetAiChatToHero();
+        refreshAiModeBadge();
+        aiBooted = true;
+      } catch (e) {
+        console.error("openAiBot err:", e);
+      }
     }
 
     function closeAiBot() {
-      stopAiMic();
-      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
-      document.getElementById("aiBotOverlay")?.classList.add("hidden");
-      document.body.classList.remove("ai-bot-open");
-      document.body.style.overflow = "";
-      const fab = document.getElementById("fsAiFab");
-      if (fab) fab.style.display = "flex";
+      try {
+        stopAiMic();
+        try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
+        document.getElementById("aiBotOverlay")?.classList.add("hidden");
+        document.body.classList.remove("ai-bot-open");
+        document.body.style.overflow = "";
+        const fab = document.getElementById("fsAiFab");
+        if (fab) fab.style.display = "flex";
+      } catch (e) {
+        console.error("closeAiBot err:", e);
+      }
     }
 
     function toggleAiSpeechOut() {
@@ -9426,85 +9441,112 @@ ${ord.itemsSummary}` : ""
     (function initAiFabDraggable() {
       const fab = document.getElementById("fsAiFab");
       if (!fab) return;
-      const STORE_KEY = "fs_ai_fab_pos_v1";
+      const STORE_KEY = "fs_ai_fab_pos_v2";
+      fab.style.display = "flex";
 
-      function applySavedPos() {
+      function clampAndApply(left, top) {
+        const w = fab.offsetWidth || 148;
+        const h = fab.offsetHeight || 50;
+        const vw = Math.max(window.innerWidth || 360, 260);
+        const vh = Math.max(window.innerHeight || 640, 400);
+        const safeL = Math.min(Math.max(10, Number(left)), Math.max(10, vw - w - 10));
+        const safeT = Math.min(Math.max(60, Number(top)), Math.max(60, vh - h - 22));
+        fab.style.left = safeL + "px";
+        fab.style.top = safeT + "px";
+        fab.style.bottom = "auto";
+        fab.style.right = "auto";
+        return { left: safeL, top: safeT };
+      }
+
+      function restorePos() {
         try {
           const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-          if (saved && typeof saved.left === "number" && typeof saved.top === "number") {
-            const w = fab.offsetWidth || 150;
-            const h = fab.offsetHeight || 50;
-            const maxL = Math.max(8, window.innerWidth - w - 8);
-            const maxT = Math.max(8, window.innerHeight - h - 16);
-            fab.style.left = Math.min(Math.max(8, saved.left), maxL) + "px";
-            fab.style.top = Math.min(Math.max(8, saved.top), maxT) + "px";
-            fab.style.bottom = "auto";
+          if (saved && isFinite(saved.left) && isFinite(saved.top)) {
+            clampAndApply(saved.left, saved.top);
+          } else {
+            fab.style.left = "16px";
+            fab.style.bottom = "calc(22px + env(safe-area-inset-bottom, 0px))";
+            fab.style.top = "auto";
             fab.style.right = "auto";
           }
         } catch (_) {}
       }
 
-      // Apply on load & window resize
-      setTimeout(applySavedPos, 50);
-      window.addEventListener("resize", applySavedPos);
+      // Clear old broken v1 position if any
+      try { localStorage.removeItem("fs_ai_fab_pos_v1"); } catch (_) {}
+      setTimeout(restorePos, 60);
+      window.addEventListener("resize", restorePos);
 
-      let dragging = false, moved = false, startX = 0, startY = 0, origLeft = 0, origTop = 0;
+      let dragging = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0, lastDragAt = 0;
 
-      fab.addEventListener("pointerdown", (e) => {
-        if (e.button !== undefined && e.button !== 0) return;
-        const rect = fab.getBoundingClientRect();
+      // Touch drag (Android / iOS) — zero setPointerCapture, zero screen freeze!
+      fab.addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const r = fab.getBoundingClientRect();
         dragging = true;
         moved = false;
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = rect.left;
-        origTop = rect.top;
-        fab.style.cursor = "grabbing";
-        try { fab.setPointerCapture(e.pointerId); } catch (_) {}
-      });
+        sx = t.clientX;
+        sy = t.clientY;
+        ol = r.left;
+        ot = r.top;
+      }, { passive: true });
 
-      fab.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
-        if (!moved && Math.hypot(dx, dy) > 6) moved = true;
+      fab.addEventListener("touchmove", (e) => {
+        if (!dragging || !e.touches || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        const dx = t.clientX - sx;
+        const dy = t.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) > 8) moved = true;
         if (!moved) return;
-        const w = fab.offsetWidth || 150;
-        const h = fab.offsetHeight || 50;
-        const nextL = Math.min(Math.max(8, origLeft + dx), Math.max(8, window.innerWidth - w - 8));
-        const nextT = Math.min(Math.max(8, origTop + dy), Math.max(8, window.innerHeight - h - 12));
-        fab.style.left = nextL + "px";
-        fab.style.top = nextT + "px";
-        fab.style.bottom = "auto";
-        fab.style.right = "auto";
+        e.preventDefault();
+        clampAndApply(ol + dx, ot + dy);
+      }, { passive: false });
+
+      fab.addEventListener("touchend", () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) {
+          lastDragAt = Date.now();
+          const r = fab.getBoundingClientRect();
+          try { localStorage.setItem(STORE_KEY, JSON.stringify({ left: r.left, top: r.top })); } catch (_) {}
+        }
+      }, { passive: true });
+
+      // Mouse drag (Desktop)
+      fab.addEventListener("mousedown", (e) => {
+        if (e.button !== 0) return;
+        const r = fab.getBoundingClientRect();
+        dragging = true;
+        moved = false;
+        sx = e.clientX;
+        sy = e.clientY;
+        ol = r.left;
+        ot = r.top;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - sx;
+        const dy = e.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) > 8) moved = true;
+        if (!moved) return;
+        clampAndApply(ol + dx, ot + dy);
+      });
+      window.addEventListener("mouseup", () => {
+        if (!dragging) return;
+        dragging = false;
+        if (moved) {
+          lastDragAt = Date.now();
+          const r = fab.getBoundingClientRect();
+          try { localStorage.setItem(STORE_KEY, JSON.stringify({ left: r.left, top: r.top })); } catch (_) {}
+        }
       });
 
-      let lastDragEndedAt = 0;
-
-      function endDrag(e) {
-        if (!dragging) return;
-        if (e) {
-          try { e.preventDefault(); } catch (_) {}
-          try { e.stopPropagation(); } catch (_) {}
-        }
-        dragging = false;
-        fab.style.cursor = "grab";
-        try { if (e && e.pointerId !== undefined) fab.releasePointerCapture(e.pointerId); } catch (_) {}
-        if (moved) {
-          lastDragEndedAt = Date.now();
-          const rect = fab.getBoundingClientRect();
-          try {
-            localStorage.setItem(STORE_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
-          } catch (_) {}
-        }
-      }
-
-      fab.addEventListener("pointerup", endDrag);
-      fab.addEventListener("pointercancel", endDrag);
+      // Pure click handler (opens assistant cleanly if not just dragged)
       fab.addEventListener("click", (e) => {
         e.preventDefault();
         e.stopPropagation();
-        if (Date.now() - lastDragEndedAt < 350) return;
+        if (Date.now() - lastDragAt < 350) return;
         openAiBot();
       });
     })();
