@@ -1786,8 +1786,6 @@
       -webkit-tap-highlight-color: transparent;
       transition: transform .16s ease, box-shadow .16s ease;
     }
-    body.ai-bot-open { overflow: hidden !important; }
-    body.ai-bot-open #fsAiFab { display: none !important; pointer-events: none !important; }
     #fsAiFab:active {
       transform: scale(.95);
       box-shadow: 0 5px 16px rgba(79,70,229,.35);
@@ -1827,15 +1825,60 @@
     }
       100% { transform: scale(1.28); opacity: 0; }
     }
+    
+    #fsAiHomeBar {
+      width: 100%;
+      margin: 0 0 12px 0;
+      padding: 11px 14px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255,255,255,.28);
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #be123c 100%);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(79,70,229,.26);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    #fsAiHomeBar:active { transform: scale(.985); }
+    .ai-home-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .ai-home-bar-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ai-home-bar-hint {
+      font-size: 11.5px;
+      font-weight: 700;
+      opacity: .9;
+      background: rgba(255,255,255,.16);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     #aiBotOverlay {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 9990;
+      z-index: 99999;
       background: #ffffff;
-      display: flex;
+      display: none;
       align-items: stretch;
       justify-content: center;
       padding: 0;
@@ -2252,9 +2295,13 @@
         <span class="drawer-item-right"><span class="drawer-icon">🚪</span><span>خروج من التطبيق</span></span>
         <span>‹</span>
       </button>
+      <button type="button" class="drawer-item" onclick="closeDrawer(); openAiBot();">
+        <span class="drawer-item-right">✨ مساعدك الذكي</span>
+        <span>‹</span>
+      </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.8.9</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.9.0</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2585,6 +2632,16 @@
       <svg class="home-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input id="homeSearchInput" class="home-search-input" type="text" placeholder="بحث سريع في المخزن..." onkeydown="if(event.key==='Enter'){openWarehouseWithSearch(this.value);}" />
     </div>
+
+    <button type="button" id="fsAiHomeBar" onclick="openAiBot()">
+      <span class="ai-home-bar-right">
+        <span class="ai-home-bar-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+        </span>
+        <span>مساعدك الذكي</span>
+      </span>
+      <span class="ai-home-bar-hint">صوت أو كتابة 🎙️</span>
+    </button>
 
     <button type="button" class="dash-hero-card" onclick="openWarehouseView()">
       <span class="tile-meta-badge" id="homeStockCountBadge">جاري التحميل...</span>
@@ -3119,19 +3176,6 @@
     <div id="barcodeManageList" style="overflow-y:auto;flex:1;font-size:12.5px;border-top:1px solid #e2e8f0;"></div>
   </div>
 </div>
-
-
-  <!-- ===== v6.7.0 Smart Voice & Text AI Bot ===== -->
-  <button type="button" id="fsAiFab" title="مساعدك الذكي (اضغط أو اسحب للتحريك)">
-    <span class="ai-fab-icon">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
-        <path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/>
-      </svg>
-      <span class="ai-fab-dot"></span>
-    </span>
-    <span class="ai-fab-label">مساعدك الذكي</span>
-  </button>
 
   <div id="aiBotOverlay" class="hidden" onclick="if(event.target===this) closeAiBot()">
     <div class="ai-bot-sheet">
@@ -6477,7 +6521,8 @@ ${ord.itemsSummary}` : ""
       if (allowCashierExit) return;
       cashierTrapDepth = Math.max(0, cashierTrapDepth - 1);
 
-      if (isShownEl("aiBotOverlay")) {
+      const _aiOvPop = document.getElementById("aiBotOverlay");
+      if (_aiOvPop && (_aiOvPop.style.display === "flex" || !_aiOvPop.classList.contains("hidden"))) {
         closeAiBot();
         return;
       }
@@ -8380,35 +8425,26 @@ ${ord.itemsSummary}` : ""
     }
 
     function openAiBot() {
-      try {
-        const ov = document.getElementById("aiBotOverlay");
-        if (!ov) return;
-        // Close any accidental underlying modal so nothing sits behind/above
-        const locOv = document.getElementById("storeLocationOverlay");
-        if (locOv) locOv.classList.add("hidden");
-        ov.classList.remove("hidden");
-        document.body.classList.add("ai-bot-open");
-        if (typeof pushCashierHistoryStep === "function") pushCashierHistoryStep("ai");
-        resetAiChatToHero();
-        refreshAiModeBadge();
-        aiBooted = true;
-      } catch (e) {
-        console.error("openAiBot err:", e);
-      }
+      const ov = document.getElementById("aiBotOverlay");
+      if (!ov) return;
+      ov.classList.remove("hidden");
+      ov.style.display = "flex";
+      if (typeof pushCashierHistoryStep === "function") pushCashierHistoryStep("ai");
+      resetAiChatToHero();
+      refreshAiModeBadge();
+      aiBooted = true;
     }
 
     function closeAiBot() {
-      try {
-        stopAiMic();
-        try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
-        document.getElementById("aiBotOverlay")?.classList.add("hidden");
-        document.body.classList.remove("ai-bot-open");
-        document.body.style.overflow = "";
-        const fab = document.getElementById("fsAiFab");
-        if (fab) fab.style.display = "flex";
-      } catch (e) {
-        console.error("closeAiBot err:", e);
+      stopAiMic();
+      try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) {}
+      const ov = document.getElementById("aiBotOverlay");
+      if (ov) {
+        ov.style.display = "none";
+        ov.classList.add("hidden");
       }
+      document.body.classList.remove("ai-bot-open");
+      document.body.style.overflow = "";
     }
 
     function toggleAiSpeechOut() {
@@ -9437,119 +9473,6 @@ ${ord.itemsSummary}` : ""
           </div>
         </div>`;
     }
-
-    (function initAiFabDraggable() {
-      const fab = document.getElementById("fsAiFab");
-      if (!fab) return;
-      const STORE_KEY = "fs_ai_fab_pos_v2";
-      fab.style.display = "flex";
-
-      function clampAndApply(left, top) {
-        const w = fab.offsetWidth || 148;
-        const h = fab.offsetHeight || 50;
-        const vw = Math.max(window.innerWidth || 360, 260);
-        const vh = Math.max(window.innerHeight || 640, 400);
-        const safeL = Math.min(Math.max(10, Number(left)), Math.max(10, vw - w - 10));
-        const safeT = Math.min(Math.max(60, Number(top)), Math.max(60, vh - h - 22));
-        fab.style.left = safeL + "px";
-        fab.style.top = safeT + "px";
-        fab.style.bottom = "auto";
-        fab.style.right = "auto";
-        return { left: safeL, top: safeT };
-      }
-
-      function restorePos() {
-        try {
-          const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
-          if (saved && isFinite(saved.left) && isFinite(saved.top)) {
-            clampAndApply(saved.left, saved.top);
-          } else {
-            fab.style.left = "16px";
-            fab.style.bottom = "calc(22px + env(safe-area-inset-bottom, 0px))";
-            fab.style.top = "auto";
-            fab.style.right = "auto";
-          }
-        } catch (_) {}
-      }
-
-      // Clear old broken v1 position if any
-      try { localStorage.removeItem("fs_ai_fab_pos_v1"); } catch (_) {}
-      setTimeout(restorePos, 60);
-      window.addEventListener("resize", restorePos);
-
-      let dragging = false, moved = false, sx = 0, sy = 0, ol = 0, ot = 0, lastDragAt = 0;
-
-      // Touch drag (Android / iOS) — zero setPointerCapture, zero screen freeze!
-      fab.addEventListener("touchstart", (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
-        const t = e.touches[0];
-        const r = fab.getBoundingClientRect();
-        dragging = true;
-        moved = false;
-        sx = t.clientX;
-        sy = t.clientY;
-        ol = r.left;
-        ot = r.top;
-      }, { passive: true });
-
-      fab.addEventListener("touchmove", (e) => {
-        if (!dragging || !e.touches || e.touches.length !== 1) return;
-        const t = e.touches[0];
-        const dx = t.clientX - sx;
-        const dy = t.clientY - sy;
-        if (!moved && Math.hypot(dx, dy) > 8) moved = true;
-        if (!moved) return;
-        e.preventDefault();
-        clampAndApply(ol + dx, ot + dy);
-      }, { passive: false });
-
-      fab.addEventListener("touchend", () => {
-        if (!dragging) return;
-        dragging = false;
-        if (moved) {
-          lastDragAt = Date.now();
-          const r = fab.getBoundingClientRect();
-          try { localStorage.setItem(STORE_KEY, JSON.stringify({ left: r.left, top: r.top })); } catch (_) {}
-        }
-      }, { passive: true });
-
-      // Mouse drag (Desktop)
-      fab.addEventListener("mousedown", (e) => {
-        if (e.button !== 0) return;
-        const r = fab.getBoundingClientRect();
-        dragging = true;
-        moved = false;
-        sx = e.clientX;
-        sy = e.clientY;
-        ol = r.left;
-        ot = r.top;
-      });
-      window.addEventListener("mousemove", (e) => {
-        if (!dragging) return;
-        const dx = e.clientX - sx;
-        const dy = e.clientY - sy;
-        if (!moved && Math.hypot(dx, dy) > 8) moved = true;
-        if (!moved) return;
-        clampAndApply(ol + dx, ot + dy);
-      });
-      window.addEventListener("mouseup", () => {
-        if (!dragging) return;
-        dragging = false;
-        if (moved) {
-          lastDragAt = Date.now();
-          const r = fab.getBoundingClientRect();
-          try { localStorage.setItem(STORE_KEY, JSON.stringify({ left: r.left, top: r.top })); } catch (_) {}
-        }
-      });
-
-      // Pure click handler (opens assistant cleanly if not just dragged)
-      fab.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (Date.now() - lastDragAt < 350) return;
-        openAiBot();
-      });
-    })();
 
 </script>
 </body>
