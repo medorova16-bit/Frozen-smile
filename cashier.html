@@ -2252,7 +2252,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.8.5</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.8.7</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -6813,7 +6813,7 @@ ${ord.itemsSummary}` : ""
         await loadScriptOnce("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js");
         if (!window.firebase) throw new Error("firebase_missing");
         if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(CASHIER_FIREBASE_CONFIG);
-        const reg = await navigator.serviceWorker.register("./cashier-sw.js?v=4", { scope: "./" });
+        const reg = await navigator.serviceWorker.register("./cashier-sw.js?v=5", { scope: "./cashier.html" });
         await navigator.serviceWorker.ready;
         const messaging = firebase.messaging();
         const token = await messaging.getToken({ vapidKey: CASHIER_FCM_VAPID, serviceWorkerRegistration: reg });
@@ -7364,7 +7364,7 @@ ${ord.itemsSummary}` : ""
 
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./cashier-sw.js?v=4", { scope: "./" })
+      navigator.serviceWorker.register("./cashier-sw.js?v=5", { scope: "./cashier.html" })
         .then((reg) => { try { reg.update(); } catch (_) {} })
         .catch(() => {});
     }
@@ -9479,23 +9479,34 @@ ${ord.itemsSummary}` : ""
         fab.style.right = "auto";
       });
 
+      let lastDragEndedAt = 0;
+
       function endDrag(e) {
         if (!dragging) return;
+        if (e) {
+          try { e.preventDefault(); } catch (_) {}
+          try { e.stopPropagation(); } catch (_) {}
+        }
         dragging = false;
         fab.style.cursor = "grab";
         try { if (e && e.pointerId !== undefined) fab.releasePointerCapture(e.pointerId); } catch (_) {}
         if (moved) {
+          lastDragEndedAt = Date.now();
           const rect = fab.getBoundingClientRect();
           try {
             localStorage.setItem(STORE_KEY, JSON.stringify({ left: rect.left, top: rect.top }));
           } catch (_) {}
-        } else {
-          openAiBot();
         }
       }
 
       fab.addEventListener("pointerup", endDrag);
       fab.addEventListener("pointercancel", endDrag);
+      fab.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (Date.now() - lastDragEndedAt < 350) return;
+        openAiBot();
+      });
     })();
 
 </script>
