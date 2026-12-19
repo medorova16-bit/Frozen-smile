@@ -1444,16 +1444,32 @@
     padding:9px 11px; border-radius:12px; background:#f8fafc; border:1px solid #e2e8f0;
   }
   .fs-ios-switch {
-    position:relative; width:46px; height:26px; border-radius:999px; border:none;
-    background:#cbd5e1; cursor:pointer; flex-shrink:0; transition:background .2s ease; padding:0;
+    position:relative; width:72px; height:30px; border-radius:999px; border:1px solid #94a3b8;
+    background:#cbd5e1; cursor:pointer; transition:background .22s ease, border-color .22s ease;
+    flex-shrink:0; padding:0; display:inline-flex; align-items:center;
+    font-size:10px; font-weight:900; letter-spacing:.04em; color:#334155; direction:ltr;
   }
-  .fs-ios-switch.on { background:#16a34a; }
+  .fs-ios-switch::before {
+    content:"OFF"; position:absolute; right:9px; top:50%; transform:translateY(-50%);
+    pointer-events:none; transition:opacity .18s ease;
+  }
   .fs-ios-switch::after {
-    content:""; position:absolute; top:3px; left:3px; width:20px; height:20px;
-    border-radius:50%; background:#fff; box-shadow:0 2px 4px rgba(0,0,0,.22);
-    transition:transform .2s ease;
+    content:""; position:absolute; top:2px; left:2px; width:24px; height:24px;
+    border-radius:50%; background:#fff; box-shadow:0 2px 5px rgba(0,0,0,.22);
+    transition:transform .22s cubic-bezier(.34,1.56,.64,1);
   }
-  .fs-ios-switch.on::after { transform:translateX(20px); }
+  .fs-ios-switch.on {
+    background:#16a34a; border-color:#15803d; color:#ffffff;
+  }
+  .fs-ios-switch.on::before {
+    content:"ON"; left:11px; right:auto;
+  }
+  .fs-ios-switch.on::after {
+    transform:translateX(42px);
+  }
+  body.fs-dark .fs-ios-switch:not(.on) {
+    background:#334155; border-color:#475569; color:#cbd5e1;
+  }
   #fsDarkToggleBtn {
     position:fixed; bottom:84px; left:14px; z-index:95;
     width:42px; height:42px; border-radius:50%; border:1px solid rgba(148,163,184,.35);
@@ -1885,7 +1901,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.3.2</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.3.3</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2450,21 +2466,18 @@
       <div id="proFeaturesList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div style="margin-top:16px;padding-top:12px;border-top:1px solid #cbd5e144;">
         <div style="font-size:.88rem;font-weight:900;margin-bottom:8px;">⏱️ التايمرات التلقائية (السيرفر)</div>
-        <div style="display:flex;flex-direction:column;gap:8px;font-size:.8rem;">
-          <div class="pf-row" style="gap:6px;">
-            <span style="flex:1;font-weight:700;">📅 التقرير الشهري التلقائي</span>
-            <button type="button" onclick="runTriggerAction('setup_monthly_summary_trigger','تم تشغيل التقرير الشهري التلقائي')" style="padding:6px 10px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">تشغيل</button>
-            <button type="button" onclick="runTriggerAction('disable_monthly_summary_trigger','تم إيقاف التقرير الشهري التلقائي')" style="padding:6px 10px;border-radius:8px;border:none;background:#b91c1c;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">إيقاف</button>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="pf-row">
+            <span style="font-size:.84rem;font-weight:700;">📅 التقرير الشهري التلقائي</span>
+            <button type="button" id="trgMonthlyBtn" class="fs-ios-switch" aria-label="التقرير الشهري التلقائي" onclick="toggleProTrigger('monthly', this)"></button>
           </div>
-          <div class="pf-row" style="gap:6px;">
-            <span style="flex:1;font-weight:700;">⏰ مراقب الأوردرات المتأخرة</span>
-            <button type="button" onclick="runTriggerAction('setup_late_order_watchdog_trigger','تم تشغيل مراقب المتأخرة')" style="padding:6px 10px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">تشغيل</button>
-            <button type="button" onclick="runTriggerAction('disable_late_order_watchdog_trigger','تم إيقاف مراقب المتأخرة')" style="padding:6px 10px;border-radius:8px;border:none;background:#b91c1c;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">إيقاف</button>
+          <div class="pf-row">
+            <span style="font-size:.84rem;font-weight:700;">⏰ مراقب الأوردرات المتأخرة</span>
+            <button type="button" id="trgWatchdogBtn" class="fs-ios-switch" aria-label="مراقب الأوردرات المتأخرة" onclick="toggleProTrigger('watchdog', this)"></button>
           </div>
-          <div class="pf-row" style="gap:6px;">
-            <span style="flex:1;font-weight:700;">🗄️ الأرشفة التلقائية الشهرية</span>
-            <button type="button" onclick="runTriggerAction('setup_auto_archive_trigger','تم تشغيل الأرشفة التلقائية')" style="padding:6px 10px;border-radius:8px;border:none;background:#047857;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">تشغيل</button>
-            <button type="button" onclick="runTriggerAction('disable_auto_archive_trigger','تم إيقاف الأرشفة التلقائية')" style="padding:6px 10px;border-radius:8px;border:none;background:#b91c1c;color:#fff;font-size:.75rem;font-weight:800;cursor:pointer;">إيقاف</button>
+          <div class="pf-row">
+            <span style="font-size:.84rem;font-weight:700;">🗄️ الأرشفة التلقائية الشهرية</span>
+            <button type="button" id="trgArchiveBtn" class="fs-ios-switch" aria-label="الأرشفة التلقائية الشهرية" onclick="toggleProTrigger('archive', this)"></button>
           </div>
         </div>
       </div>
@@ -6884,7 +6897,7 @@ ${ord.itemsSummary}` : ""
       const ov = document.getElementById("proSettingsOverlay");
       const status = document.getElementById("proSettingsStatus");
       ov.classList.remove("hidden");
-      renderProFeaturesUI(readProFeaturesCache(), true);
+      renderProFeaturesUI(readProFeaturesCache(), true); if (typeof syncTriggersUI === "function") syncTriggersUI();
       status.textContent = "عدّل القيم واضغط حفظ لتطبيقها على السيرفر.";
       try {
         const res = await callApi({ action: "get_feature_flags" });
@@ -7128,6 +7141,42 @@ ${ord.itemsSummary}` : ""
       }
     }
 
+    const FS_TRIGGERS_KEY = "fs_triggers_cache_v1";
+    const FS_TRIGGER_MAP = {
+      monthly:  { btn: "trgMonthlyBtn",  on: "setup_monthly_summary_trigger",     off: "disable_monthly_summary_trigger",     label: "التقرير الشهري التلقائي" },
+      watchdog: { btn: "trgWatchdogBtn", on: "setup_late_order_watchdog_trigger", off: "disable_late_order_watchdog_trigger", label: "مراقب الأوردرات المتأخرة" },
+      archive:  { btn: "trgArchiveBtn",  on: "setup_auto_archive_trigger",        off: "disable_auto_archive_trigger",        label: "الأرشفة التلقائية الشهرية" }
+    };
+    function readTriggersState() {
+      try { return JSON.parse(localStorage.getItem(FS_TRIGGERS_KEY) || "{}") || {}; } catch (_) { return {}; }
+    }
+    function syncTriggersUI() {
+      const st = readTriggersState();
+      Object.keys(FS_TRIGGER_MAP).forEach(function (k) {
+        const el = document.getElementById(FS_TRIGGER_MAP[k].btn);
+        if (el) el.classList.toggle("on", Boolean(st[k]));
+      });
+    }
+    async function toggleProTrigger(key, btnEl) {
+      const cfg = FS_TRIGGER_MAP[key];
+      if (!cfg) return;
+      const st = readTriggersState();
+      const nextOn = !Boolean(st[key]);
+      const status = document.getElementById("proFeaturesStatus");
+      if (btnEl) btnEl.classList.toggle("on", nextOn);
+      if (status) status.textContent = "جاري تحديث " + cfg.label + "...";
+      try {
+        const res = await callApi({ action: nextOn ? cfg.on : cfg.off });
+        if (!res || !res.ok) throw new Error((res && res.message) || "فشلت العملية");
+        st[key] = nextOn;
+        try { localStorage.setItem(FS_TRIGGERS_KEY, JSON.stringify(st)); } catch (_) {}
+        if (status) status.textContent = cfg.label + ": " + (nextOn ? "مفعّل ON ✓" : "متوقف OFF");
+        if (typeof showToast === "function") showToast(cfg.label + (nextOn ? " — تم التشغيل" : " — تم الإيقاف"), "ok");
+      } catch (e) {
+        if (btnEl) btnEl.classList.toggle("on", !nextOn);
+        if (status) status.textContent = "خطأ: " + (e.message || e);
+      }
+    }
     async function runTriggerAction(action, okMsg) {
       const status = document.getElementById("proFeaturesStatus") || document.getElementById("proSettingsStatus");
       if (status) status.textContent = "جاري التنفيذ...";
@@ -7269,4 +7318,3 @@ ${ord.itemsSummary}` : ""
   </script>
 </body>
 </html>
-```
