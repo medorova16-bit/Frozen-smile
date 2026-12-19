@@ -1667,6 +1667,7 @@
   body:not(.fs-dark) .stock-badge.pending { color:#92400e !important; }
   body:not(.fs-dark) .stock-badge.deducted { color:#065f46 !important; }
   body:not(.fs-dark) .stock-badge.restored { color:#991b1b !important; }
+  #invoiceScanOverlay,
   #proFeaturesOverlay,
   #proSettingsOverlay,
   #quickToolsOverlay {
@@ -1674,6 +1675,7 @@
     align-items:stretch !important;
     justify-content:stretch !important;
   }
+  #invoiceScanOverlay > .modal-card,
   #proFeaturesOverlay > .modal-card,
   #proSettingsOverlay > .modal-card,
   #quickToolsOverlay > .modal-card {
@@ -1901,7 +1903,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.3.5</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.4.0</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2295,6 +2297,11 @@
         <span class="tile-label-pill" style="white-space:nowrap;">⚙️ الإعدادات</span>
       </button>
 
+      <button type="button" class="dash-tile admin-only-item" style="grid-column:1 / -1;min-height:84px;background:linear-gradient(135deg,#be123c 0%,#881337 100%);" onclick="openInvoiceScanModal()">
+        <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span class="tile-label-pill" style="white-space:nowrap;">📸 تصوير فاتورة ورقية</span>
+      </button>
+
       <button type="button" class="dash-tile admin-only-item" style="background:linear-gradient(135deg,#334155 0%,#0f172a 100%);" onclick="openQuickToolsModal()">
         <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         <span class="tile-label-pill" style="white-space:nowrap;">🛠️ الأدوات السريعة</span>
@@ -2520,6 +2527,52 @@
         </div>
       </div>
       <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:16px;padding:13px;border-radius:13px;border:none;background:#0f766e;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
+    </div>
+  </div>
+  <!-- Paper Invoice AI Scanner & Archive Modal (v6.4.0) -->
+  <div id="invoiceScanOverlay" class="overlay hidden" style="z-index:153;" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="width:100%;max-width:100%;height:100dvh;max-height:100dvh;overflow-y:auto;margin:0;padding:18px 16px 48px;box-sizing:border-box;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.08rem;">📸 تصوير فاتورة ورقية</h3>
+        <button type="button" onclick="document.getElementById('invoiceScanOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.6rem;cursor:pointer;color:inherit;line-height:1;">×</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:12px;">
+        <button type="button" id="invTabScanBtn" onclick="switchInvTab('scan')" style="flex:1;padding:10px;border-radius:11px;border:none;background:#9f1239;color:#fff;font-weight:800;font-size:.86rem;cursor:pointer;">📷 مسح وإضافة أصناف</button>
+        <button type="button" id="invTabArchBtn" onclick="switchInvTab('arch')" style="flex:1;padding:10px;border-radius:11px;border:1px solid #475569;background:transparent;color:inherit;font-weight:800;font-size:.86rem;cursor:pointer;">🗂️ الأرشيف</button>
+      </div>
+
+      <div id="invPaneScan">
+        <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:10px;padding:12px;">
+          <div style="font-size:.84rem;font-weight:800;">🔑 مفتاح Gemini API (للقراءة التلقائية)</div>
+          <div style="font-size:.73rem;opacity:.8;">اختياري — احصل عليه مجاناً من Google AI Studio ويُحفظ على جهازك فقط.</div>
+          <div style="display:flex;gap:6px;">
+            <input id="invApiKeyInput" type="password" placeholder="AIza..." style="flex:1;min-width:0;padding:8px 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:.82rem;">
+            <button type="button" onclick="saveInvApiKey()" style="padding:8px 12px;border-radius:9px;border:none;background:#0f766e;color:#fff;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap;">حفظ</button>
+          </div>
+        </div>
+
+        <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:8px;margin-bottom:10px;padding:12px;">
+          <input id="invFileInput" type="file" accept="image/*" capture="environment" style="display:none;" onchange="handleInvImageSelected(event)">
+          <div style="display:flex;gap:8px;">
+            <button type="button" onclick="document.getElementById('invFileInput').click()" style="flex:1;padding:12px;border-radius:11px;border:none;background:#be123c;color:#fff;font-weight:800;font-size:.88rem;cursor:pointer;">📸 تصوير / اختيار فاتورة</button>
+            <button type="button" id="invOcrBtn" onclick="runInvGeminiOcr()" style="flex:1;padding:12px;border-radius:11px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:.86rem;cursor:pointer;">✨ قراءة تلقائية</button>
+          </div>
+          <input id="invNoteInput" type="text" placeholder="ملاحظة / اسم المورد (اختياري)" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:9px;border:1px solid #cbd5e1;font-size:.85rem;">
+          <img id="invPreviewImg" alt="" style="display:none;width:100%;max-height:240px;object-fit:contain;border-radius:10px;border:1px solid #334155;background:#020617;">
+          <div id="invScanStatus" style="font-size:.8rem;opacity:.9;">صوّر الفاتورة أو أضف الأصناف يدوياً بالأسفل.</div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
+          <div style="font-size:.9rem;font-weight:900;">📦 أصناف الفاتورة (للمراجعة والتعديل)</div>
+          <button type="button" onclick="addEmptyInvRow()" style="padding:6px 10px;border-radius:8px;border:none;background:#334155;color:#fff;font-size:.76rem;font-weight:800;cursor:pointer;">+ إضافة صف</button>
+        </div>
+        <div id="invRowsContainer" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+        <button type="button" id="invSaveAllBtn" onclick="saveAllInvItems()" style="width:100%;padding:13px;border-radius:12px;border:none;background:#047857;color:#fff;font-size:.95rem;font-weight:900;cursor:pointer;">💾 حفظ الفاتورة وكل الأصناف في الشيت</button>
+      </div>
+
+      <div id="invPaneArch" style="display:none;">
+        <div id="invArchList" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </div>
     </div>
   </div>
   <div id="quickToolsOverlay" class="overlay hidden" style="z-index:151;" onclick="if(event.target===this) this.classList.add('hidden')">
@@ -7322,6 +7375,358 @@ ${ord.itemsSummary}` : ""
       if (ov) ov.classList.remove("hidden");
     }
 
-  </script>
+  
+    // ===== Paper Invoice AI Scanner & IndexedDB Archive (v6.4.0) =====
+    const INV_API_KEY_STORE = "fs_gemini_api_key_v1";
+    const INV_DB_NAME = "fs_paper_invoices_v1";
+    const INV_STORE_NAME = "invoices";
+    let invCurrentImgDataUrl = "";
+    let invDraftRows = [];
+
+    function openInvDb() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error("المتصفح لا يدعم حفظ الصور محلياً"));
+        const req = indexedDB.open(INV_DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(INV_STORE_NAME)) {
+            db.createObjectStore(INV_STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveInvToArchive(record) {
+      try {
+        const db = await openInvDb();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(INV_STORE_NAME, "readwrite");
+          tx.objectStore(INV_STORE_NAME).put(record);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (_) { return false; }
+    }
+
+    async function getInvArchiveAll() {
+      try {
+        const db = await openInvDb();
+        return new Promise((resolve) => {
+          const tx = db.transaction(INV_STORE_NAME, "readonly");
+          const req = tx.objectStore(INV_STORE_NAME).getAll();
+          req.onsuccess = () => resolve((req.result || []).sort((a, b) => (b.ts || 0) - (a.ts || 0)));
+          req.onerror = () => resolve([]);
+        });
+      } catch (_) { return []; }
+    }
+
+    async function deleteInvArchiveItem(id) {
+      if (!confirm("هل تريد حذف صورة الفاتورة من الأرشيف؟")) return;
+      try {
+        const db = await openInvDb();
+        await new Promise((resolve) => {
+          const tx = db.transaction(INV_STORE_NAME, "readwrite");
+          tx.objectStore(INV_STORE_NAME).delete(id);
+          tx.oncomplete = resolve;
+          tx.onerror = resolve;
+        });
+        renderInvArchive();
+      } catch (_) {}
+    }
+
+    function openInvoiceScanModal() {
+      const ov = document.getElementById("invoiceScanOverlay");
+      ov.classList.remove("hidden");
+      const k = localStorage.getItem(INV_API_KEY_STORE) || "";
+      document.getElementById("invApiKeyInput").value = k;
+      switchInvTab("scan");
+      if (invDraftRows.length === 0) addEmptyInvRow();
+      else renderInvRows();
+    }
+
+    function switchInvTab(tab) {
+      const scanPane = document.getElementById("invPaneScan");
+      const archPane = document.getElementById("invPaneArch");
+      const b1 = document.getElementById("invTabScanBtn");
+      const b2 = document.getElementById("invTabArchBtn");
+      const isScan = tab !== "arch";
+      scanPane.style.display = isScan ? "" : "none";
+      archPane.style.display = isScan ? "none" : "";
+      b1.style.background = isScan ? "#9f1239" : "transparent";
+      b1.style.color = isScan ? "#fff" : "inherit";
+      b1.style.border = isScan ? "none" : "1px solid #475569";
+      b2.style.background = !isScan ? "#9f1239" : "transparent";
+      b2.style.color = !isScan ? "#fff" : "inherit";
+      b2.style.border = !isScan ? "none" : "1px solid #475569";
+      if (!isScan) renderInvArchive();
+    }
+
+    function saveInvApiKey() {
+      const v = (document.getElementById("invApiKeyInput").value || "").trim();
+      localStorage.setItem(INV_API_KEY_STORE, v);
+      const st = document.getElementById("invScanStatus");
+      st.textContent = v ? "تم حفظ مفتاح Gemini API على جهازك ✓" : "تم مسح المفتاح.";
+      if (typeof showToast === "function") showToast(v ? "تم حفظ المفتاح ✓" : "تم مسح المفتاح", "ok");
+    }
+
+    function handleInvImageSelected(ev) {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const st = document.getElementById("invScanStatus");
+      st.textContent = "جاري ضغط الصورة وتجهيزها...";
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1400;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          invCurrentImgDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          const prev = document.getElementById("invPreviewImg");
+          prev.src = invCurrentImgDataUrl;
+          prev.style.display = "block";
+          st.textContent = "تم تجهيز الصورة ✓ — اضغط «✨ قراءة تلقائية» أو عدّل الصفوف يدوياً.";
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function matchExistingProductByName(name) {
+      const key = typeof normArSearch === "function" ? normArSearch(name) : String(name || "").trim().toLowerCase();
+      if (!key) return null;
+      const list = typeof getProducts === "function" ? getProducts() : [];
+      return list.find(p => {
+        const pk = typeof normArSearch === "function" ? normArSearch(p.name) : String(p.name || "").trim().toLowerCase();
+        return pk === key;
+      }) || null;
+    }
+
+    function addEmptyInvRow() {
+      invDraftRows.push({ name: "", qty: 1, costPrice: "", price: "" });
+      renderInvRows();
+    }
+
+    function removeInvRow(idx) {
+      invDraftRows.splice(idx, 1);
+      renderInvRows();
+    }
+
+    function updateInvRowField(idx, field, val) {
+      if (!invDraftRows[idx]) return;
+      invDraftRows[idx][field] = val;
+      if (field === "name") renderInvRowsBadge(idx);
+    }
+
+    function renderInvRowsBadge(idx) {
+      const b = document.getElementById("invRowBadge_" + idx);
+      if (!b || !invDraftRows[idx]) return;
+      const m = matchExistingProductByName(invDraftRows[idx].name);
+      if (m) {
+        b.textContent = "🟢 موجود (مخزن: " + (m.stock || 0) + ")";
+        b.style.color = "#10b981";
+      } else {
+        b.textContent = "🆕 صنف جديد";
+        b.style.color = "#f59e0b";
+      }
+    }
+
+    function renderInvRows() {
+      const box = document.getElementById("invRowsContainer");
+      if (!box) return;
+      if (invDraftRows.length === 0) {
+        box.innerHTML = '<div style="font-size:.82rem;opacity:.75;text-align:center;padding:12px;">لا توجد صفوف بعد — اضغط «+ إضافة صف» أو «✨ قراءة تلقائية».</div>';
+        return;
+      }
+      box.innerHTML = invDraftRows.map((r, i) => {
+        const m = matchExistingProductByName(r.name);
+        const badgeText = m ? ("🟢 موجود (مخزن: " + (m.stock || 0) + ")") : "🆕 صنف جديد";
+        const badgeColor = m ? "#10b981" : "#f59e0b";
+        const sellVal = (r.price !== "" && r.price !== undefined) ? r.price : (m ? (m.price || "") : "");
+        return '<div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:10px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+            '<span id="invRowBadge_' + i + '" style="font-size:.73rem;font-weight:800;color:' + badgeColor + ';">' + badgeText + '</span>' +
+            '<button type="button" onclick="removeInvRow(' + i + ')" style="border:none;background:#fee2e2;color:#b91c1c;border-radius:7px;padding:2px 8px;font-weight:900;cursor:pointer;">×</button>' +
+          '</div>' +
+          '<input type="text" placeholder="اسم الصنف" value="' + escapeHtml(r.name || "") + '" oninput="updateInvRowField(' + i + ',\'name\',this.value)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;font-size:.85rem;font-weight:700;">' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">' +
+            '<label style="font-size:.72rem;font-weight:700;">الكمية<input type="number" min="0" step="any" value="' + escapeHtml(String(r.qty ?? "")) + '" oninput="updateInvRowField(' + i + ',\'qty\',this.value)" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #cbd5e1;margin-top:2px;"></label>' +
+            '<label style="font-size:.72rem;font-weight:700;">التكلفة<input type="number" min="0" step="any" placeholder="0" value="' + escapeHtml(String(r.costPrice ?? "")) + '" oninput="updateInvRowField(' + i + ',\'costPrice\',this.value)" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #cbd5e1;margin-top:2px;"></label>' +
+            '<label style="font-size:.72rem;font-weight:700;">سعر البيع<input type="number" min="0" step="any" placeholder="0" value="' + escapeHtml(String(sellVal)) + '" oninput="updateInvRowField(' + i + ',\'price\',this.value)" style="width:100%;box-sizing:border-box;padding:7px;border-radius:8px;border:1px solid #cbd5e1;margin-top:2px;"></label>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    async function runInvGeminiOcr() {
+      const apiKey = (localStorage.getItem(INV_API_KEY_STORE) || document.getElementById("invApiKeyInput").value || "").trim();
+      const st = document.getElementById("invScanStatus");
+      if (!apiKey) {
+        st.textContent = "أدخل مفتاح Gemini API أولاً واضغط حفظ (أو أضف الأصناف يدوياً بالأسفل).";
+        return;
+      }
+      if (!invCurrentImgDataUrl) {
+        st.textContent = "صوّر أو اختر صورة الفاتورة أولاً.";
+        return;
+      }
+      const b64 = invCurrentImgDataUrl.split(",")[1];
+      st.textContent = "⏳ جاري قراءة الفاتورة بالذكاء الاصطناعي...";
+      try {
+        const prompt = "Read this paper invoice image and extract EVERY product row as a pure JSON array with no markdown. Each object must have: name (string, Arabic/original product name), qty (number), costPrice (number, unit purchase cost price; if only line total exists divide by qty). Return ONLY the JSON array like [{\"name\":\"...\",\"qty\":5,\"costPrice\":20}].";
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }]
+          })
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error((data && data.error && data.error.message) || "فشل الاتصال بـ Gemini API");
+        const txt = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
+        const jsonMatch = txt.match(/\[[\s\S]*\]/);
+        if (!jsonMatch) throw new Error("لم يتم العثور على أصناف واضحة في الصورة.");
+        const arr = JSON.parse(jsonMatch[0]);
+        if (!Array.isArray(arr) || !arr.length) throw new Error("القائمة فارغة.");
+        invDraftRows = arr.map(it => {
+          const nm = String(it.name || "").trim();
+          const m = matchExistingProductByName(nm);
+          return {
+            name: nm,
+            qty: Number(it.qty || 1),
+            costPrice: Number(it.costPrice || 0),
+            price: m ? Number(m.price || 0) : ""
+          };
+        }).filter(r => r.name);
+        renderInvRows();
+        st.textContent = "تم استخراج " + invDraftRows.length + " صنف ✓ — راجع الأسعار والكميات واضغط حفظ الكل.";
+      } catch (e) {
+        st.textContent = "خطأ في القراءة: " + (e.message || e);
+      }
+    }
+
+    async function saveAllInvItems() {
+      const st = document.getElementById("invScanStatus");
+      const btn = document.getElementById("invSaveAllBtn");
+      const valid = invDraftRows.filter(r => String(r.name || "").trim() && Number(r.qty || 0) >= 0);
+      const note = (document.getElementById("invNoteInput").value || "").trim();
+
+      if (!valid.length && !invCurrentImgDataUrl) {
+        st.textContent = "صوّر الفاتورة أو أضف صنف واحد على الأقل قبل الحفظ.";
+        return;
+      }
+
+      btn.disabled = true;
+      st.textContent = "⏳ جاري حفظ الفاتورة والأصناف في السيرفر...";
+      let addedCount = 0, updatedCount = 0, errCount = 0;
+
+      try {
+        for (let i = 0; i < valid.length; i++) {
+          const r = valid[i];
+          const nm = String(r.name || "").trim();
+          const qty = Number(r.qty || 0);
+          const costP = r.costPrice !== "" ? Math.max(0, Number(r.costPrice || 0)) : undefined;
+          const m = matchExistingProductByName(nm);
+
+          if (m) {
+            const sellP = r.price !== "" ? Math.max(0, Number(r.price || 0)) : Number(m.price || 0);
+            try {
+              if (qty > 0) {
+                await callApi({
+                  action: "update_stock",
+                  section: activeSection,
+                  mode: "add",
+                  items: [{ id: m.id, rowIndex: m.rowIndex, name: m.name, qty: qty }],
+                  note: "فاتورة ورقية" + (note ? " - " + note : "")
+                });
+              }
+              if (costP !== undefined || r.price !== "") {
+                await callApi({
+                  action: "update_price",
+                  section: activeSection,
+                  id: m.id,
+                  rowIndex: m.rowIndex,
+                  price: sellP,
+                  costPrice: costP !== undefined ? costP : Number(m.costPrice || 0)
+                });
+              }
+              updatedCount++;
+            } catch (_) { errCount++; }
+          } else {
+            const newId = "INV-" + Date.now().toString().slice(-6) + "-" + (i + 1);
+            const sellP = Math.max(0, Number(r.price || 0));
+            try {
+              const res = await callApi({
+                action: "add_product",
+                section: activeSection,
+                id: newId,
+                name: nm,
+                category: "المتنوعات",
+                price: sellP,
+                stock: qty,
+                costPrice: costP || 0,
+                available: true
+              });
+              if (res && res.ok) addedCount++;
+              else errCount++;
+            } catch (_) { errCount++; }
+          }
+        }
+
+        // Save photo + items record in local IndexedDB archive
+        if (invCurrentImgDataUrl || valid.length) {
+          await saveInvToArchive({
+            id: "inv_" + Date.now(),
+            ts: Date.now(),
+            date: new Date().toLocaleString("ar-EG"),
+            section: activeSection === "wholesale" ? "جملة" : "قطاعي",
+            note: note,
+            image: invCurrentImgDataUrl,
+            items: valid
+          });
+        }
+
+        if (typeof fetchProducts === "function") await fetchProducts(false);
+        st.textContent = "تم الحفظ ✓ — جديد: " + addedCount + " • محدث: " + updatedCount + (errCount ? (" • أخطاء: " + errCount) : "");
+        if (typeof showToast === "function") showToast("تم حفظ الفاتورة ✓", "ok");
+        invDraftRows = [];
+        invCurrentImgDataUrl = "";
+        document.getElementById("invPreviewImg").style.display = "none";
+        document.getElementById("invNoteInput").value = "";
+        renderInvRows();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function renderInvArchive() {
+      const box = document.getElementById("invArchList");
+      if (!box) return;
+      box.innerHTML = '<div style="text-align:center;opacity:.8;padding:12px;">جاري تحميل الأرشيف...</div>';
+      const items = await getInvArchiveAll();
+      if (!items.length) {
+        box.innerHTML = '<div style="text-align:center;opacity:.75;padding:18px;">لا توجد فواتير مصوّرة محفوظة بعد.</div>';
+        return;
+      }
+      box.innerHTML = items.map(it => {
+        const count = Array.isArray(it.items) ? it.items.length : 0;
+        return '<div class="pf-row" style="flex-direction:column;align-items:stretch;gap:8px;padding:12px;">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
+            '<div><div style="font-size:.84rem;font-weight:800;">' + escapeHtml(it.date || "") + ' (' + escapeHtml(it.section || "") + ')</div>' +
+            '<div style="font-size:.74rem;opacity:.8;">' + escapeHtml(it.note || "بدون ملاحظة") + ' • ' + count + ' صنف</div></div>' +
+            '<button type="button" onclick="deleteInvArchiveItem(\'' + escapeHtml(it.id) + '\')" style="border:none;background:#b91c1c;color:#fff;border-radius:8px;padding:5px 10px;font-size:.75rem;font-weight:800;cursor:pointer;">حذف</button>' +
+          '</div>' +
+          (it.image ? '<img src="' + it.image + '" alt="فاتورة" style="width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:1px solid #334155;background:#020617;">' : '') +
+        '</div>';
+      }).join("");
+    }
+</script>
 </body>
 </html>
