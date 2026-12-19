@@ -1901,7 +1901,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.3.3</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.3.4</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -5915,12 +5915,30 @@ ${ord.itemsSummary}` : ""
       allowCashierExit = true;
       document.getElementById("exitConfirmOverlay")?.classList.add("hidden");
       try {
-        const stepsBack = Math.max(2, cashierTrapDepth + 2);
+        const stepsBack = Math.max(2, (typeof cashierTrapDepth !== "undefined" ? cashierTrapDepth : 0) + 2);
         history.go(-stepsBack);
       } catch (_) {}
       setTimeout(() => {
         try { window.close(); } catch (_) {}
-      }, 120);
+      }, 150);
+      setTimeout(() => {
+        // Android Chrome/PWA blocks window.close() on home-screen apps:
+        // Log out / lock the PIN screen cleanly so Exit always works visibly & safely!
+        try {
+          if (typeof config === "object" && config) {
+            config.pin = "";
+            if (typeof saveConfig === "function") saveConfig();
+          }
+          if (typeof openSettings === "function") {
+            openSettings();
+          } else {
+            document.getElementById("setupOverlay")?.classList.remove("hidden");
+          }
+          if (typeof showToast === "function") {
+            showToast("تم تسجيل الخروج — لإغلاق النافذة اضغط زر الهوم.", "ok");
+          }
+        } catch (_) {}
+      }, 400);
     }
 
     function isShownEl(id) {
