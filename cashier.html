@@ -1901,7 +1901,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.3.4</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.3.5</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -5922,23 +5922,12 @@ ${ord.itemsSummary}` : ""
         try { window.close(); } catch (_) {}
       }, 150);
       setTimeout(() => {
-        // Android Chrome/PWA blocks window.close() on home-screen apps:
-        // Log out / lock the PIN screen cleanly so Exit always works visibly & safely!
-        try {
-          if (typeof config === "object" && config) {
-            config.pin = "";
-            if (typeof saveConfig === "function") saveConfig();
-          }
-          if (typeof openSettings === "function") {
-            openSettings();
-          } else {
-            document.getElementById("setupOverlay")?.classList.remove("hidden");
-          }
-          if (typeof showToast === "function") {
-            showToast("تم تسجيل الخروج — لإغلاق النافذة اضغط زر الهوم.", "ok");
-          }
-        } catch (_) {}
-      }, 400);
+        // Keep the user logged in (do NOT clear PIN). Simply guide them if Chrome blocks window.close().
+        allowCashierExit = false;
+        if (typeof showToast === "function") {
+          showToast("حسابك ما زال مسجّلاً — اضغط زر الهوم أو اسحب لإغلاق التطبيق.", "ok");
+        }
+      }, 450);
     }
 
     function isShownEl(id) {
