@@ -2519,8 +2519,18 @@
     }
 
 
-    /* ===== v7.2.1 COMPACT ONE-PAGE COLORFUL 3D SIDE DRAWER ===== */
+    /* ===== v7.2.3 SCROLL-LOCKED FULL-HEIGHT 3D SIDE DRAWER ===== */
+    html.fs-drawer-open,
+    body.fs-drawer-open {
+      overflow: hidden !important;
+      overscroll-behavior: none !important;
+    }
+    #drawerBackdrop {
+      touch-action: none !important;
+      overscroll-behavior: none !important;
+    }
     #sideDrawer.side-drawer {
+      overscroll-behavior: none !important;
       background:
         radial-gradient(120% 45% at 85% 0%, rgba(56,189,248,.22) 0%, transparent 55%),
         linear-gradient(180deg, #0b2450 0%, #071633 58%, #040d21 100%) !important;
@@ -2563,6 +2573,9 @@
       flex-direction: column !important;
       gap: 6px !important;
       overflow-y: auto !important;
+      overscroll-behavior: contain !important;
+      touch-action: pan-y !important;
+      -webkit-overflow-scrolling: touch !important;
     }
     #sideDrawer .drawer-item {
       position: relative !important;
@@ -2771,7 +2784,7 @@
         <span class="dr3d-chev">‹</span>
       </button>
       <button type="button" class="drawer-item dr3d-berry" id="fsThemeSwitchBtn" onclick="toggleCashierTheme()">
-        <span class="drawer-item-right"><img class="dr3d-img" src="data:image/webp;base64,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" alt="الثيم" /><span id="fsThemeSwitchLabel">الثيم: أزرق ملكي ← بدّل لبرجندي</span></span>
+        <span class="drawer-item-right"><img class="dr3d-img" src="data:image/webp;base64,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" alt="الثيم" /><span id="fsThemeSwitchLabel">ثيم: أزرق ملكي ← برجندي</span></span>
         <span class="dr3d-chev">‹</span>
       </button>
       <button type="button" class="drawer-item dr3d-blue admin-only-item" onclick="closeDrawer(); openAccountingView('overview');">
@@ -2828,7 +2841,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.2</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.3</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -4008,12 +4021,16 @@
     function openDrawer() {
       document.getElementById("drawerBackdrop").classList.remove("hidden");
       document.getElementById("sideDrawer").classList.remove("hidden");
+      document.documentElement.classList.add("fs-drawer-open");
+      document.body.classList.add("fs-drawer-open");
       pushCashierHistoryStep("drawer");
     }
 
     function closeDrawer() {
       document.getElementById("drawerBackdrop").classList.add("hidden");
       document.getElementById("sideDrawer").classList.add("hidden");
+      document.documentElement.classList.remove("fs-drawer-open");
+      document.body.classList.remove("fs-drawer-open");
     }
 
     function updateHeaderState() {
@@ -10227,8 +10244,8 @@ ${ord.itemsSummary}` : ""
       const lbl = document.getElementById("fsThemeSwitchLabel");
       if (lbl) {
         lbl.textContent = isBurg
-          ? "الثيم: برجندي فاخر ← بدّل لأزرق ملكي"
-          : "الثيم: أزرق ملكي ← بدّل لبرجندي";
+          ? "ثيم: برجندي ← أزرق ملكي"
+          : "ثيم: أزرق ملكي ← برجندي";
       }
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", isBurg ? "#6f0b2c" : "#0b2d66");
