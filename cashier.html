@@ -2841,7 +2841,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.3</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.4</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -8737,7 +8737,7 @@ ${ord.itemsSummary}` : ""
       st.textContent = "⏳ جاري قراءة الفاتورة بالذكاء الاصطناعي...";
       try {
         const prompt = "Read this paper invoice image and extract EVERY product row as a pure JSON array with no markdown. Each object must have: name (string, Arabic/original product name), qty (number), costPrice (number, unit purchase cost price; if only line total exists divide by qty). Return ONLY the JSON array like [{\"name\":\"...\",\"qty\":5,\"costPrice\":20}].";
-        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey), {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -9610,7 +9610,7 @@ ${ord.itemsSummary}` : ""
       const prompt = `أنت مساعد ذكي داخل تطبيق كاشير Frozen Smile باللهجة المصرية المختصرة والمفيدة. جاوب في سطرين أو 3 بالكتير.\nالقسم الحالي: ${activeSection === "wholesale" ? "جملة" : "قطاعي"}\nعينة من الأصناف: ${catSummary}\nسؤال الكاشير: ${userText}`;
       try {
         const resp = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(key),
+          "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(key),
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
