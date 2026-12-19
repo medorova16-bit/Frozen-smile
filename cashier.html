@@ -1436,7 +1436,7 @@
     flex:1; border:none; background:transparent; color:#475569; font-weight:800;
     font-size:.8rem; padding:8px 6px; border-radius:9px; cursor:pointer; transition:all .18s ease;
   }
-  .pf-tab-btn.active { background:#ffffff; color:#881337; box-shadow:0 2px 8px rgba(15,23,42,.1); }
+  .pf-tab-btn.active { background:#ffffff; color:var(--primary-dark); box-shadow:0 2px 8px rgba(15,23,42,.1); }
   .pf-pane { display:none; }
   .pf-pane.active { display:block; }
   .pf-row {
@@ -1575,6 +1575,102 @@
   body.fs-dark .seg-btn.active {
     background: #be123c !important;
     color: #ffffff !important;
+  }
+  body.fs-dark .setup-card,
+  body.fs-dark .modal,
+  body.fs-dark .modal-card {
+    background:#0f172a !important;
+    color:#f1f5f9 !important;
+    border:1px solid #1e293b !important;
+  }
+  body.fs-dark .setup-title,
+  body.fs-dark .setup-card h2,
+  body.fs-dark .setup-card h3,
+  body.fs-dark .setup-card label {
+    color:#f8fafc !important;
+  }
+  body.fs-dark .secondary-btn,
+  body.fs-dark .btn-outline {
+    background:#1e293b !important;
+    color:#f1f5f9 !important;
+    border-color:#334155 !important;
+  }
+  body.fs-dark .order-card {
+    background:#1e293b !important;
+    border-color:#334155 !important;
+    color:#f1f5f9 !important;
+  }
+  body.fs-dark .order-card div[style*="var(--primary-dark)"],
+  body.fs-dark .order-card span[style*="var(--primary-dark)"] {
+    color:#fda4af !important;
+  }
+  body.fs-dark .order-card div[style*="background:#f8fafc"],
+  body.fs-dark .order-card div[style*="background:#fff"],
+  body.fs-dark .order-card div[style*="background: #fff"],
+  body.fs-dark .order-card div[style*="background: #f8fafc"] {
+    background:#0f172a !important;
+    color:#f1f5f9 !important;
+    border-color:#334155 !important;
+  }
+  body.fs-dark .stock-badge.pending {
+    background:#fef3c7 !important;
+    color:#92400e !important;
+  }
+  body.fs-dark .stock-badge.deducted {
+    background:#d1fae5 !important;
+    color:#065f46 !important;
+  }
+  body.fs-dark .stock-badge.restored {
+    background:#fee2e2 !important;
+    color:#991b1b !important;
+  }
+  body.fs-dark .order-card .stock-badge.pending,
+  body.fs-dark .order-card .stock-badge.deducted,
+  body.fs-dark .order-card .stock-badge.restored {
+    font-weight:800 !important;
+  }
+  body.fs-dark #proQuickOutput {
+    background:#0f172a !important;
+    color:#f1f5f9 !important;
+    border-color:#38bdf8 !important;
+  }
+  body.fs-dark .pos-suggest-item,
+  body.fs-dark .pos-suggest-item div {
+    background:#0f172a !important;
+    color:#f8fafc !important;
+  }
+  body.fs-dark .pos-suggest-list {
+    background:#0f172a !important;
+    border-color:#334155 !important;
+  }
+  /* Light mode safety for #proQuickOutput & badges */
+  body:not(.fs-dark) #proQuickOutput {
+    background:#f1f5f9 !important;
+    color:#0f172a !important;
+  }
+  body:not(.fs-dark) .stock-badge.pending { color:#92400e !important; }
+  body:not(.fs-dark) .stock-badge.deducted { color:#065f46 !important; }
+  body:not(.fs-dark) .stock-badge.restored { color:#991b1b !important; }
+  #proFeaturesOverlay,
+  #proSettingsOverlay,
+  #quickToolsOverlay {
+    padding:0 !important;
+    align-items:stretch !important;
+    justify-content:stretch !important;
+  }
+  #proFeaturesOverlay > .modal-card,
+  #proSettingsOverlay > .modal-card,
+  #quickToolsOverlay > .modal-card {
+    width:100% !important;
+    max-width:100% !important;
+    height:100dvh !important;
+    max-height:100dvh !important;
+    border-radius:0 !important;
+    margin:0 !important;
+    padding:18px 16px 40px !important;
+    overflow-y:auto !important;
+    overflow-x:hidden !important;
+    box-sizing:border-box !important;
   }
   body.fs-dark .pos-inv-wrap {
     background:#0f172a !important;
@@ -1789,7 +1885,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.2.9</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.3.2</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2352,29 +2448,8 @@
       </div>
       <div id="proFeaturesStatus" style="font-size:.8rem;opacity:.85;margin-bottom:10px;">كل المميزات تبدأ متوقفة (OFF) ولا تعمل إلا عند تفعيلها.</div>
       <div id="proFeaturesList" style="display:flex;flex-direction:column;gap:8px;"></div>
-    </div>
-  </div>
-
-  <!-- Standalone Pro Features Settings Modal (v6.2.5) -->
-  <div id="proSettingsOverlay" class="overlay hidden" style="z-index:152;" onclick="if(event.target===this) this.classList.add('hidden')">
-    <div class="modal-card" style="width:94%;max-width:500px;max-height:86vh;overflow-y:auto;margin:auto;padding:16px;box-sizing:border-box;">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <h3 style="margin:0;font-size:1.05rem;">⚙️ إعدادات المميزات</h3>
-        <button type="button" onclick="document.getElementById('proSettingsOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:inherit;line-height:1;">×</button>
-      </div>
-      <div id="proSettingsStatus" style="font-size:.8rem;opacity:.85;margin-bottom:12px;">عدّل القيم واضغط حفظ لتطبيقها على السيرفر.</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.82rem;">
-        <label>حد النواقص الفوري <input id="pfLowTh" type="number" min="0" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
-        <label>تأخير الأوردر (دقيقة) <input id="pfLateMin" type="number" min="5" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
-        <label>أيام الأرشفة التلقائية <input id="pfArchDays" type="number" min="30" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
-        <label>جنيه لكل نقطة ولاء <input id="pfLoyaltyRate" type="number" min="1" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;"></label>
-      </div>
-      <label style="display:block;font-size:.82rem;margin-top:12px;">رسالة وضع الصيانة
-        <input id="pfMaintMsg" type="text" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;border:1px solid #cbd5e1;margin-top:4px;">
-      </label>
-      <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:14px;padding:11px;border-radius:12px;border:none;background:#0f766e;color:#fff;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
-      <div style="margin-top:16px;padding-top:12px;border-top:1px solid #cbd5e1;">
-        <div style="font-size:.86rem;font-weight:900;margin-bottom:8px;">⏱️ التايمرات التلقائية (السيرفر)</div>
+      <div style="margin-top:16px;padding-top:12px;border-top:1px solid #cbd5e144;">
+        <div style="font-size:.88rem;font-weight:900;margin-bottom:8px;">⏱️ التايمرات التلقائية (السيرفر)</div>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:.8rem;">
           <div class="pf-row" style="gap:6px;">
             <span style="flex:1;font-weight:700;">📅 التقرير الشهري التلقائي</span>
@@ -2395,18 +2470,58 @@
       </div>
     </div>
   </div>
+
+  <!-- Standalone Pro Features Settings Modal (v6.3.2) -->
+  <div id="proSettingsOverlay" class="overlay hidden" style="z-index:152;" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="width:100%;max-width:100%;height:100dvh;max-height:100dvh;overflow-y:auto;margin:0;padding:18px 16px 40px;box-sizing:border-box;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:1.1rem;">⚙️ إعدادات المميزات</h3>
+        <button type="button" onclick="document.getElementById('proSettingsOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.6rem;cursor:pointer;color:inherit;line-height:1;">×</button>
+      </div>
+      <div id="proSettingsStatus" style="font-size:.82rem;opacity:.85;margin-bottom:14px;">عدّل القيم واضغط حفظ لتطبيقها على السيرفر.</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:12px;">
+          <div style="font-size:.88rem;font-weight:800;">⚠️ حد النواقص الفوري</div>
+          <div style="font-size:.75rem;opacity:.78;">يوصلك تنبيه لو أي صنف وصل للكمية دي أو أقل</div>
+          <input id="pfLowTh" type="number" min="0" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:.95rem;font-weight:700;">
+        </div>
+        <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:12px;">
+          <div style="font-size:.88rem;font-weight:800;">⏰ تأخير الأوردر (بالدقيقة)</div>
+          <div style="font-size:.75rem;opacity:.78;">المدة اللي بعدها يُعتبر الأوردر متأخر ومحتاج متابعة</div>
+          <input id="pfLateMin" type="number" min="5" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:.95rem;font-weight:700;">
+        </div>
+        <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:12px;">
+          <div style="font-size:.88rem;font-weight:800;">🗄️ أيام الأرشفة التلقائية</div>
+          <div style="font-size:.75rem;opacity:.78;">نقل السجلات الأقدم من العدد ده للأرشيف تلقائياً</div>
+          <input id="pfArchDays" type="number" min="30" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:.95rem;font-weight:700;">
+        </div>
+        <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:12px;">
+          <div style="font-size:.88rem;font-weight:800;">⭐ جنيه لكل نقطة ولاء</div>
+          <div style="font-size:.75rem;opacity:.78;">كل كام جنيه مشتريات تكسب العميل نقطة واحدة</div>
+          <input id="pfLoyaltyRate" type="number" min="1" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:.95rem;font-weight:700;">
+        </div>
+        <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;padding:12px;">
+          <div style="font-size:.88rem;font-weight:800;">🚧 رسالة وضع الصيانة</div>
+          <div style="font-size:.75rem;opacity:.78;">تظهر للعملاء عند إغلاق متجر القطاعي أو الجملة مؤقتاً</div>
+          <input id="pfMaintMsg" type="text" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #cbd5e1;font-size:.9rem;">
+        </div>
+      </div>
+      <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:16px;padding:13px;border-radius:13px;border:none;background:#0f766e;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
+    </div>
+  </div>
   <div id="quickToolsOverlay" class="overlay hidden" style="z-index:151;" onclick="if(event.target===this) this.classList.add('hidden')">
     <div class="modal-card" style="width:94%;max-width:500px;max-height:86vh;overflow-y:auto;overflow-x:hidden;margin:auto;padding:16px;box-sizing:border-box;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
         <h3 style="margin:0;font-size:1.05rem;">🛠️ الأدوات السريعة</h3>
         <button type="button" onclick="document.getElementById('quickToolsOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.5rem;cursor:pointer;color:inherit;line-height:1;">×</button>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-        <button type="button" onclick="runProQuickAction('send_monthly_summary_now','تم إرسال التقرير الشهري')" style="padding:10px 8px;border-radius:11px;border:none;background:#1d4ed8;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📅 إرسال شهري الآن</button>
-        <button type="button" onclick="runProQuickAction('run_late_order_watchdog_now','تم فحص الأوردرات المتأخرة')" style="padding:10px 8px;border-radius:11px;border:none;background:#b45309;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">⏰ فحص المتأخرة الآن</button>
-        <button type="button" onclick="loadProReorderList()" style="padding:10px 8px;border-radius:11px;border:none;background:#4338ca;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📦 اقتراحات الشراء</button>
-        <button type="button" onclick="loadProDebtList()" style="padding:10px 8px;border-radius:11px;border:none;background:#9a3412;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📒 حسابات الآجل</button>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        <button type="button" onclick="runProQuickAction('send_monthly_summary_now','تم إرسال التقرير الشهري')" style="width:100%;padding:12px 14px;border-radius:12px;border:none;background:#1d4ed8;text-align:right;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📅 إرسال شهري الآن</button>
+        <button type="button" onclick="runProQuickAction('run_late_order_watchdog_now','تم فحص الأوردرات المتأخرة')" style="width:100%;padding:12px 14px;border-radius:12px;border:none;background:#b45309;text-align:right;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">⏰ فحص المتأخرة الآن</button>
+        <button type="button" onclick="loadProReorderList()" style="width:100%;padding:12px 14px;border-radius:12px;border:none;background:#4338ca;text-align:right;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📦 اقتراحات الشراء</button>
+        <button type="button" onclick="loadProDebtList()" style="width:100%;padding:12px 14px;border-radius:12px;border:none;background:#9a3412;text-align:right;color:#fff;font-size:.82rem;font-weight:800;cursor:pointer;">📒 حسابات الآجل</button>
       </div>
+      <div id="proQuickOutput" style="font-size:.82rem;white-space:pre-wrap;background:#f1f5f9;padding:10px 12px;border-radius:11px;border:1px solid #38bdf8;max-height:240px;overflow-y:auto;margin-bottom:10px;">اضغط على أي زر بالأعلى أو بالأسفل لعرض النتيجة هنا فوراً.</div>
 
       <div class="pf-row" style="flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px;">
         <div style="font-size:.8rem;font-weight:800;">💵 تقفيل الشيفت وجرد الدرج</div>
@@ -2459,7 +2574,7 @@
         </div>
       </div>
 
-      <div id="proQuickOutput" style="font-size:.82rem;white-space:pre-wrap;background:#f1f5f9;padding:10px;border-radius:10px;max-height:170px;overflow-y:auto;"></div>
+
     </div>
   </div>
   <div id="expiryAlertsOverlay" class="overlay hidden" style="z-index:138;" onclick="if(event.target===this) document.getElementById('expiryAlertsOverlay').classList.add('hidden')">
@@ -6851,6 +6966,7 @@ ${ord.itemsSummary}` : ""
 
     async function runProQuickAction(action, okMsg) {
       const out = document.getElementById("proQuickOutput");
+      if (typeof scrollQuickOut === "function") scrollQuickOut();
       out.textContent = "جاري التنفيذ...";
       try {
         const res = await callApi({ action: action });
@@ -6879,8 +6995,14 @@ ${ord.itemsSummary}` : ""
       const res = await callApi({ action: "add_credit_entry", customerName: customerName, amount: amount, type: type });
       out.textContent = (res && res.ok) ? ("✅ تم حفظ حركة الآجل للعميل: " + customerName) : ((res && res.message) || "تعذر الحفظ.");
     }
+
+    function scrollQuickOut() {
+      const el = document.getElementById("proQuickOutput");
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
     async function loadProDebtList() {
       const out = document.getElementById("proQuickOutput");
+      if (typeof scrollQuickOut === "function") scrollQuickOut();
       out.textContent = "جاري تحميل حسابات الآجل...";
       try {
         const res = await callApi({ action: "get_credit_ledger" });
@@ -6920,6 +7042,7 @@ ${ord.itemsSummary}` : ""
 
     async function loadProExpensesList() {
       const out = document.getElementById("proQuickOutput");
+      if (typeof scrollQuickOut === "function") scrollQuickOut();
       out.textContent = "جاري تحميل المصاريف...";
       try {
         const res = await callApi({ action: "get_expenses" });
@@ -6954,6 +7077,7 @@ ${ord.itemsSummary}` : ""
 
     async function loadProPromosList() {
       const out = document.getElementById("proQuickOutput");
+      if (typeof scrollQuickOut === "function") scrollQuickOut();
       out.textContent = "جاري تحميل الكوبونات...";
       try {
         const res = await callApi({ action: "get_promos" });
@@ -7005,7 +7129,7 @@ ${ord.itemsSummary}` : ""
     }
 
     async function runTriggerAction(action, okMsg) {
-      const status = document.getElementById("proSettingsStatus");
+      const status = document.getElementById("proFeaturesStatus") || document.getElementById("proSettingsStatus");
       if (status) status.textContent = "جاري التنفيذ...";
       try {
         const res = await callApi({ action: action });
@@ -7018,6 +7142,7 @@ ${ord.itemsSummary}` : ""
     }
     async function loadProReorderList() {
       const out = document.getElementById("proQuickOutput");
+      if (typeof scrollQuickOut === "function") scrollQuickOut();
       const res = await callApi({ action: "get_reorder_suggestions", daysAhead: 14 });
       if (!res || !res.ok) { out.textContent = "تعذر التحميل."; return; }
       out.textContent = (res.items || []).length ? ("📦 اقتراحات الشراء (14 يوم):\n" + res.items.slice(0, 25).map(function (i) { return "• " + i.name + " | حالياً: " + i.stock + " | اطلب: " + i.suggestedQty; }).join("\n")) : "✅ المخزون كافٍ.";
@@ -7144,3 +7269,4 @@ ${ord.itemsSummary}` : ""
   </script>
 </body>
 </html>
+```
