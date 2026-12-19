@@ -1667,6 +1667,7 @@
   body:not(.fs-dark) .stock-badge.pending { color:#92400e !important; }
   body:not(.fs-dark) .stock-badge.deducted { color:#065f46 !important; }
   body:not(.fs-dark) .stock-badge.restored { color:#991b1b !important; }
+  #stockAuditOverlay,
   #invoiceScanOverlay,
   #proFeaturesOverlay,
   #proSettingsOverlay,
@@ -1675,6 +1676,7 @@
     align-items:stretch !important;
     justify-content:stretch !important;
   }
+  #stockAuditOverlay > .modal-card,
   #invoiceScanOverlay > .modal-card,
   #proFeaturesOverlay > .modal-card,
   #proSettingsOverlay > .modal-card,
@@ -1903,7 +1905,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.4.0</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.5.0</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2297,14 +2299,19 @@
         <span class="tile-label-pill" style="white-space:nowrap;">⚙️ الإعدادات</span>
       </button>
 
-      <button type="button" class="dash-tile admin-only-item" style="grid-column:1 / -1;min-height:84px;background:linear-gradient(135deg,#be123c 0%,#881337 100%);" onclick="openInvoiceScanModal()">
-        <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-        <span class="tile-label-pill" style="white-space:nowrap;">📸 تصوير فاتورة ورقية</span>
-      </button>
-
       <button type="button" class="dash-tile admin-only-item" style="background:linear-gradient(135deg,#334155 0%,#0f172a 100%);" onclick="openQuickToolsModal()">
         <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         <span class="tile-label-pill" style="white-space:nowrap;">🛠️ الأدوات السريعة</span>
+      </button>
+
+      <button type="button" class="dash-tile admin-only-item" style="background:linear-gradient(135deg,#be123c 0%,#881337 100%);" onclick="openInvoiceScanModal()">
+        <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        <span class="tile-label-pill" style="white-space:nowrap;">📸 فاتورة ورقية</span>
+      </button>
+
+      <button type="button" class="dash-tile admin-only-item" style="background:linear-gradient(135deg,#0369a1 0%,#0c4a6e 100%);" onclick="openStockAuditModal()">
+        <svg class="tile-bg-icon" width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l2 2 4-4"/></svg>
+        <span class="tile-label-pill" style="white-space:nowrap;">📋 جرد المخزن</span>
       </button>
 
       <button type="button" class="dash-tile" style="grid-column:1 / -1;min-height:92px;background:linear-gradient(135deg,#0f766e 0%,#115e59 100%);" onclick="openDriversModal()">
@@ -2527,6 +2534,24 @@
         </div>
       </div>
       <button type="button" onclick="saveProFeaturesConfig()" style="width:100%;margin-top:16px;padding:13px;border-radius:13px;border:none;background:#0f766e;color:#fff;font-size:.95rem;font-weight:800;cursor:pointer;">💾 حفظ الإعدادات والرسالة</button>
+    </div>
+  </div>
+  <!-- Bulk Stock Audit Modal (v6.5.0) -->
+  <div id="stockAuditOverlay" class="overlay hidden" style="z-index:154;" onclick="if(event.target===this) this.classList.add('hidden')">
+    <div class="modal-card" style="width:100%;max-width:100%;height:100dvh;max-height:100dvh;overflow-y:auto;margin:0;padding:18px 16px 48px;box-sizing:border-box;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:1.08rem;">📋 جرد المخزن الكامل</h3>
+        <button type="button" onclick="document.getElementById('stockAuditOverlay').classList.add('hidden')" style="background:none;border:none;font-size:1.6rem;cursor:pointer;color:inherit;line-height:1;">×</button>
+      </div>
+      <div id="auditSummaryBar" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;text-align:center;font-size:.78rem;">
+        <div class="pf-row" style="flex-direction:column;padding:8px;gap:2px;"><b id="auditChangedCnt" style="font-size:1rem;">0</b><span>معدّل</span></div>
+        <div class="pf-row" style="flex-direction:column;padding:8px;gap:2px;color:#ef4444;"><b id="auditShortCnt" style="font-size:1rem;">0</b><span>عجز</span></div>
+        <div class="pf-row" style="flex-direction:column;padding:8px;gap:2px;color:#10b981;"><b id="auditOverCnt" style="font-size:1rem;">0</b><span>زيادة</span></div>
+      </div>
+      <input id="auditSearchInput" type="search" placeholder="🔎 ابحث باسم الصنف أو الكود..." oninput="renderStockAuditList()" style="width:100%;box-sizing:border-box;padding:10px 12px;border-radius:11px;border:1px solid #cbd5e1;font-size:.88rem;margin-bottom:10px;">
+      <div id="auditStatus" style="font-size:.8rem;opacity:.85;margin-bottom:8px;">اكتب العدد الفعلي على الرف للأصناف اللي عايز تجردها فقط — واترك الباقي فاضي.</div>
+      <div id="auditListBody" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+      <button type="button" id="auditSaveAllBtn" onclick="saveAllStockAudit()" style="width:100%;padding:13px;border-radius:12px;border:none;background:#0369a1;color:#fff;font-size:.95rem;font-weight:900;cursor:pointer;">💾 حفظ كل تعديلات الجرد في الشيت</button>
     </div>
   </div>
   <!-- Paper Invoice AI Scanner & Archive Modal (v6.4.0) -->
@@ -7726,6 +7751,151 @@ ${ord.itemsSummary}` : ""
           (it.image ? '<img src="' + it.image + '" alt="فاتورة" style="width:100%;max-height:260px;object-fit:contain;border-radius:10px;border:1px solid #334155;background:#020617;">' : '') +
         '</div>';
       }).join("");
+    }
+
+    // ===== Bulk Stock Audit (v6.5.0) =====
+    let auditDraftMap = {};
+
+    function openStockAuditModal() {
+      auditDraftMap = {};
+      const ov = document.getElementById("stockAuditOverlay");
+      ov.classList.remove("hidden");
+      const inp = document.getElementById("auditSearchInput");
+      if (inp) inp.value = "";
+      document.getElementById("auditStatus").textContent = "اكتب العدد الفعلي على الرف للأصناف اللي عايز تجردها فقط — واترك الباقي فاضي.";
+      renderStockAuditList();
+    }
+
+    function updateAuditSummary() {
+      const list = typeof getProducts === "function" ? getProducts() : [];
+      let changed = 0, shortCnt = 0, overCnt = 0;
+      list.forEach(p => {
+        const key = String(p.id);
+        if (auditDraftMap[key] === undefined || auditDraftMap[key] === "") return;
+        const actual = Number(auditDraftMap[key]);
+        const sys = Number(p.stock || 0);
+        if (isNaN(actual)) return;
+        const diff = actual - sys;
+        if (diff !== 0) {
+          changed++;
+          if (diff < 0) shortCnt++;
+          else overCnt++;
+        }
+      });
+      document.getElementById("auditChangedCnt").textContent = changed;
+      document.getElementById("auditShortCnt").textContent = shortCnt;
+      document.getElementById("auditOverCnt").textContent = overCnt;
+    }
+
+    function onAuditInput(id, sysStock, val) {
+      const key = String(id);
+      if (val === "") delete auditDraftMap[key];
+      else auditDraftMap[key] = val;
+      const badge = document.getElementById("auditDiff_" + key);
+      if (badge) {
+        if (val === "") {
+          badge.textContent = "—";
+          badge.style.color = "";
+        } else {
+          const diff = Number(val) - Number(sysStock || 0);
+          if (diff === 0) {
+            badge.textContent = "مطابق ✓";
+            badge.style.color = "#10b981";
+          } else if (diff < 0) {
+            badge.textContent = "عجز " + diff;
+            badge.style.color = "#ef4444";
+          } else {
+            badge.textContent = "زيادة +" + diff;
+            badge.style.color = "#10b981";
+          }
+        }
+      }
+      updateAuditSummary();
+    }
+
+    function renderStockAuditList() {
+      const box = document.getElementById("auditListBody");
+      if (!box) return;
+      const qRaw = (document.getElementById("auditSearchInput")?.value || "").trim();
+      const q = typeof normArSearch === "function" ? normArSearch(qRaw) : qRaw.toLowerCase();
+      const list = (typeof getProducts === "function" ? getProducts() : []).filter(p => {
+        if (!q) return true;
+        const hay = typeof normArSearch === "function" ? normArSearch((p.name || "") + " " + (p.id || "")) : ((p.name || "") + " " + (p.id || "")).toLowerCase();
+        return hay.includes(q);
+      });
+      if (!list.length) {
+        box.innerHTML = '<div style="text-align:center;opacity:.75;padding:18px;">لا توجد أصناف مطابقة.</div>';
+        updateAuditSummary();
+        return;
+      }
+      box.innerHTML = list.map(p => {
+        const key = String(p.id);
+        const sys = Number(p.stock || 0);
+        const curVal = auditDraftMap[key] !== undefined ? auditDraftMap[key] : "";
+        let diffTxt = "—", diffColor = "";
+        if (curVal !== "") {
+          const diff = Number(curVal) - sys;
+          if (diff === 0) { diffTxt = "مطابق ✓"; diffColor = "#10b981"; }
+          else if (diff < 0) { diffTxt = "عجز " + diff; diffColor = "#ef4444"; }
+          else { diffTxt = "زيادة +" + diff; diffColor = "#10b981"; }
+        }
+        return '<div class="pf-row" style="gap:8px;padding:10px;align-items:center;">' +
+          '<div style="flex:1;min-width:0;">' +
+            '<div style="font-size:.85rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escapeHtml(p.name || "") + '</div>' +
+            '<div style="font-size:.73rem;opacity:.8;">النظام: <b>' + sys + '</b> • <span id="auditDiff_' + escapeHtml(key) + '" style="font-weight:800;color:' + diffColor + ';">' + diffTxt + '</span></div>' +
+          '</div>' +
+          '<input type="number" min="0" step="any" placeholder="الفعلي" value="' + escapeHtml(String(curVal)) + '" oninput="onAuditInput(\'' + escapeHtml(key) + '\',' + sys + ',this.value)" style="width:76px;box-sizing:border-box;padding:8px;border-radius:9px;border:1px solid #cbd5e1;text-align:center;font-size:.9rem;font-weight:800;">' +
+        '</div>';
+      }).join("");
+      updateAuditSummary();
+    }
+
+    async function saveAllStockAudit() {
+      const st = document.getElementById("auditStatus");
+      const btn = document.getElementById("auditSaveAllBtn");
+      const list = typeof getProducts === "function" ? getProducts() : [];
+      const toUpdate = [];
+      list.forEach(p => {
+        const key = String(p.id);
+        if (auditDraftMap[key] === undefined || auditDraftMap[key] === "") return;
+        const actual = Number(auditDraftMap[key]);
+        const sys = Number(p.stock || 0);
+        if (isNaN(actual) || actual < 0 || actual === sys) return;
+        toUpdate.push({ prod: p, newStock: actual });
+      });
+      if (!toUpdate.length) {
+        st.textContent = "لا توجد فروقات أو أرقام جديدة للحفظ.";
+        return;
+      }
+      if (!confirm("سيتم تحديث مخزون " + toUpdate.length + " صنف حسب الجرد الفعلي. متابعة؟")) return;
+      btn.disabled = true;
+      st.textContent = "⏳ جاري حفظ تعديلات الجرد...";
+      let okCnt = 0, errCnt = 0;
+      try {
+        for (let i = 0; i < toUpdate.length; i++) {
+          const item = toUpdate[i];
+          try {
+            const res = await callApi({
+              action: "set_stock",
+              section: activeSection,
+              id: item.prod.id,
+              rowIndex: item.prod.rowIndex,
+              name: item.prod.name,
+              newStock: item.newStock,
+              logType: "جرد مخزن"
+            });
+            if (res && res.ok) okCnt++;
+            else errCnt++;
+          } catch (_) { errCnt++; }
+        }
+        if (typeof fetchProducts === "function") await fetchProducts(false);
+        auditDraftMap = {};
+        renderStockAuditList();
+        st.textContent = "تم حفظ الجرد ✓ — تم تعديل " + okCnt + " صنف" + (errCnt ? (" • أخطاء: " + errCnt) : "");
+        if (typeof showToast === "function") showToast("تم حفظ الجرد ✓", "ok");
+      } finally {
+        btn.disabled = false;
+      }
     }
 </script>
 </body>
