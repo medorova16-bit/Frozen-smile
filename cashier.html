@@ -1757,6 +1757,358 @@
     border-top: 1px solid #1e293b !important;
   }
 
+
+    /* ===== v6.8.1 Smart Voice & Text AI Bot ===== */
+    #fsAiFab {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+      left: 16px;
+      z-index: 940;
+      height: 50px;
+      padding: 0 16px 0 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255,255,255,.32);
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 48%, #be123c 100%);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(79,70,229,.42), 0 2px 8px rgba(15,23,42,.22);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 900;
+      letter-spacing: -.1px;
+      cursor: pointer;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    #fsAiFab:active {
+      transform: scale(.95);
+      box-shadow: 0 5px 16px rgba(79,70,229,.35);
+    }
+    #fsAiFab .ai-fab-icon {
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    #fsAiFab .ai-fab-dot {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      border: 2px solid #312e81;
+      box-shadow: 0 0 0 0 rgba(34,197,94,.7);
+      animation: fsAiPulse 2s infinite;
+    }
+    #fsAiFab .ai-fab-label {
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(0,0,0,.18);
+    }
+    @keyframes fsAiPulse {
+      0% { box-shadow: 0 0 0 0 rgba(34,197,94,.75); }
+      70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); }
+      100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+    }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+    #aiBotOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(15,23,42,.52);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    #aiBotOverlay.hidden { display: none !important; }
+    .ai-bot-sheet {
+      width: 100%;
+      max-width: 520px;
+      height: 76dvh;
+      max-height: 680px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -12px 40px rgba(15,23,42,.28);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    body.dark-mode .ai-bot-sheet {
+      background: #0f172a;
+      color: #f1f5f9;
+      border-top: 1px solid #1e293b;
+    }
+    .ai-sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      margin: 10px auto 4px;
+      flex-shrink: 0;
+    }
+    body.dark-mode .ai-sheet-handle { background: #334155; }
+    .ai-bot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 16px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      flex-shrink: 0;
+    }
+    body.dark-mode .ai-bot-head { border-bottom-color: #1e293b; }
+    .ai-bot-title {
+      font-weight: 900;
+      font-size: 16px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    body.dark-mode .ai-bot-title { color: #f8fafc; }
+    .ai-bot-sub { display: none; }
+    .ai-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ai-head-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 50%;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    body.dark-mode .ai-head-btn {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    .ai-head-btn.off { opacity: .45; }
+    .ai-chat-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .ai-empty-hero {
+      margin: auto 0;
+      text-align: center;
+      padding: 18px 8px;
+    }
+    .ai-empty-orb {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4f46e5 0%, #be123c 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(79,70,229,.32);
+    }
+    .ai-empty-title {
+      font-size: 17px;
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 14px;
+    }
+    body.dark-mode .ai-empty-title { color: #f8fafc; }
+    .ai-empty-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .ai-chip {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    body.dark-mode .ai-chip {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+    .ai-msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      font-weight: 600;
+      word-break: break-word;
+    }
+    .ai-msg.user {
+      align-self: flex-start;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+    .ai-msg.bot {
+      align-self: flex-end;
+      background: #f1f5f9;
+      color: #0f172a;
+      border-bottom-left-radius: 5px;
+    }
+    body.dark-mode .ai-msg.bot {
+      background: #1e293b;
+      color: #f1f5f9;
+    }
+    .ai-msg-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .ai-inline-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      background: #4f46e5;
+      color: #fff;
+    }
+    .ai-inline-btn.alt { background: #0f766e; }
+    .ai-inline-btn.ghost { background: #e2e8f0; color: #0f172a; }
+    body.dark-mode .ai-inline-btn.ghost { background: #334155; color: #f1f5f9; }
+    .ai-listen-bar {
+      margin: 0 16px 8px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    body.dark-mode .ai-listen-bar { background: #7f1d1d; color: #fecaca; }
+    .ai-listen-bar.hidden { display: none; }
+    .ai-bot-foot {
+      padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+      background: #fff;
+      border-top: 1px solid #f1f5f9;
+      flex-shrink: 0;
+    }
+    body.dark-mode .ai-bot-foot {
+      background: #0f172a;
+      border-top-color: #1e293b;
+    }
+    .ai-input-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 6px 5px 6px;
+    }
+    body.dark-mode .ai-input-pill {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    #aiTextInput {
+      flex: 1;
+      height: 38px;
+      border: none;
+      background: transparent;
+      color: #0f172a;
+      padding: 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      outline: none;
+      min-width: 0;
+    }
+    body.dark-mode #aiTextInput { color: #f8fafc; }
+    #aiMicBtn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: #e2e8f0;
+      color: #0f172a;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    body.dark-mode #aiMicBtn { background: #334155; color: #f8fafc; }
+    #aiMicBtn.listening {
+      background: #dc2626 !important;
+      color: #fff !important;
+      box-shadow: 0 0 0 5px rgba(220,38,38,.22);
+      animation: fsMicBlink 1s infinite;
+    }
+    @keyframes fsMicBlink {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+    #aiSendBtn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #4f46e5, #be123c);
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .ai-item-card {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      font-size: 12.5px;
+    }
+    body.dark-mode .ai-item-card { background: #0f172a; border-color: #334155; }
+    .ai-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+    }
+
 </style>
 </head>
 <body>
@@ -1905,7 +2257,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.8.0</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v6.8.3</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -2773,46 +3125,56 @@
 
 
   <!-- ===== v6.7.0 Smart Voice & Text AI Bot ===== -->
-  <button type="button" id="fsAiFab" title="مساعد الكاشير الذكي" onclick="openAiBot()">
-    <span class="ai-fab-ring"></span>
-    <span>🤖</span>
+  <button type="button" id="fsAiFab" title="مساعدك الذكي" onclick="openAiBot()">
+    <span class="ai-fab-icon">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+        <path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/>
+      </svg>
+      <span class="ai-fab-dot"></span>
+    </span>
+    <span class="ai-fab-label">مساعدك الذكي</span>
   </button>
 
   <div id="aiBotOverlay" class="hidden" onclick="if(event.target===this) closeAiBot()">
     <div class="ai-bot-sheet">
+      <div class="ai-sheet-handle"></div>
       <div class="ai-bot-head">
-        <div>
-          <div class="ai-bot-title">🤖 مساعد الكاشير الذكي</div>
-          <div class="ai-bot-sub" id="aiBotModeBadge">صوت + كتابة • محلي فوري</div>
-        </div>
+        <div class="ai-bot-title">✨ مساعدك الذكي</div>
+        <div class="ai-bot-sub" id="aiBotModeBadge"></div>
         <div class="ai-head-actions">
-          <button type="button" class="ai-head-btn" id="aiVoiceToggleBtn" onclick="toggleAiSpeechOut()">🔊 صوت</button>
+          <button type="button" class="ai-head-btn" id="aiVoiceToggleBtn" title="تشغيل/كتم الصوت" onclick="toggleAiSpeechOut()">🔊</button>
           <button type="button" class="ai-head-btn" title="مفتاح Gemini AI (اختياري)" onclick="promptAiApiKey()">🔑</button>
-          <button type="button" class="ai-head-btn" onclick="closeAiBot()">✕</button>
+          <button type="button" class="ai-head-btn" title="إغلاق" onclick="closeAiBot()">✕</button>
         </div>
       </div>
 
-      <div class="ai-quick-bar">
-        <button type="button" class="ai-chip" onclick="sendAiQuick('تقرير اليوم')">📊 تقرير اليوم</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('الطلبات الجديدة')">📦 الطلبات</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('حساب الفاتورة كام؟')">🧾 حساب الفاتورة</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('النواقص إيه؟')">📉 النواقص</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('المصاريف إيه؟')">💸 المصاريف</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('الآجل')">💳 الآجل</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('الصلاحية')">⏳ الصلاحية</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('افتح الجرد')">📋 الجرد</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('افتح الفاتورة الورقية')">📸 فاتورة</button>
-        <button type="button" class="ai-chip" onclick="sendAiQuick('تقدر تعمل إيه؟')">❓ الأوامر</button>
+      <div id="aiChatBody" class="ai-chat-body">
+        <div id="aiEmptyHero" class="ai-empty-hero">
+          <div class="ai-empty-orb">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 16l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+          </div>
+          <div class="ai-empty-title">إزاي أقدر أساعدك؟</div>
+          <div class="ai-empty-pills">
+            <button type="button" class="ai-chip" onclick="sendAiQuick('تقرير اليوم')">تقرير اليوم</button>
+            <button type="button" class="ai-chip" onclick="sendAiQuick('الطلبات الجديدة')">الطلبات الجديدة</button>
+            <button type="button" class="ai-chip" onclick="sendAiQuick('النواقص إيه؟')">النواقص</button>
+          </div>
+        </div>
       </div>
 
-      <div id="aiListenBar" class="ai-listen-bar hidden">🎙️ جاري الاستماع... اتكلم الآن بالعامية أو الفصحى</div>
-
-      <div id="aiChatBody" class="ai-chat-body"></div>
+      <div id="aiListenBar" class="ai-listen-bar hidden">🎙️ جاري الاستماع... اتكلم الآن</div>
 
       <form class="ai-bot-foot" onsubmit="event.preventDefault(); sendAiMessage();">
-        <button type="button" id="aiMicBtn" title="تحدث بالصوت" onclick="toggleAiMic()">🎙️</button>
-        <input id="aiTextInput" type="text" placeholder="اكتب أو اتكلم: سعر كذا؟ / نزلي 2 كذا..." autocomplete="off" />
-        <button type="submit" id="aiSendBtn">إرسال</button>
+        <div class="ai-input-pill">
+          <input id="aiTextInput" type="text" placeholder="اكتب طلبك أو اضغط الميكروفون..." autocomplete="off" />
+          <button type="button" id="aiMicBtn" title="تحدث بالصوت" onclick="toggleAiMic()">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button type="submit" id="aiSendBtn" title="إرسال">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -8021,17 +8383,7 @@ ${ord.itemsSummary}` : ""
       if (!ov) return;
       ov.classList.remove("hidden");
       refreshAiModeBadge();
-      if (!aiBooted) {
-        aiBooted = true;
-        appendAiBotMsg(
-          "أهلاً بيك! أنا مساعد الكاشير الذكي 🤖\nأقدر أنفذلك كل شغل الكاشير بالصوت 🎙️ أو الكتابة:\n• بيع وأسعار: «سعر كذا؟» / «نزلي 2 كذا»\n• تعديلات (بتأكيد): «غير سعر كذا لـ 50» / «زود مخزن كذا 10» / «اقفل كذا»\n• مصاريف وطلبات وتقارير: «سجل مصروف 150 كهرباء» / «تقرير اليوم» / «الطلبات الجديدة»\nاكتب «تقدر تعمل إيه؟» عشان تشوف كل الأوامر.",
-          []
-        );
-      }
-      setTimeout(() => {
-        const inp = document.getElementById("aiTextInput");
-        if (inp) inp.focus();
-      }, 150);
+      aiBooted = true;
     }
 
     function closeAiBot() {
@@ -8044,7 +8396,7 @@ ${ord.itemsSummary}` : ""
       aiSpeechOutEnabled = !aiSpeechOutEnabled;
       const btn = document.getElementById("aiVoiceToggleBtn");
       if (btn) {
-        btn.textContent = aiSpeechOutEnabled ? "🔊 صوت" : "🔇 صامت";
+        btn.textContent = aiSpeechOutEnabled ? "🔊" : "🔇";
         btn.classList.toggle("off", !aiSpeechOutEnabled);
       }
       if (!aiSpeechOutEnabled) {
@@ -8140,6 +8492,7 @@ ${ord.itemsSummary}` : ""
     }
 
     function appendAiUserMsg(text) {
+      document.getElementById("aiEmptyHero")?.remove();
       const box = document.getElementById("aiChatBody");
       if (!box) return;
       const div = document.createElement("div");
