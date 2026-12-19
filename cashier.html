@@ -2884,7 +2884,7 @@
       </button>
       <div class="drawer-sep"></div>
     </div>
-    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.8</div>
+    <div class="drawer-foot">FROZEN SMILE Cashier Pro v7.2.9</div>
   </aside>
 
   <!-- ===== Modals ===== -->
@@ -8790,16 +8790,35 @@ ${ord.itemsSummary}` : ""
       const b64 = invCurrentImgDataUrl.split(",")[1];
       st.textContent = "⏳ جاري قراءة الفاتورة بالذكاء الاصطناعي...";
       try {
-        const prompt = "Read this paper invoice image and extract EVERY product row as a pure JSON array with no markdown. Each object must have: name (string, Arabic/original product name), qty (number), costPrice (number, unit purchase cost price; if only line total exists divide by qty). Return ONLY the JSON array like [{\"name\":\"...\",\"qty\":5,\"costPrice\":20}].";
-        const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey), {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }]
-          })
-        });
-        const data = await resp.json();
-        if (!resp.ok) throw new Error((data && data.error && data.error.message) || "فشل الاتصال بـ Gemini API");
+        const prompt =
+          "You are an expert OCR reader for Egyptian Arabic handwritten supplier invoices.\n" +
+          "CRITICAL RULES:\n" +
+          "1. The invoice may have ONE table or TWO side-by-side tables (RIGHT side and LEFT side), each with columns: الصنف (Item) | الكمية (Qty) | السعر (Unit Price) | الإجمالي (Line Total). Read BOTH halves carefully.\n" +
+          "2. Extract ONLY rows that actually have handwritten numbers written in Qty/Price/Total. Skip completely blank printed rows.\n" +
+          "3. Carefully convert handwritten Eastern Arabic digits: ٠=0, ١=1, ٢=2, ٣=3, ٤=4, ٥=5, ٦=6, ٧=7, ٨=8, ٩=9. Never mistake Egyptian handwritten zero dot (٠) for a decimal point!\n" +
+          "4. VERIFY EVERY ROW MATH: qty × costPrice MUST equal total (line total). For example: if qty=10, written price=54, total=540, then costPrice is 54 (NOT 5.4). If qty=2, total=282, then costPrice is 141.\n" +
+          "5. Return ONLY a pure JSON array (no markdown, no explanation): " +
+          "[{\"name\":\"اسم الصنف\",\"qty\":10,\"costPrice\":54,\"total\":540}]";
+        const ocrModels = ["gemini-3.5-flash", "gemini-3.5-flash-lite"];
+        let data = null;
+        let lastErr = "";
+        for (const model of ocrModels) {
+          const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              generationConfig: { temperature: 0 },
+              contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: b64 } }] }]
+            })
+          });
+          const j = await resp.json();
+          if (resp.ok && j?.candidates?.[0]?.content?.parts?.[0]?.text) {
+            data = j;
+            break;
+          }
+          lastErr = (j && j.error && j.error.message) || ("HTTP " + resp.status);
+        }
+        if (!data) throw new Error(lastErr || "فشل الاتصال بـ Gemini API");
         const txt = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) || "";
         const jsonMatch = txt.match(/\[[\s\S]*\]/);
         if (!jsonMatch) throw new Error("لم يتم العثور على أصناف واضحة في الصورة.");
@@ -8807,11 +8826,17 @@ ${ord.itemsSummary}` : ""
         if (!Array.isArray(arr) || !arr.length) throw new Error("القائمة فارغة.");
         invDraftRows = arr.map(it => {
           const nm = String(it.name || "").trim();
+          const qty = Math.max(0.01, Number(it.qty || 1));
+          let cost = Number(it.costPrice || 0);
+          const tot = Number(it.total || 0);
+          if (tot > 0 && qty > 0 && (cost <= 0 || Math.abs(qty * cost - tot) > tot * 0.06)) {
+            cost = Number((tot / qty).toFixed(2));
+          }
           const m = matchExistingProductByName(nm);
           return {
             name: nm,
-            qty: Number(it.qty || 1),
-            costPrice: Number(it.costPrice || 0),
+            qty: qty,
+            costPrice: cost,
             price: m ? Number(m.price || 0) : ""
           };
         }).filter(r => r.name);
